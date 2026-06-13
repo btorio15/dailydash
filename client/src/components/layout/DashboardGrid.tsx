@@ -21,6 +21,7 @@ import {
 import { PANEL_REGISTRY } from '@/components/panels/panel-registry'
 import { PanelShell } from '@/components/panels/PanelShell'
 import { PANEL_SKELETONS } from '@/components/panels/PanelSkeletons'
+import { PanelMotionWrapper } from './DashboardShell'
 import styles from './DashboardGrid.module.css'
 
 /** Resolve Lucide icon name string to component */
@@ -59,9 +60,15 @@ export function DashboardGrid({ isLoading = false }: DashboardGridProps) {
         const panelClass = PANEL_CLASS_MAP[panel.id]
 
         return (
-          <div
+          <PanelMotionWrapper
             key={panel.id}
             className={panelClass}
+            style={{
+              gridRow: panel.rowSpan === 2 ? 'span 2' : undefined,
+              height: '100%',
+            }}
+            // data-panel-id accessible for tests and debugging
+            // @ts-expect-error motion.div accepts data-* props
             data-panel-id={panel.id}
           >
             <PanelShell
@@ -71,7 +78,7 @@ export function DashboardGrid({ isLoading = false }: DashboardGridProps) {
             >
               {SkeletonComponent ? <SkeletonComponent /> : null}
             </PanelShell>
-          </div>
+          </PanelMotionWrapper>
         )
       })}
     </div>
