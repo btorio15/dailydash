@@ -10,10 +10,10 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Foundation
 
 - [ ] **FND-01**: User can launch dailydash locally and open it in a browser as one cohesive dashboard
-- [ ] **FND-02**: All third-party API calls are proxied through a local backend so API keys and OAuth tokens never reach the browser
-- [ ] **FND-03**: API keys and OAuth tokens are stored locally and securely, and are excluded from version control
-- [ ] **FND-04**: User configures panels (UptimeRobot key, Google account, project directories, quick links, agent endpoints, calendar IDs) via a local config file read at startup
-- [ ] **FND-05**: dailydash records when it was last opened and persists this across restarts (enables the uptime digest)
+- [x] **FND-02**: All third-party API calls are proxied through a local backend so API keys and OAuth tokens never reach the browser
+- [x] **FND-03**: API keys and OAuth tokens are stored locally and securely, and are excluded from version control
+- [x] **FND-04**: User configures panels (UptimeRobot key, Google account, project directories, quick links, agent endpoints, calendar IDs) via a local config file read at startup
+- [x] **FND-05**: dailydash records when it was last opened and persists this across restarts (enables the uptime digest)
 
 ### Authentication
 
@@ -122,10 +122,10 @@ Which phases cover which requirements. Populated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | FND-01 | Phase 1 | Pending |
-| FND-02 | Phase 1 | Pending |
-| FND-03 | Phase 1 | Pending |
-| FND-04 | Phase 1 | Pending |
-| FND-05 | Phase 1 | Pending |
+| FND-02 | Phase 1 | Complete |
+| FND-03 | Phase 1 | Complete |
+| FND-04 | Phase 1 | Complete |
+| FND-05 | Phase 1 | Complete |
 | UX-04 | Phase 1 | Pending |
 | UX-05 | Phase 1 | Pending |
 | UX-08 | Phase 1 | Pending |

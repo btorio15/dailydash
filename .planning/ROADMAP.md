@@ -43,7 +43,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 Plans:
 **Wave 1**
 
-- [ ] 01-01-PLAN.md — Monorepo + Hono BFF: Zod config/secrets loaders, /api/load atomic state write, /api/status, provider contract, Wave 0 test infra (FND-02/03/04/05)
+- [x] 01-01-PLAN.md — Monorepo + Hono BFF: Zod config/secrets loaders, /api/load atomic state write, /api/status, provider contract, Wave 0 test infra (FND-02/03/04/05)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -129,7 +129,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Design System | 0/3 | Not started | - |
+| 1. Foundation & Design System | 1/3 | In Progress|  |
 | 2. Uptime Panel | 0/TBD | Not started | - |
 | 3. Filesystem Panels | 0/TBD | Not started | - |
 | 4. Google OAuth + Email + Calendar | 0/TBD | Not started | - |

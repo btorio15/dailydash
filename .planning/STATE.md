@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 1 UI-SPEC approved
-last_updated: "2026-06-13T05:32:18.925Z"
-last_activity: 2026-06-13 -- Phase 1 planning complete
+stopped_at: "Completed Phase 01-01: monorepo scaffold + Hono BFF backend (14/14 tests green)"
+last_updated: "2026-06-13T17:14:43.549Z"
+last_activity: 2026-06-13
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 3
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-12)
 
 **Core value:** You never miss a site going down — uptime must always work, as live status plus a "since you last opened it" digest.
-**Current focus:** Phase 1 — Foundation & Design System
+**Current focus:** Phase 01 — Foundation & Design System
 
 ## Current Position
 
-Phase: 1 of 5 (Foundation & Design System)
-Plan: 0 of TBD in current phase
+Phase: 01 (Foundation & Design System) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-06-13 -- Phase 1 planning complete
+Last activity: 2026-06-13
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███░░░░░░░] 33%
 
 ## Performance Metrics
 
@@ -52,6 +52,7 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: —
 
 *Updated after each plan completion*
+| Phase 01-foundation-design-system P01 | 5 | 3 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -64,6 +65,8 @@ Recent decisions affecting current work:
 - Roadmap: Phase 4 (Google OAuth) is flagged highest-risk — consent screen must be published to "In production" before first token is stored
 - Roadmap: All secrets stored in `~/.config/dailydash/` outside the repo tree
 - Roadmap revision: Design system (UX-08) elevated to first-class Phase 1 deliverable — color tokens, typography scale, spacing, shadcn/ui + Tailwind v4 primitives, motion language, and responsive grid must all be established before any feature panel is built
+- [Phase ?]: CONFIG_PATH uses lazy getters so DAILYDASH_CONFIG_DIR test override is honored on each access
+- [Phase ?]: vitest environmentMatchGlobs routes server tests to node env and client tests to jsdom env without per-file comments
 
 ### Pending Todos
 
@@ -82,6 +85,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-06-13T02:35:26.636Z
-Stopped at: Phase 1 UI-SPEC approved
-Resume file: .planning/phases/01-foundation-design-system/01-UI-SPEC.md
+Last session: 2026-06-13T17:14:43.542Z
+Stopped at: Completed Phase 01-01: monorepo scaffold + Hono BFF backend (14/14 tests green)
+Resume file: None
