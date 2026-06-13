@@ -1,0 +1,168 @@
+/**
+ * PanelShell — the panel shell anatomy component.
+ * Implements UI-SPEC "Panel Shell Anatomy" exactly:
+ *   - shadcn Card with border, bg-card, shadow-panel
+ *   - CardHeader: 36px tall, --space-2 padding, Lucide icon + h2 name (ALL CAPS,
+ *     weight 600, letter-spacing 0.06em), refresh icon button (36x36 touch target)
+ *   - CardContent: --space-2 padding, renders children (skeleton or live data)
+ *   - Caption row: --text-label, --muted-foreground, "Updated just now" + status dot
+ *
+ * No hard-coded hex. All colors/spacing via CSS custom properties.
+ */
+import type { LucideIcon } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
+
+interface PanelShellProps {
+  /** Panel name rendered as ALL CAPS in the header */
+  name: string
+  /** Lucide icon component for the panel header */
+  Icon: LucideIcon
+  /** aria-label for the refresh button */
+  refreshLabel?: string
+  /** Panel content area — shimmer skeleton or live data */
+  children: React.ReactNode
+  /** Whether data is currently loading (passed as prop, not checked here to avoid re-mount) */
+  isLoading?: boolean
+}
+
+export function PanelShell({
+  name,
+  Icon,
+  refreshLabel,
+  children,
+}: PanelShellProps) {
+  return (
+    <Card
+      style={{
+        border: '1px solid var(--border)',
+        background: 'var(--card)',
+        boxShadow: 'var(--shadow-panel)',
+        borderRadius: 'var(--radius)',
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+        minHeight: 0,
+      }}
+    >
+      {/* Header: 36px target height, --space-2 padding */}
+      <CardHeader
+        style={{
+          padding: 'var(--space-2)',
+          minHeight: '36px',
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 'var(--space-2)',
+          borderBottom: '1px solid var(--border)',
+          background: 'color-mix(in oklch, var(--card) 85%, var(--muted) 15%)',
+          flexShrink: 0,
+        }}
+      >
+        {/* 16px panel icon */}
+        <Icon
+          style={{
+            width: '16px',
+            height: '16px',
+            color: 'var(--muted-foreground)',
+            flexShrink: 0,
+          }}
+          aria-hidden="true"
+        />
+
+        {/* Panel name as h2 — ALL CAPS, weight 600, 0.06em tracking (non-negotiable trio) */}
+        <h2
+          style={{
+            fontSize: 'var(--text-heading)',
+            fontWeight: 600,
+            letterSpacing: '0.06em',
+            color: 'var(--card-foreground)',
+            textTransform: 'uppercase',
+            margin: 0,
+            flex: 1,
+            lineHeight: 1.3,
+          }}
+        >
+          {name}
+        </h2>
+
+        {/* Refresh icon button: 36x36 touch target, hover color -> --primary */}
+        <button
+          aria-label={refreshLabel ?? `Refresh ${name}`}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minWidth: '36px',
+            minHeight: '36px',
+            border: 'none',
+            background: 'transparent',
+            cursor: 'pointer',
+            color: 'var(--muted-foreground)',
+            borderRadius: 'var(--radius-sm)',
+            padding: 'var(--space-1)',
+            transition: 'color 150ms ease-out',
+            flexShrink: 0,
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.color = 'var(--primary)'
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.color = 'var(--muted-foreground)'
+          }}
+        >
+          <RefreshCw
+            style={{ width: '14px', height: '14px' }}
+            aria-hidden="true"
+          />
+        </button>
+      </CardHeader>
+
+      {/* Content area: --space-2 padding, flex-grow to fill available space */}
+      <CardContent
+        style={{
+          padding: 'var(--space-2)',
+          flex: 1,
+          overflow: 'hidden',
+          minHeight: 0,
+        }}
+      >
+        {children}
+      </CardContent>
+
+      {/* Caption row: --text-label, --muted-foreground */}
+      <div
+        style={{
+          padding: `0 var(--space-2) var(--space-2) var(--space-2)`,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 'var(--space-1)',
+          flexShrink: 0,
+        }}
+      >
+        <span
+          style={{
+            fontSize: 'var(--text-label)',
+            color: 'var(--muted-foreground)',
+            lineHeight: 1.4,
+          }}
+        >
+          Updated just now
+        </span>
+        {/* Status dot */}
+        <span
+          aria-label="Status: unknown"
+          style={{
+            display: 'inline-block',
+            width: '6px',
+            height: '6px',
+            borderRadius: 'var(--radius-full)',
+            background: 'var(--status-unknown)',
+            flexShrink: 0,
+          }}
+        />
+      </div>
+    </Card>
+  )
+}
