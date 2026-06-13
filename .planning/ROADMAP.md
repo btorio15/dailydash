@@ -35,7 +35,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   5. A `lastOpenedAt` timestamp is written to `~/.config/dailydash/state.json` on each successful dashboard load and survives a server restart
   6. A design token reference exists (CSS custom properties for color, spacing, radius, typography, and shadow) and all shell components exclusively use those tokens — no hard-coded hex values or magic numbers anywhere in the codebase
   7. Panel entry animations (fade + stagger via Framer Motion) and interactive state transitions (hover, focus, loading skeleton) match a documented motion language, making the dashboard feel alive without being distracting
-**Plans**: TBD
+**Plans**: 3 plans (Walking Skeleton)
+Plans:
+- [ ] 01-01-PLAN.md — Monorepo + Hono BFF: Zod config/secrets loaders, /api/load atomic state write, /api/status, provider contract, Wave 0 test infra (FND-02/03/04/05)
+- [ ] 01-02-PLAN.md — Vite/React client + design system: token CSS, dark-first media-query theming, @theme inline, shimmer, shadcn primitives (UX-04, UX-08)
+- [ ] 01-03-PLAN.md — Themed shell slice: 7 placeholder panels, 3-col bento grid, Framer Motion stagger, TanStack Query /api/load wiring (FND-01, UX-05, UX-08)
 **UI hint**: yes
 
 ### Phase 2: Uptime Panel
@@ -100,7 +104,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Design System | 0/TBD | Not started | - |
+| 1. Foundation & Design System | 0/3 | Not started | - |
 | 2. Uptime Panel | 0/TBD | Not started | - |
 | 3. Filesystem Panels | 0/TBD | Not started | - |
 | 4. Google OAuth + Email + Calendar | 0/TBD | Not started | - |
