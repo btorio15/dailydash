@@ -18,7 +18,6 @@ import { useEffect } from 'react'
 import { QueryProvider } from '@/providers/QueryProvider'
 import { useDashboardLoad } from '@/lib/api'
 import { useUIStore } from '@/store/ui-state'
-import { DashboardShell } from '@/components/layout/DashboardShell'
 import { DashboardGrid } from '@/components/layout/DashboardGrid'
 
 /** Inner component so useDashboardLoad runs inside QueryProvider */
@@ -33,11 +32,7 @@ function Dashboard() {
     }
   }, [data, setLastOpenedAt])
 
-  return (
-    <DashboardShell>
-      <DashboardGrid isLoading={isLoading} />
-    </DashboardShell>
-  )
+  return <DashboardGrid isLoading={isLoading} />
 }
 
 export function App() {

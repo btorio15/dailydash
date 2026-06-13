@@ -18,11 +18,17 @@ import {
   Mail,
   type LucideIcon,
 } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { PANEL_REGISTRY } from '@/components/panels/panel-registry'
 import { PanelShell } from '@/components/panels/PanelShell'
 import { PANEL_SKELETONS } from '@/components/panels/PanelSkeletons'
 import { PanelMotionWrapper } from './DashboardShell'
 import styles from './DashboardGrid.module.css'
+
+/** 40ms stagger between the 7 panels (UI-SPEC Motion Language). The grid IS the
+ *  stagger container so staggerChildren reaches each PanelMotionWrapper (its
+ *  direct children). Replays on every mount (D-09); reduced-motion → no stagger. */
+const STAGGER_DELAY = 0.04
 
 /** Resolve Lucide icon name string to component */
 const ICON_MAP: Record<string, LucideIcon> = {
@@ -52,8 +58,25 @@ interface DashboardGridProps {
 }
 
 export function DashboardGrid({ isLoading = false }: DashboardGridProps) {
+  const prefersReducedMotion = useReducedMotion()
+
+  /** Container variant: staggerChildren drives the per-panel entrance delay. */
+  const containerVariants = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: prefersReducedMotion ? 0 : STAGGER_DELAY,
+      },
+    },
+  }
+
   return (
-    <div className={styles.grid}>
+    <motion.div
+      className={styles.grid}
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
       {PANEL_REGISTRY.map((panel) => {
         const Icon = ICON_MAP[panel.icon]
         const SkeletonComponent = PANEL_SKELETONS[panel.id]
@@ -81,6 +104,6 @@ export function DashboardGrid({ isLoading = false }: DashboardGridProps) {
           </PanelMotionWrapper>
         )
       })}
-    </div>
+    </motion.div>
   )
 }

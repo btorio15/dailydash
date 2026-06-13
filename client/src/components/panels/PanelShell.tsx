@@ -41,6 +41,7 @@ export function PanelShell({
         borderRadius: 'var(--radius)',
         display: 'flex',
         flexDirection: 'column',
+        height: '100%',
         overflow: 'hidden',
         minHeight: 0,
       }}

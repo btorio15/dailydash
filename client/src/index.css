@@ -92,6 +92,22 @@
       --shadow-elevated: 0 4px 16px oklch(0 0 0 / 0.12);
     }
   }
+
+  /* Root reset: remove default body margin and give the app a full-viewport box
+     so the 100dvh bento grid fills exactly one screen with no scroll. */
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
 }
 
 /* Expose design tokens as Tailwind utilities via @theme inline */
