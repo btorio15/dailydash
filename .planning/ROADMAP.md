@@ -47,7 +47,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 01-02-PLAN.md — Vite/React client + design system: token CSS, dark-first media-query theming, @theme inline, shimmer, shadcn primitives (UX-04, UX-08)
+- [x] 01-02-PLAN.md — Vite/React client + design system: token CSS, dark-first media-query theming, @theme inline, shimmer, shadcn primitives (UX-04, UX-08)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -129,7 +129,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Design System | 1/3 | In Progress|  |
+| 1. Foundation & Design System | 2/3 | In Progress|  |
 | 2. Uptime Panel | 0/TBD | Not started | - |
 | 3. Filesystem Panels | 0/TBD | Not started | - |
 | 4. Google OAuth + Email + Calendar | 0/TBD | Not started | - |

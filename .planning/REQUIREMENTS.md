@@ -63,9 +63,9 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **UX-01**: Each panel independently shows loading, empty, and error states without blocking other panels
 - [ ] **UX-02**: Each panel shows a "last updated" relative timestamp
 - [ ] **UX-03**: Each panel has a manual refresh control
-- [ ] **UX-04**: The dashboard supports dark mode (respects OS `prefers-color-scheme`)
+- [x] **UX-04**: The dashboard supports dark mode (respects OS `prefers-color-scheme`)
 - [ ] **UX-05**: The dashboard presents all panels in one polished, cohesive layout
-- [ ] **UX-08**: A shared design system — color tokens, typography scale, spacing, component primitives, and motion language — is established up front and governs every panel, so the whole dashboard looks and feels like one polished product
+- [x] **UX-08**: A shared design system — color tokens, typography scale, spacing, component primitives, and motion language — is established up front and governs every panel, so the whole dashboard looks and feels like one polished product
 
 ## v2 Requirements
 
@@ -126,9 +126,9 @@ Which phases cover which requirements. Populated during roadmap creation.
 | FND-03 | Phase 1 | Complete |
 | FND-04 | Phase 1 | Complete |
 | FND-05 | Phase 1 | Complete |
-| UX-04 | Phase 1 | Pending |
+| UX-04 | Phase 1 | Complete |
 | UX-05 | Phase 1 | Pending |
-| UX-08 | Phase 1 | Pending |
+| UX-08 | Phase 1 | Complete |
 | UP-01 | Phase 2 | Pending |
 | UP-02 | Phase 2 | Pending |
 | UP-03 | Phase 2 | Pending |

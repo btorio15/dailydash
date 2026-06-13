@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Completed Phase 01-01: monorepo scaffold + Hono BFF backend (14/14 tests green)"
-last_updated: "2026-06-13T17:14:43.549Z"
+stopped_at: "Completed Phase 01-02: Vite client scaffold + design system (3/3 tasks, all 7 shadcn components installed)"
+last_updated: "2026-06-13T17:24:25.030Z"
 last_activity: 2026-06-13
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-06-12)
 ## Current Position
 
 Phase: 01 (Foundation & Design System) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-06-13
 
-Progress: [███░░░░░░░] 33%
+Progress: [███████░░░] 67%
 
 ## Performance Metrics
 
@@ -67,6 +67,9 @@ Recent decisions affecting current work:
 - Roadmap revision: Design system (UX-08) elevated to first-class Phase 1 deliverable — color tokens, typography scale, spacing, shadcn/ui + Tailwind v4 primitives, motion language, and responsive grid must all be established before any feature panel is built
 - [Phase ?]: CONFIG_PATH uses lazy getters so DAILYDASH_CONFIG_DIR test override is honored on each access
 - [Phase ?]: vitest environmentMatchGlobs routes server tests to node env and client tests to jsdom env without per-file comments
+- [Phase 01-02]: shadcn CLI requires tsconfig.json (not tsconfig.app.json) to have compilerOptions.paths for @/* alias resolution — paths must be duplicated in both files for split-config Vite monorepos
+- [Phase 01-02]: shadcn init base-nova style places components in a literal @/ subdirectory (not resolving the TS path alias) — always use default style for Vite+React projects
+- [Phase 01-02]: index.css must be restored wholesale after shadcn init — the CLI injects .dark class, extra @imports (tw-animate-css, Geist font), and overwrites token values
 
 ### Pending Todos
 
@@ -85,6 +88,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-06-13T17:14:43.542Z
-Stopped at: Completed Phase 01-01: monorepo scaffold + Hono BFF backend (14/14 tests green)
+Last session: 2026-06-13T17:24:25.015Z
+Stopped at: Completed Phase 01-02: Vite client scaffold + design system (3/3 tasks, all 7 shadcn components installed)
 Resume file: None
