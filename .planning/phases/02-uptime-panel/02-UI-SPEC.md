@@ -1,10 +1,11 @@
 ---
 phase: 2
 slug: uptime-panel
-status: draft
+status: approved
 shadcn_initialized: true
 preset: inherited from Phase 1
 created: 2026-06-13
+reviewed_at: 2026-06-13
 ---
 
 # Phase 2 — UI Design Contract: Uptime Panel
@@ -190,7 +191,7 @@ The Badge is right-aligned within the row. Uses the shadcn `Badge` component wit
 |----------|-------|
 | Badge font size | `--text-label` (11px) |
 | Badge font weight | 400 |
-| Badge padding | `2px 6px` |
+| Badge padding | `var(--space-1) var(--space-2)` (4px 8px — overrides shadcn's default `2px 6px` to stay on the 4px grid) |
 | Badge border-radius | `var(--radius-sm)` (4px) |
 | Badge border | `1px solid currentColor` at 30% opacity: `color-mix(in oklch, currentColor 30%, transparent)` |
 | Badge flex-shrink | 0 |
@@ -407,7 +408,7 @@ A `Separator` component (`1px solid var(--border)`) separates the digest section
 | Usage | Lucide Icon | Size | Color |
 |-------|------------|------|-------|
 | Panel header icon | `Activity` | 16px | `--muted-foreground` |
-| Error state | `AlertCircle` | 16px | `--status-down)` |
+| Error state | `AlertCircle` | 16px | `var(--status-down)` |
 | Config/no-key state | `Settings2` | 16px | `--muted-foreground` |
 | Empty/no-monitors state | `Activity` | 16px | `--muted-foreground` |
 
