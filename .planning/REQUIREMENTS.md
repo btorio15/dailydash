@@ -9,7 +9,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Foundation
 
-- [ ] **FND-01**: User can launch dailydash locally and open it in a browser as one cohesive dashboard
+- [x] **FND-01**: User can launch dailydash locally and open it in a browser as one cohesive dashboard
 - [x] **FND-02**: All third-party API calls are proxied through a local backend so API keys and OAuth tokens never reach the browser
 - [x] **FND-03**: API keys and OAuth tokens are stored locally and securely, and are excluded from version control
 - [x] **FND-04**: User configures panels (UptimeRobot key, Google account, project directories, quick links, agent endpoints, calendar IDs) via a local config file read at startup
@@ -64,7 +64,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **UX-02**: Each panel shows a "last updated" relative timestamp
 - [ ] **UX-03**: Each panel has a manual refresh control
 - [x] **UX-04**: The dashboard supports dark mode (respects OS `prefers-color-scheme`)
-- [ ] **UX-05**: The dashboard presents all panels in one polished, cohesive layout
+- [x] **UX-05**: The dashboard presents all panels in one polished, cohesive layout
 - [x] **UX-08**: A shared design system — color tokens, typography scale, spacing, component primitives, and motion language — is established up front and governs every panel, so the whole dashboard looks and feels like one polished product
 
 ## v2 Requirements
@@ -121,13 +121,13 @@ Which phases cover which requirements. Populated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FND-01 | Phase 1 | Pending |
+| FND-01 | Phase 1 | Complete |
 | FND-02 | Phase 1 | Complete |
 | FND-03 | Phase 1 | Complete |
 | FND-04 | Phase 1 | Complete |
 | FND-05 | Phase 1 | Complete |
 | UX-04 | Phase 1 | Complete |
-| UX-05 | Phase 1 | Pending |
+| UX-05 | Phase 1 | Complete |
 | UX-08 | Phase 1 | Complete |
 | UP-01 | Phase 2 | Pending |
 | UP-02 | Phase 2 | Pending |

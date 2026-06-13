@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: "Completed Phase 01-02: Vite client scaffold + design system (3/3 tasks, all 7 shadcn components installed)"
-last_updated: "2026-06-13T17:24:25.030Z"
+status: verifying
+stopped_at: "Completed Phase 01-03: Dashboard shell — 7-panel bento grid + Framer Motion stagger + /api/load wired; human-verify checkpoint pending"
+last_updated: "2026-06-13T17:42:43.080Z"
 last_activity: 2026-06-13
 progress:
   total_phases: 5
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 2
-  percent: 0
+  completed_plans: 3
+  percent: 20
 ---
 
 # Project State
@@ -27,10 +27,10 @@ See: .planning/PROJECT.md (updated 2026-06-12)
 
 Phase: 01 (Foundation & Design System) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-06-13
 
-Progress: [███████░░░] 67%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -53,6 +53,7 @@ Progress: [███████░░░] 67%
 
 *Updated after each plan completion*
 | Phase 01-foundation-design-system P01 | 5 | 3 tasks | 16 files |
+| Phase 01-foundation-design-system P03 | 13 | 2 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -70,6 +71,8 @@ Recent decisions affecting current work:
 - [Phase 01-02]: shadcn CLI requires tsconfig.json (not tsconfig.app.json) to have compilerOptions.paths for @/* alias resolution — paths must be duplicated in both files for split-config Vite monorepos
 - [Phase 01-02]: shadcn init base-nova style places components in a literal @/ subdirectory (not resolving the TS path alias) — always use default style for Vite+React projects
 - [Phase 01-02]: index.css must be restored wholesale after shadcn init — the CLI injects .dark class, extra @imports (tw-animate-css, Geist font), and overwrites token values
+- [Phase ?]: Vitest monorepo React deduplication: client-side packages installed as root devDeps + resolve.dedupe prevents Invalid hook call from duplicate React instances
+- [Phase ?]: PanelMotionWrapper is the direct CSS grid child — gridRow: span 2 via inline style on motion.div for Uptime/Email (not inner div)
 
 ### Pending Todos
 
@@ -88,6 +91,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-06-13T17:24:25.015Z
-Stopped at: Completed Phase 01-02: Vite client scaffold + design system (3/3 tasks, all 7 shadcn components installed)
+Last session: 2026-06-13T17:42:43.073Z
+Stopped at: Completed Phase 01-03: Dashboard shell — 7-panel bento grid + Framer Motion stagger + /api/load wired; human-verify checkpoint pending
 Resume file: None

@@ -15,7 +15,7 @@ dailydash starts with the infrastructure contracts AND the design system that ev
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation & Design System** - BFF skeleton, provider contracts, secrets handling, local persistence, and the up-front design system that governs every panel
+- [x] **Phase 1: Foundation & Design System** - BFF skeleton, provider contracts, secrets handling, local persistence, and the up-front design system that governs every panel (completed 2026-06-13)
 - [ ] **Phase 2: Uptime Panel** - Core value delivered end-to-end: live monitor status + "since last opened" digest
 - [ ] **Phase 3: Filesystem Panels** - Agents and Project Notes panels using only the local filesystem
 - [ ] **Phase 4: Google OAuth + Email + Calendar** - Highest-risk phase: OAuth flow, Gmail triage, Calendar events
@@ -51,7 +51,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 01-03-PLAN.md — Themed shell slice: 7 placeholder panels, 3-col bento grid, Framer Motion stagger, TanStack Query /api/load wiring (FND-01, UX-05, UX-08)
+- [x] 01-03-PLAN.md — Themed shell slice: 7 placeholder panels, 3-col bento grid, Framer Motion stagger, TanStack Query /api/load wiring (FND-01, UX-05, UX-08)
 
 **UI hint**: yes
 
@@ -129,7 +129,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Design System | 2/3 | In Progress|  |
+| 1. Foundation & Design System | 3/3 | Complete   | 2026-06-13 |
 | 2. Uptime Panel | 0/TBD | Not started | - |
 | 3. Filesystem Panels | 0/TBD | Not started | - |
 | 4. Google OAuth + Email + Calendar | 0/TBD | Not started | - |
