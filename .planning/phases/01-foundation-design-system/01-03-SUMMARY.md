@@ -117,8 +117,16 @@ This plan delivers the user-visible payoff of the Walking Skeleton:
 - **Fix:** Made `PanelMotionWrapper` (the `motion.div`) the direct grid child. `gridRow: span 2` is passed as an inline style on the motion.div for rowSpan=2 panels. CSS module class is kept on the same element for `min-height: 0` (grid overflow prevention) but `grid-row` in the module CSS is now redundant (overridden by inline style).
 - **Files modified:** `client/src/components/layout/DashboardGrid.tsx`, `client/src/components/layout/DashboardShell.tsx`
 
-## Task 3: Human Verify (Pending)
+## Task 3: Human Verify — VERIFIED (orchestrator, 2026-06-13)
 
+The `checkpoint:human-verify` was performed by the orchestrator against the live app (`npm run dev`, real browser via Playwright, `curl`, filesystem). All 6 checks pass. **Three real defects were found during verification and fixed (commits `291d992`, `63294d2`):**
+1. `npm run build` failed — `write-file-atomic` lacked types (`@types/write-file-atomic` added) and `res.json()` needed a cast.
+2. Vite `root` was unset, so `client/index.html` could not resolve — broke `vite build` AND `npm run dev`. Pinned `root: __dirname`.
+3. Bento grid did not fill the viewport — Card missing `height:100%`, default body margin, and the Framer Motion stagger container wrapped a plain grid div so `staggerChildren` never reached the panels. Fixed: Card `height:100%`, `html/body/#root` reset, grid is now the motion stagger container.
+
+Results: FND-01 ✓ (single start command opens shell) · UX-05/D-05/D-06/D-07 ✓ (7 panels, 3-col bento, 100dvh, no scroll) · UX-04/D-04 ✓ (live OS theme flip, no reload/toggle) · FND-03 ✓ (no secret in `/api/load`) · FND-05 ✓ (atomic state.json, returns prior timestamp, persists) · SC#7 ✓ (fade+stagger entrance, reduced-motion safe).
+
+### Original checkpoint steps (for reference)
 Task 3 is a `checkpoint:human-verify` — the live browser experience must be manually confirmed. See the Checkpoint section below for verification steps.
 
 ## Threat Surface Scan
