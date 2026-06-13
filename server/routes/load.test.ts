@@ -30,7 +30,7 @@ async function callLoadRoute(): Promise<{ lastOpenedAt: string | null }> {
   const { app } = await import('../app.js')
   const req = new Request('http://localhost/api/load')
   const res = await app.fetch(req)
-  return res.json()
+  return res.json() as Promise<{ lastOpenedAt: string | null }>
 }
 
 describe('GET /api/load — no prior state.json', () => {
