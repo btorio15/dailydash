@@ -1,0 +1,32 @@
+# Dependencies
+node_modules
+
+# Build outputs
+dist
+client/dist
+server/dist
+
+# Environment files (never commit these)
+.env
+.env.*
+.env.local
+.env.*.local
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# OS/editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/settings.json
+
+# Test output
+coverage
+
+# Note: ~/.config/dailydash/ (config.json, secrets.json, state.json) is intentionally
+# OUTSIDE the repo tree by construction (D-11/D-03 secrets boundary).
+# These files never appear in the git tree and require no gitignore rule.
