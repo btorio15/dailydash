@@ -60,7 +60,7 @@ created: 2026-06-13
 - [ ] `client/src/test-setup.ts` — `@testing-library/jest-dom` import
 - [ ] `server/config/loader.test.ts` — Zod validation unit tests (valid + invalid config/secrets shapes)
 - [ ] `server/routes/load.test.ts` — `lastOpenedAt` read/write + atomic-write + restart-survival unit tests
-- [ ] `client/src/components/layout/DashboardGrid.test.tsx` — 7 panels rendered, no overflow
+- [ ] `client/src/components/layout/DashboardGrid.test.tsx` — 7 panels rendered, no overflow *(co-authored TDD-style within Plan 01-03 Task 1 — written before the grid components are wired in that same task, not in a separate preceding wave, since the grid depends on tokens + shadcn primitives from Plan 01-02)*
 
 ---
 

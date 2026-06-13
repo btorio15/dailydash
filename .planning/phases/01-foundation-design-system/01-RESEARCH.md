@@ -1020,17 +1020,19 @@ Phase 1 is greenfield — no application code exists. There is no runtime state 
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Production serving model**
    - What we know: In dev, Vite dev server proxies `/api/*` to Hono. In production, Hono needs to serve the built Vite `dist/` folder.
    - What's unclear: Exact `serveStatic` configuration in Hono for the Vite dist — whether it serves `index.html` for all non-API routes (SPA fallback).
    - Recommendation: Phase 1 is dev-only focus. Defer production serving pattern to a later task; include a note in the plan.
+   - **RESOLVED:** Out of scope for Phase 1 — explicitly deferred to a later phase per SKELETON.md (Phase 1 is dev-only, single `npm run dev`). No plan task depends on production static serving.
 
 2. **shadcn/ui component CSS class naming under Tailwind v4**
    - What we know: shadcn v4 update changed color format from HSL to OKLCH and added `data-slot` attributes.
    - What's unclear: Whether the exact `@theme inline` mapping required differs between using `npx shadcn@latest init` on a new project vs. post-init manual patching.
    - Recommendation: Follow the UI-SPEC token structure exactly, run shadcn init, then replace the generated CSS wholesale with the UI-SPEC's `src/index.css` structure.
+   - **RESOLVED:** Handled in Plan 01-02 Task 3 — run `shadcn init`, then replace the generated `src/index.css` wholesale with the UI-SPEC Token Reference structure (`:root` + `@media (prefers-color-scheme: light)` + `@theme inline`), removing the `.dark` class. Acceptance criteria grep-gate the `@theme inline` block and the absence of any `.dark{` selector.
 
 ---
 
