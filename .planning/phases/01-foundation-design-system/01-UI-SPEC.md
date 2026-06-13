@@ -47,15 +47,14 @@ All values are multiples of 4px. Components and layout MUST use only these token
 | Token name | CSS variable | Value | Usage |
 |------------|-------------|-------|-------|
 | `space-1` | `--space-1` | 4px | Icon gaps, badge padding, tight inline padding |
-| `space-2` | `--space-2` | 8px | Compact element spacing, dense list rows, inner panel padding (compact mode) |
-| `space-3` | `--space-3` | 12px | Panel header padding (vertical), row gaps inside panels |
+| `space-2` | `--space-2` | 8px | Compact element spacing, dense list rows, inner panel padding (compact mode), panel header padding (vertical), row gaps inside panels |
 | `space-4` | `--space-4` | 16px | Default element spacing, standard inner panel padding |
 | `space-6` | `--space-6` | 24px | Section padding, panel outer padding, column gap in bento grid |
 | `space-8` | `--space-8` | 32px | Layout gaps between bento rows |
 | `space-12` | `--space-12` | 48px | Reserved for page-level chrome if needed |
 | `space-16` | `--space-16` | 64px | Reserved for major layout breaks (unlikely in compact dashboard) |
 
-**Compact density rule:** Panel inner padding is `--space-2` (8px) on all four sides. Panel header height target is 36px (content + 2×`--space-2` vertical). Row height inside data panels is 28px. These are the binding compact-density values (01-CONTEXT.md D-03).
+**Compact density rule:** Panel inner padding is `--space-2` (8px) on all four sides. Panel header height target is 36px (content + 2×`--space-2` vertical). Row height inside data panels is 28px. Row gaps inside panels use `--space-2` (8px). These are the binding compact-density values (01-CONTEXT.md D-03).
 
 **Touch target exception:** Interactive controls (buttons, icon buttons, refresh triggers) must meet a minimum 36×36px touch target even if the visual size is smaller. This is the only approved exception to the 4px grid.
 
@@ -77,6 +76,10 @@ Four roles, two weights. Nothing else is used in the shell or panel components.
 **Panel header casing:** Panel names rendered in ALL CAPS at `--text-heading` weight 600. This is a binding rule — it reinforces the mission-control aesthetic.
 
 **Letter spacing:** Panel header labels use `letter-spacing: 0.06em` (wide tracking) to enhance the ALL-CAPS header readability. Body and label roles use default tracking (0).
+
+**Heading styling is non-negotiable:** Executors MUST preserve all three heading properties together — weight 600, ALL CAPS, and `letter-spacing: 0.06em`. Removing or softening any one of these collapses the visual hierarchy between the panel header and its content. Do not simplify heading styling.
+
+**Note on compact sizes:** The 13px body / 14px heading sizes are intentional — justified by the compact-density decision (D-03). These are not typographic errors.
 
 **Source:** 01-CONTEXT.md D-01 (mission control aesthetic), D-03 (compact density drives smaller base size)
 
@@ -122,7 +125,7 @@ All tokens are declared in `src/index.css` (or `src/globals.css`) as CSS custom 
 | `--secondary-foreground` | `oklch(0.93 0.01 264)` ≈ `#e8eaf2` | `oklch(0.15 0.01 264)` ≈ `#1a1e2e` | Text on secondary buttons |
 
 **Accent reserved for (exhaustive list):**
-1. Primary action buttons (e.g., "Retry", "Refresh" when explicitly styled as primary)
+1. Primary action buttons (e.g., "Retry Connection", "Refresh" when explicitly styled as primary)
 2. Focus rings on all keyboard-focusable elements
 3. Active/selected state indicator on panel headers
 4. Links within panel content
@@ -172,6 +175,8 @@ These colors are EXCLUSIVELY for uptime/operational status. They must not be rep
 ### Grid Specification
 
 The dashboard MUST fit one viewport with NO vertical scroll on a standard 13"+ laptop at 100% zoom. All 7 panels must be visible simultaneously.
+
+**Primary visual anchor:** Uptime is the primary visual anchor — it is the first panel to animate in (stagger index 0) and occupies the largest slot (1 column × 2 rows, top-left position). Its prominence comes from reliable presence and stagger priority, not from an oversized hero footprint.
 
 **Source:** 01-CONTEXT.md D-05, D-06, D-07
 
@@ -348,7 +353,7 @@ Phase 1 establishes the shell only — placeholder panels show no real data. But
 | Empty state body | "[Panel-specific] — check your configuration in `~/.config/dailydash/config.json`" |
 | Error state heading | "Could not load [panel name]" |
 | Error state body | "Check the backend is running, then retry." |
-| Error state CTA | "Retry" |
+| Error state CTA | "Retry Connection" |
 | Destructive confirmation | Not applicable in Phase 1 (no destructive actions in the shell) |
 | Last-updated caption | "Updated [N]m ago" (e.g., "Updated 2m ago"; use "just now" if < 60s) |
 | No data since last open | "No events since you last opened dailydash" (used in Phase 2 uptime digest) |
@@ -435,7 +440,6 @@ The CSS file must follow this structure. This is the binding implementation cont
     /* Spacing */
     --space-1: 4px;
     --space-2: 8px;
-    --space-3: 12px;
     --space-4: 16px;
     --space-6: 24px;
     --space-8: 32px;
