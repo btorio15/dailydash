@@ -65,6 +65,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **UX-03**: Each panel has a manual refresh control
 - [ ] **UX-04**: The dashboard supports dark mode (respects OS `prefers-color-scheme`)
 - [ ] **UX-05**: The dashboard presents all panels in one polished, cohesive layout
+- [ ] **UX-08**: A shared design system — color tokens, typography scale, spacing, component primitives, and motion language — is established up front and governs every panel, so the whole dashboard looks and feels like one polished product
 
 ## v2 Requirements
 
@@ -120,13 +121,42 @@ Which phases cover which requirements. Populated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| _(to be filled by roadmapper)_ | — | Pending |
+| FND-01 | Phase 1 | Pending |
+| FND-02 | Phase 1 | Pending |
+| FND-03 | Phase 1 | Pending |
+| FND-04 | Phase 1 | Pending |
+| FND-05 | Phase 1 | Pending |
+| UX-04 | Phase 1 | Pending |
+| UX-05 | Phase 1 | Pending |
+| UX-08 | Phase 1 | Pending |
+| UP-01 | Phase 2 | Pending |
+| UP-02 | Phase 2 | Pending |
+| UP-03 | Phase 2 | Pending |
+| UX-01 | Phase 2 | Pending |
+| UX-02 | Phase 2 | Pending |
+| UX-03 | Phase 2 | Pending |
+| AG-01 | Phase 3 | Pending |
+| AG-02 | Phase 3 | Pending |
+| AG-03 | Phase 3 | Pending |
+| NT-01 | Phase 3 | Pending |
+| NT-02 | Phase 3 | Pending |
+| AUTH-01 | Phase 4 | Pending |
+| AUTH-02 | Phase 4 | Pending |
+| EM-01 | Phase 4 | Pending |
+| EM-02 | Phase 4 | Pending |
+| EM-03 | Phase 4 | Pending |
+| EM-04 | Phase 4 | Pending |
+| EM-05 | Phase 4 | Pending |
+| CL-01 | Phase 4 | Pending |
+| WX-01 | Phase 5 | Pending |
+| WX-02 | Phase 5 | Pending |
+| QL-01 | Phase 5 | Pending |
 
 **Coverage:**
-- v1 requirements: 27 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 27 ⚠️ (resolved by roadmap)
+- v1 requirements: 30 total
+- Mapped to phases: 30 ✓
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-06-12*
-*Last updated: 2026-06-12 after initial definition*
+*Last updated: 2026-06-12 — UX-08 added (design system requirement); traceability updated to 30/30*
