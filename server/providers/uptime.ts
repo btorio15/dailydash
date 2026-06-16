@@ -27,6 +27,7 @@ export interface UptimeData {
   monitors: UptimeMonitor[]   // sorted: down → paused → up (D-06)
   digest: DigestEntry[]       // sorted: most-recent-first (D-05)
   lastOpenedAt: string | null // echoed from request for UI reference
+  configured: boolean         // true = key present; false = no key configured (CR-02)
 }
 
 // ─── Internal UptimeRobot API types ──────────────────────────────────────────
@@ -126,7 +127,8 @@ function buildDigest(
           entries.push({
             monitorName: monitor.friendly_name,
             type: 'ongoing',
-            elapsedSeconds: now - log.datetime,
+            // WR-03: clamp to 0 to prevent negative elapsed under clock skew
+            elapsedSeconds: Math.max(0, now - log.datetime),
             outageStartedAt: log.datetime,
             sortKey: now, // ongoing = most recent possible
           })
@@ -155,7 +157,8 @@ function buildDigest(
       entries.push({
         monitorName: monitor.friendly_name,
         type: 'ongoing',
-        elapsedSeconds: now - outageStart,
+        // WR-03: clamp to 0 to prevent negative elapsed under clock skew
+        elapsedSeconds: Math.max(0, now - outageStart),
         outageStartedAt: outageStart,
         sortKey: now,
       })
@@ -172,7 +175,12 @@ export class UptimeProvider implements PanelProvider<UptimeData> {
   readonly id = 'uptime'
   lastFetchedAt: Date | null = null
 
-  private cache: UptimeData | null = null
+  // CR-01 ROBUST FIX: cache the raw UptimeRobot monitors (and mapped monitors)
+  // separately from the digest. The digest is recomputed per-request using the
+  // requested lastOpenedAt so it can never be served stale against the wrong window.
+  // The 60s TTL still applies to the expensive UptimeRobot API call.
+  private cachedRawMonitors: UptimeRobotMonitor[] | null = null
+  private cachedSortedMonitors: UptimeMonitor[] | null = null
 
   /**
    * Fetch fresh data from UptimeRobot.
@@ -181,15 +189,16 @@ export class UptimeProvider implements PanelProvider<UptimeData> {
    *   filter digest entries to events since the last session. Pass null to get
    *   all logs.
    *
-   * Returns the empty sentinel { monitors:[], digest:[], lastOpenedAt:null } if
-   * no uptimeRobotApiKey is configured — does NOT call the UptimeRobot API.
+   * Returns configured:false sentinel { monitors:[], digest:[], lastOpenedAt:null,
+   * configured:false } if no uptimeRobotApiKey is configured — does NOT call the
+   * UptimeRobot API.
    */
   async fetch(lastOpenedAt: string | null = null): Promise<UptimeData> {
     const secrets = loadSecrets()
 
     if (!secrets.uptimeRobotApiKey) {
-      // Config/empty state (D-10): no crash, no API call
-      return { monitors: [], digest: [], lastOpenedAt: null }
+      // CR-02: Config state (D-10) — carry configured:false so client can show ConfigBlock
+      return { monitors: [], digest: [], lastOpenedAt: null, configured: false }
     }
 
     const body = new URLSearchParams({
@@ -229,25 +238,32 @@ export class UptimeProvider implements PanelProvider<UptimeData> {
     }))
     const sortedMonitors = sortMonitors(mappedMonitors)
 
-    // Build digest (UP-02)
+    // Update raw monitor cache and timestamp on success (CR-01 ROBUST FIX)
+    this.lastFetchedAt = new Date()
+    this.cachedRawMonitors = json.monitors
+    this.cachedSortedMonitors = sortedMonitors
+
+    // Build digest for this specific lastOpenedAt (UP-02)
     const digest = buildDigest(json.monitors, lastOpenedAt)
 
-    const result: UptimeData = {
+    return {
       monitors: sortedMonitors,
       digest,
       lastOpenedAt,
+      configured: true,
     }
-
-    // Update cache and timestamp on success
-    this.lastFetchedAt = new Date()
-    this.cache = result
-
-    return result
   }
 
   /**
    * Return cached data if still fresh (within maxAgeMs), else call fetch().
    * This is the method panel routes use — never call fetch() directly.
+   *
+   * CR-01 ROBUST FIX: when the raw monitor cache is still fresh, recompute
+   * buildDigest() from the cached raw monitors using the requested lastOpenedAt.
+   * This ensures the digest always reflects the correct window even when two
+   * requests arrive within the same 60s TTL with different lastOpenedAt values.
+   * Rate-limit safety is preserved: the UptimeRobot API is called at most once
+   * per 60s window regardless of how many different lastOpenedAt values arrive.
    *
    * @param maxAgeMs - TTL in milliseconds (use 60_000 for the 60s cache)
    * @param lastOpenedAt - ISO 8601 string passed through to fetch() for digest filtering
@@ -255,11 +271,19 @@ export class UptimeProvider implements PanelProvider<UptimeData> {
   async getOrFetch(maxAgeMs: number, lastOpenedAt: string | null = null): Promise<UptimeData> {
     const now = Date.now()
     if (
-      this.cache !== null &&
+      this.cachedRawMonitors !== null &&
+      this.cachedSortedMonitors !== null &&
       this.lastFetchedAt !== null &&
       now - this.lastFetchedAt.getTime() < maxAgeMs
     ) {
-      return this.cache
+      // Cache hit: recompute digest for the requested window (never stale)
+      const digest = buildDigest(this.cachedRawMonitors, lastOpenedAt)
+      return {
+        monitors: this.cachedSortedMonitors,
+        digest,
+        lastOpenedAt,
+        configured: true,
+      }
     }
     return this.fetch(lastOpenedAt)
   }

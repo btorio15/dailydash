@@ -521,8 +521,98 @@ describe('UP-03 — no API key handling', () => {
     expect(data.monitors).toEqual([])
     expect(data.digest).toEqual([])
     expect(data.lastOpenedAt).toBeNull()
+    // CR-02: no-key sentinel must carry configured:false so client shows ConfigBlock
+    expect(data.configured).toBe(false)
     // Must NOT have called the global fetch (no API call made)
     expect(mockFetch).not.toHaveBeenCalled()
+  })
+})
+
+// ─── CR-01: Digest freshness — cache window must not affect digest content ────
+
+describe('CR-01 — digest freshness: different lastOpenedAt within TTL yields correct digest', () => {
+  it('two getOrFetch calls with different lastOpenedAt within 60s TTL each get their own digest (API called only once)', async () => {
+    writeFileSync(
+      join(tempDir, 'secrets.json'),
+      JSON.stringify({ uptimeRobotApiKey: TEST_API_KEY }),
+    )
+
+    const nowUnix = 1751364000
+    vi.setSystemTime(new Date(nowUnix * 1000))
+
+    // Two monitors had outages at different times:
+    // - MonitorA outage 3h ago (before the earlier window T0 = 4h ago, but also before T1 = 1.5h ago)
+    // - MonitorB outage 2h ago (before T1 = 1.5h ago, but within T0 = 4h ago)
+    // - MonitorC outage 1h ago (within BOTH T0 and T1)
+    const monitorADown = nowUnix - 3 * 3600  // 3h ago
+    const monitorARecovery = monitorADown + 600 // recovered 10min later
+
+    const monitorBDown = nowUnix - 2 * 3600  // 2h ago
+    const monitorBRecovery = monitorBDown + 900 // recovered 15min later
+
+    const monitorCDown = nowUnix - 1 * 3600  // 1h ago
+    const monitorCRecovery = monitorCDown + 1200 // recovered 20min later
+
+    const monitors = [
+      {
+        id: 1, friendly_name: 'MonitorA', url: 'https://a.com', status: 2,
+        logs: [
+          { type: 2, datetime: monitorARecovery, duration: 3600 },
+          { type: 1, datetime: monitorADown, duration: 600 },
+        ],
+      },
+      {
+        id: 2, friendly_name: 'MonitorB', url: 'https://b.com', status: 2,
+        logs: [
+          { type: 2, datetime: monitorBRecovery, duration: 3600 },
+          { type: 1, datetime: monitorBDown, duration: 900 },
+        ],
+      },
+      {
+        id: 3, friendly_name: 'MonitorC', url: 'https://c.com', status: 2,
+        logs: [
+          { type: 2, datetime: monitorCRecovery, duration: 3600 },
+          { type: 1, datetime: monitorCDown, duration: 1200 },
+        ],
+      },
+    ]
+
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => makeUptimeRobotResponse(monitors),
+    })
+    vi.stubGlobal('fetch', mockFetch)
+
+    const { uptimeProvider } = await import('./uptime.js')
+
+    // T0 = 4 hours ago — sees outages from MonitorA, MonitorB, MonitorC
+    const t0 = new Date((nowUnix - 4 * 3600) * 1000).toISOString()
+    // T1 = 1.5 hours ago — sees only MonitorC's outage (MonitorA and MonitorB are before T1)
+    const t1 = new Date((nowUnix - 1.5 * 3600) * 1000).toISOString()
+
+    // First call with T0 — populates the raw monitor cache
+    const result0 = await uptimeProvider.getOrFetch(60_000, t0)
+
+    // Advance time by 30s — still within 60s TTL
+    vi.advanceTimersByTime(30_000)
+
+    // Second call with T1 — should recompute digest for T1 window WITHOUT re-calling UptimeRobot
+    const result1 = await uptimeProvider.getOrFetch(60_000, t1)
+
+    // Rate-limit safety: UptimeRobot API called only once (the cache hit path recomputes digest)
+    expect(mockFetch).toHaveBeenCalledTimes(1)
+
+    // T0 digest must include all 3 monitors
+    const t0Names = result0.digest.map((e) => e.monitorName).sort()
+    expect(t0Names).toEqual(['MonitorA', 'MonitorB', 'MonitorC'])
+
+    // T1 digest must include only MonitorC (A and B happened before T1)
+    const t1Names = result1.digest.map((e) => e.monitorName)
+    expect(t1Names).toEqual(['MonitorC'])
+
+    // lastOpenedAt must match the requested window on each response
+    expect(result0.lastOpenedAt).toBe(t0)
+    expect(result1.lastOpenedAt).toBe(t1)
   })
 })
 
