@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import type { PanelResponse } from '../providers/types.js'
+import type { UptimeData } from '../providers/uptime.js'
 
 /**
  * Uptime route tests — UP-03 HTTP layer integration.
@@ -16,6 +18,8 @@ import { join } from 'node:path'
  */
 
 const TEST_API_KEY = 'ur-test-key-abc123'
+
+type UptimeBody = PanelResponse<UptimeData>
 
 /** Minimal UptimeRobot response payload for success cases */
 function makeUptimeRobotResponse(monitors: unknown[] = []) {
@@ -64,7 +68,7 @@ describe('GET /api/uptime — PanelResponse envelope', () => {
       new Request('http://localhost/api/uptime?lastOpenedAt=2026-01-01T08:00:00.000Z'),
     )
 
-    const body = await res.json()
+    const body = await res.json() as UptimeBody
     expect(body).toHaveProperty('data')
     expect(body).toHaveProperty('lastFetchedAt')
     expect(body).toHaveProperty('error')
@@ -89,9 +93,9 @@ describe('GET /api/uptime — PanelResponse envelope', () => {
       new Request(`http://localhost/api/uptime?lastOpenedAt=${lastOpenedAt}`),
     )
 
-    const body = await res.json()
+    const body = await res.json() as UptimeBody
     expect(body.data).not.toBeNull()
-    expect(body.data.lastOpenedAt).toBe(lastOpenedAt)
+    expect(body.data?.lastOpenedAt).toBe(lastOpenedAt)
     expect(body.error).toBeNull()
   })
 })
@@ -116,9 +120,9 @@ describe('GET /api/uptime — lastOpenedAt validation', () => {
     )
 
     expect(res.status).toBe(200)
-    const body = await res.json()
+    const body = await res.json() as UptimeBody
     expect(body.data).not.toBeNull()
-    expect(body.data.lastOpenedAt).toBeNull()
+    expect(body.data?.lastOpenedAt).toBeNull()
     expect(body.error).toBeNull()
   })
 
@@ -137,9 +141,9 @@ describe('GET /api/uptime — lastOpenedAt validation', () => {
     const res = await app.fetch(new Request('http://localhost/api/uptime'))
 
     expect(res.status).toBe(200)
-    const body = await res.json()
+    const body = await res.json() as UptimeBody
     expect(body.data).not.toBeNull()
-    expect(body.data.lastOpenedAt).toBeNull()
+    expect(body.data?.lastOpenedAt).toBeNull()
     expect(body.error).toBeNull()
   })
 })
@@ -161,10 +165,10 @@ describe('GET /api/uptime — config state (no uptimeRobotApiKey)', () => {
     )
 
     expect(res.status).toBe(200)
-    const body = await res.json()
+    const body = await res.json() as UptimeBody
     expect(body.error).toBeNull()
     expect(body.data).not.toBeNull()
-    expect(body.data.monitors).toHaveLength(0)
+    expect(body.data?.monitors).toHaveLength(0)
     // UptimeRobot API must NOT have been called
     expect(mockFetch).not.toHaveBeenCalled()
   })
@@ -185,10 +189,10 @@ describe('GET /api/uptime — provider error surfacing + secret leakage guard', 
     const res = await app.fetch(new Request('http://localhost/api/uptime'))
 
     expect(res.status).toBe(200)
-    const body = await res.json()
+    const body = await res.json() as UptimeBody
     expect(body.data).toBeNull()
     expect(typeof body.error).toBe('string')
-    expect(body.error.length).toBeGreaterThan(0)
+    expect((body.error ?? '').length).toBeGreaterThan(0)
   })
 
   it('non-ok HTTP response yields error as non-empty string and data null', async () => {
@@ -206,10 +210,10 @@ describe('GET /api/uptime — provider error surfacing + secret leakage guard', 
     const res = await app.fetch(new Request('http://localhost/api/uptime'))
 
     expect(res.status).toBe(200)
-    const body = await res.json()
+    const body = await res.json() as UptimeBody
     expect(body.data).toBeNull()
     expect(typeof body.error).toBe('string')
-    expect(body.error.length).toBeGreaterThan(0)
+    expect((body.error ?? '').length).toBeGreaterThan(0)
   })
 
   it('secret leakage guard: api key must not appear in error response body', async () => {
@@ -223,7 +227,7 @@ describe('GET /api/uptime — provider error surfacing + secret leakage guard', 
     const { app } = await import('../app.js')
     const res = await app.fetch(new Request('http://localhost/api/uptime'))
 
-    const body = await res.json()
+    const body = await res.json() as UptimeBody
     expect(JSON.stringify(body)).not.toContain(TEST_API_KEY)
   })
 
@@ -245,7 +249,7 @@ describe('GET /api/uptime — provider error surfacing + secret leakage guard', 
       new Request('http://localhost/api/uptime?lastOpenedAt=2026-01-01T08:00:00.000Z'),
     )
 
-    const body = await res.json()
+    const body = await res.json() as UptimeBody
     expect(JSON.stringify(body)).not.toContain(TEST_API_KEY)
   })
 })
