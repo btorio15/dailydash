@@ -78,7 +78,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 02-03-PLAN.md — /api/uptime Hono route + app.ts registration + Wave 0 tests: PanelResponse envelope, lastOpenedAt validation, config-state + secret-leakage guard (UP-03)
+- [x] 02-03-PLAN.md — /api/uptime Hono route + app.ts registration + Wave 0 tests: PanelResponse envelope, lastOpenedAt validation, config-state + secret-leakage guard (UP-03)
 - [ ] 02-04-PLAN.md — useUptime TanStack Query hook: 60s polling, lastOpenedAt query key, refetch() for manual refresh (UP-03, UX-03)
 
 **Wave 3** *(blocked on Wave 2 completion)*
@@ -145,7 +145,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation & Design System | 3/3 | Complete   | 2026-06-13 |
-| 2. Uptime Panel | 2/5 | In Progress|  |
+| 2. Uptime Panel | 3/5 | In Progress|  |
 | 3. Filesystem Panels | 0/TBD | Not started | - |
 | 4. Google OAuth + Email + Calendar | 0/TBD | Not started | - |
 | 5. Weather, Quick Links + Polish | 0/TBD | Not started | - |

@@ -24,7 +24,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **UP-01**: User sees current status (up / down / paused) and name for every UptimeRobot monitor
 - [ ] **UP-02**: User sees a "what happened since you last opened dailydash" digest listing any down/recovery events with their duration in the interval
-- [ ] **UP-03**: Uptime data refreshes on open and via a manual refresh, served through a backend cache that respects UptimeRobot's rate limit
+- [x] **UP-03**: Uptime data refreshes on open and via a manual refresh, served through a backend cache that respects UptimeRobot's rate limit
 
 ### Agent Status
 
@@ -131,7 +131,7 @@ Which phases cover which requirements. Populated during roadmap creation.
 | UX-08 | Phase 1 | Complete |
 | UP-01 | Phase 2 | Pending |
 | UP-02 | Phase 2 | Pending |
-| UP-03 | Phase 2 | Pending |
+| UP-03 | Phase 2 | Complete |
 | UX-01 | Phase 2 | Pending |
 | UX-02 | Phase 2 | Pending |
 | UX-03 | Phase 2 | Pending |
