@@ -86,6 +86,8 @@ export interface UptimeData {
   monitors: UptimeMonitor[]
   digest: UptimeDigestEntry[]
   lastOpenedAt: string | null
+  /** CR-02: true = key present; false = no key configured (shows ConfigBlock) */
+  configured: boolean
 }
 
 export interface UptimePanelResponse {

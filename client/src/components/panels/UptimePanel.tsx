@@ -320,8 +320,10 @@ export function UptimePanel() {
   // Determine lastFetchedAt for the caption row
   const lastFetchedAt = resp?.lastFetchedAt ?? null
 
-  // Content opacity: fade to 0.6 during background refetch (only when already populated)
-  const hasData = !isLoading && resp?.data != null && (resp.data.monitors.length > 0 || resp.lastFetchedAt != null)
+  // WR-02 FIX: base hasData on a real "populated" flag (monitors.length > 0) rather
+  // than the overloaded lastFetchedAt. The no-key sentinel (configured:false) and the
+  // zero-monitors state both have empty monitors arrays — neither should be faded.
+  const hasData = !isLoading && resp?.data != null && resp.data.monitors.length > 0
   const contentOpacity = isFetching && hasData ? 0.6 : 1
 
   return (
@@ -351,11 +353,12 @@ export function UptimePanel() {
           {/* State 3: Error (isError OR envelope error field) */}
           {(isError || resp?.error) ? (
             <ErrorBlock onRetry={() => refetch()} />
-          ) : /* State 4: No data (config/no key) — data.data is null and no lastFetchedAt */
-          resp?.data == null ? (
+          ) : /* State 4: Config/no-key — server returned configured:false discriminator (CR-02).
+               * This is now reliably distinct from State 5 (key present, zero monitors). */
+          resp?.data?.configured === false ? (
             <ConfigBlock />
           ) : /* State 5: Empty — key valid but zero monitors */
-          resp.data.monitors.length === 0 ? (
+          resp?.data == null || resp.data.monitors.length === 0 ? (
             <EmptyBlock />
           ) : (
             /* State 6: Populated — two-section layout */

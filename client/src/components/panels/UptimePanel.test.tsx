@@ -32,13 +32,14 @@ beforeEach(() => {
 
 // Helper: shape a minimal UptimePanelResponse for the "populated" case
 function makePopulatedResponse(monitors = [
-  { id: 1, friendly_name: 'marketing-site', url: 'https://example.com', status: 2, displayStatus: 'up' as const, uptimePercent: 99.9, downEvents: [] },
+  { id: 1, friendly_name: 'marketing-site', url: 'https://example.com', status: 'up' as const },
 ]) {
   return {
     data: {
       monitors,
       digest: [],
       lastOpenedAt: null,
+      configured: true,  // CR-02: populated responses always carry configured:true
     },
     lastFetchedAt: new Date().toISOString(),
     error: null,
@@ -100,9 +101,20 @@ describe('UptimePanel', () => {
       expect(screen.getByText('Could not load UPTIME')).toBeInTheDocument()
     })
 
-    it('renders the config state when data.data is null and no lastFetchedAt (no API key)', () => {
+    it('renders the config state when data.configured is false (no API key configured) — CR-02', () => {
+      // CR-02 FIX: the server now returns configured:false (not data:null) for the no-key case.
+      // The ConfigBlock renders when data.configured === false, not when data.data == null.
       mockUseUptime.mockReturnValue({
-        data: { data: null, lastFetchedAt: null, error: null },
+        data: {
+          data: {
+            monitors: [],
+            digest: [],
+            lastOpenedAt: null,
+            configured: false,  // discriminator: no key configured
+          },
+          lastFetchedAt: null,
+          error: null,
+        },
         isLoading: false,
         isFetching: false,
         isError: false,
@@ -116,12 +128,19 @@ describe('UptimePanel', () => {
       expect(screen.getByText('No API key configured')).toBeInTheDocument()
       expect(screen.getByText(/add your uptimerobot key to/i)).toBeInTheDocument()
       expect(screen.getByText('~/.config/dailydash/secrets.json')).toBeInTheDocument()
+      // Must NOT show EmptyBlock
+      expect(screen.queryByText('No monitors found')).not.toBeInTheDocument()
     })
 
-    it('renders the empty state when key is present but monitors array is empty', () => {
+    it('renders the empty state when key is present (configured:true) but monitors array is empty', () => {
       mockUseUptime.mockReturnValue({
         data: {
-          data: { monitors: [], digest: [], lastOpenedAt: null },
+          data: {
+            monitors: [],
+            digest: [],
+            lastOpenedAt: null,
+            configured: true,  // key present, just no monitors yet
+          },
           lastFetchedAt: new Date().toISOString(),
           error: null,
         },
@@ -137,6 +156,8 @@ describe('UptimePanel', () => {
       // Empty state locked copy
       expect(screen.getByText('No monitors found')).toBeInTheDocument()
       expect(screen.getByText(/add monitors in your uptimerobot account/i)).toBeInTheDocument()
+      // Must NOT show ConfigBlock
+      expect(screen.queryByText('No API key configured')).not.toBeInTheDocument()
     })
 
     it('renders the clean-state digest line when populated with no outages', () => {

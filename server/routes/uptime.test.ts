@@ -151,7 +151,7 @@ describe('GET /api/uptime — lastOpenedAt validation', () => {
 // ─── Config state (no API key) ────────────────────────────────────────────────
 
 describe('GET /api/uptime — config state (no uptimeRobotApiKey)', () => {
-  it('with NO uptimeRobotApiKey, returns error null and monitors.length === 0 (D-10)', async () => {
+  it('with NO uptimeRobotApiKey, returns configured:false and monitors.length === 0 (CR-02, D-10)', async () => {
     // Write secrets.json WITHOUT uptimeRobotApiKey
     writeFileSync(join(tempDir, 'secrets.json'), JSON.stringify({}))
 
@@ -169,6 +169,9 @@ describe('GET /api/uptime — config state (no uptimeRobotApiKey)', () => {
     expect(body.error).toBeNull()
     expect(body.data).not.toBeNull()
     expect(body.data?.monitors).toHaveLength(0)
+    // CR-02: no-key sentinel must carry configured:false so client can show ConfigBlock
+    // (not EmptyBlock which renders for a valid key with zero monitors)
+    expect(body.data?.configured).toBe(false)
     // UptimeRobot API must NOT have been called
     expect(mockFetch).not.toHaveBeenCalled()
   })

@@ -18,9 +18,11 @@ uptimeRoute.get('/uptime', async (c) => {
   }
 
   try {
+    // CR-01 FIX: provider.getOrFetch() recomputes digest per lastOpenedAt on cache
+    // hit, so data.lastOpenedAt and data.digest are always in sync. The stale
+    // { ...data, lastOpenedAt } spread is no longer needed.
     const data = await uptimeProvider.getOrFetch(60_000, lastOpenedAt)
-    // Echo lastOpenedAt from query param (never re-read from state.json — Pitfall 2)
-    response.data = { ...data, lastOpenedAt }
+    response.data = data
     response.lastFetchedAt = uptimeProvider.lastFetchedAt?.toISOString() ?? null
   } catch (err) {
     // T-02-06: use only err.message (provider strips the key); never include the key
