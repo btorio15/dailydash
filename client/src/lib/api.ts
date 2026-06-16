@@ -5,9 +5,16 @@
  * useDashboardLoad() wraps it in TanStack Query with staleTime: Infinity
  * (load is a once-per-session write side effect — no re-fetching needed).
  *
+ * fetchUptime() / useUptime() hit GET /api/uptime?lastOpenedAt=<encoded>.
+ * useUptime() polls every 60s (UP-03 / D-09) and keys on lastOpenedAt so a
+ * new session re-keys the cache. refetch() is exposed for Plan 05's manual
+ * refresh control (UX-03).
+ *
  * Contract from Plan 01: GET /api/load → { lastOpenedAt: string | null }
+ * Contract from Plan 03: GET /api/uptime → PanelResponse<UptimeData>
  */
 import { useQuery } from '@tanstack/react-query'
+import { useUIStore } from '@/store/ui-state'
 
 export interface LoadResponse {
   lastOpenedAt: string | null
@@ -35,5 +42,79 @@ export function useDashboardLoad() {
     queryKey: ['dashboard-load'],
     queryFn: fetchLoad,
     staleTime: Infinity,
+  })
+}
+
+// ─── Uptime panel ─────────────────────────────────────────────────────────────
+
+/**
+ * Client-side mirror of the server PanelResponse<UptimeData> envelope.
+ * Defined here to avoid importing from the server directory.
+ * The hook returns the envelope verbatim — no transformation on the client.
+ */
+export interface UptimeMonitor {
+  id: number
+  friendly_name: string
+  url: string
+  status: number
+  displayStatus: 'up' | 'down' | 'paused' | 'unknown'
+  uptimePercent: number
+  downEvents: Array<{ startedAt: number; duration: number }>
+}
+
+export interface UptimeDigestEntry {
+  monitorId: number
+  monitorName: string
+  url: string
+  startedAt: number
+  duration: number
+}
+
+export interface UptimeData {
+  monitors: UptimeMonitor[]
+  digest: UptimeDigestEntry[]
+  lastOpenedAt: string | null
+}
+
+export interface UptimePanelResponse {
+  data: UptimeData | null
+  lastFetchedAt: string | null
+  error: string | null
+}
+
+/**
+ * Fetch uptime data from the BFF route.
+ * Sends lastOpenedAt as a query param so the backend can compute the digest.
+ * Throws `Uptime fetch failed: <status>` when the response is not ok (T-02-09: never
+ * calls api.uptimerobot.com directly — only the local /api/uptime BFF route).
+ */
+export async function fetchUptime(lastOpenedAt: string | null): Promise<UptimePanelResponse> {
+  const params = lastOpenedAt
+    ? `?lastOpenedAt=${encodeURIComponent(lastOpenedAt)}`
+    : ''
+  const res = await fetch(`/api/uptime${params}`)
+  if (!res.ok) {
+    throw new Error(`Uptime fetch failed: ${res.status}`)
+  }
+  return res.json() as Promise<UptimePanelResponse>
+}
+
+/**
+ * TanStack Query hook for uptime panel data.
+ *
+ * - queryKey includes lastOpenedAt so a new session re-keys the cache (UP-03 / D-09).
+ * - refetchInterval: 60_000ms / staleTime: 55_000ms — combined with the backend
+ *   getOrFetch(60_000) cache, poll volume stays well under the UptimeRobot rate limit
+ *   (T-02-08 mitigation).
+ * - refetch() is exposed by useQuery for Plan 05's manual refresh button (UX-03).
+ */
+export function useUptime() {
+  const lastOpenedAt = useUIStore((s) => s.lastOpenedAt)
+
+  return useQuery({
+    queryKey: ['uptime', lastOpenedAt],
+    queryFn: () => fetchUptime(lastOpenedAt),
+    refetchInterval: 60_000,
+    staleTime: 55_000,
   })
 }
