@@ -184,7 +184,7 @@ export class UptimeProvider implements PanelProvider<UptimeData> {
    * Returns the empty sentinel { monitors:[], digest:[], lastOpenedAt:null } if
    * no uptimeRobotApiKey is configured — does NOT call the UptimeRobot API.
    */
-  async fetch(lastOpenedAt: string | null): Promise<UptimeData> {
+  async fetch(lastOpenedAt: string | null = null): Promise<UptimeData> {
     const secrets = loadSecrets()
 
     if (!secrets.uptimeRobotApiKey) {
