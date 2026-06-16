@@ -22,8 +22,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Site Uptime (core)
 
-- [ ] **UP-01**: User sees current status (up / down / paused) and name for every UptimeRobot monitor
-- [ ] **UP-02**: User sees a "what happened since you last opened dailydash" digest listing any down/recovery events with their duration in the interval
+- [x] **UP-01**: User sees current status (up / down / paused) and name for every UptimeRobot monitor
+- [x] **UP-02**: User sees a "what happened since you last opened dailydash" digest listing any down/recovery events with their duration in the interval
 - [x] **UP-03**: Uptime data refreshes on open and via a manual refresh, served through a backend cache that respects UptimeRobot's rate limit
 
 ### Agent Status
@@ -60,8 +60,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Dashboard UX
 
-- [ ] **UX-01**: Each panel independently shows loading, empty, and error states without blocking other panels
-- [ ] **UX-02**: Each panel shows a "last updated" relative timestamp
+- [x] **UX-01**: Each panel independently shows loading, empty, and error states without blocking other panels
+- [x] **UX-02**: Each panel shows a "last updated" relative timestamp
 - [x] **UX-03**: Each panel has a manual refresh control
 - [x] **UX-04**: The dashboard supports dark mode (respects OS `prefers-color-scheme`)
 - [x] **UX-05**: The dashboard presents all panels in one polished, cohesive layout
@@ -129,11 +129,11 @@ Which phases cover which requirements. Populated during roadmap creation.
 | UX-04 | Phase 1 | Complete |
 | UX-05 | Phase 1 | Complete |
 | UX-08 | Phase 1 | Complete |
-| UP-01 | Phase 2 | Pending |
-| UP-02 | Phase 2 | Pending |
+| UP-01 | Phase 2 | Complete |
+| UP-02 | Phase 2 | Complete |
 | UP-03 | Phase 2 | Complete |
-| UX-01 | Phase 2 | Pending |
-| UX-02 | Phase 2 | Pending |
+| UX-01 | Phase 2 | Complete |
+| UX-02 | Phase 2 | Complete |
 | UX-03 | Phase 2 | Complete |
 | AG-01 | Phase 3 | Pending |
 | AG-02 | Phase 3 | Pending |

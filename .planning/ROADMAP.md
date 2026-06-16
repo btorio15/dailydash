@@ -16,7 +16,7 @@ dailydash starts with the infrastructure contracts AND the design system that ev
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation & Design System** - BFF skeleton, provider contracts, secrets handling, local persistence, and the up-front design system that governs every panel (completed 2026-06-13)
-- [ ] **Phase 2: Uptime Panel** - Core value delivered end-to-end: live monitor status + "since last opened" digest
+- [x] **Phase 2: Uptime Panel** - Core value delivered end-to-end: live monitor status + "since last opened" digest (completed 2026-06-16)
 - [ ] **Phase 3: Filesystem Panels** - Agents and Project Notes panels using only the local filesystem
 - [ ] **Phase 4: Google OAuth + Email + Calendar** - Highest-risk phase: OAuth flow, Gmail triage, Calendar events
 - [ ] **Phase 5: Weather, Quick Links + Polish** - Remaining panels and full dashboard layout polish
@@ -83,7 +83,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 02-05-PLAN.md — UptimePanel two-section component (6 states) + PanelShell live props + grid wiring + Wave 0 tests: live monitor list, digest, loading/error/config/empty states, caption timestamp, manual refresh (UP-01, UP-02, UX-01, UX-02, UX-03)
+- [x] 02-05-PLAN.md — UptimePanel two-section component (6 states) + PanelShell live props + grid wiring + Wave 0 tests: live monitor list, digest, loading/error/config/empty states, caption timestamp, manual refresh (UP-01, UP-02, UX-01, UX-02, UX-03)
 
 **UI hint**: yes
 
@@ -145,7 +145,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation & Design System | 3/3 | Complete   | 2026-06-13 |
-| 2. Uptime Panel | 4/5 | In Progress|  |
+| 2. Uptime Panel | 5/5 | Complete   | 2026-06-16 |
 | 3. Filesystem Panels | 0/TBD | Not started | - |
 | 4. Google OAuth + Email + Calendar | 0/TBD | Not started | - |
 | 5. Weather, Quick Links + Polish | 0/TBD | Not started | - |
