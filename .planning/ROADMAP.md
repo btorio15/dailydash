@@ -73,8 +73,8 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 02-01-PLAN.md — format.ts utilities + Wave 0 tests: relative "Updated Nm ago" timestamp, outage duration, recovery-time formatting (UX-02)
-- [ ] 02-02-PLAN.md — UptimeProvider + Wave 0 tests: status-code mapping, down-first sort, since-last-opened digest (incl. ongoing-outage edge case), 60s getOrFetch cache (UP-01, UP-02, UP-03)
+- [x] 02-01-PLAN.md — format.ts utilities + Wave 0 tests: relative "Updated Nm ago" timestamp, outage duration, recovery-time formatting (UX-02)
+- [x] 02-02-PLAN.md — UptimeProvider + Wave 0 tests: status-code mapping, down-first sort, since-last-opened digest (incl. ongoing-outage edge case), 60s getOrFetch cache (UP-01, UP-02, UP-03)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -145,7 +145,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation & Design System | 3/3 | Complete   | 2026-06-13 |
-| 2. Uptime Panel | 0/5 | Not started | - |
+| 2. Uptime Panel | 2/5 | In Progress|  |
 | 3. Filesystem Panels | 0/TBD | Not started | - |
 | 4. Google OAuth + Email + Calendar | 0/TBD | Not started | - |
 | 5. Weather, Quick Links + Polish | 0/TBD | Not started | - |
