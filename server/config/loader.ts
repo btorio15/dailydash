@@ -29,7 +29,18 @@ function readJsonFile<T>(filePath: string, defaults: T): T {
     writeFileSync(filePath, JSON.stringify(defaults, null, 2), 'utf-8')
     return defaults
   }
-  return JSON.parse(readFileSync(filePath, 'utf-8')) as T
+  // WR-05: guard against hand-edited files with invalid JSON. A SyntaxError here
+  // would propagate through the route's catch block as a confusing raw error message
+  // during the first-run setup flow where the user edits secrets.json manually.
+  // Return defaults on parse failure — the user will see the config state (no-key)
+  // rather than a cryptic error.
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(readFileSync(filePath, 'utf-8'))
+  } catch {
+    return defaults
+  }
+  return parsed as T
 }
 
 export function loadConfig(): AppConfig {
