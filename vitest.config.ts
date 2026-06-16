@@ -36,6 +36,11 @@ export default defineConfig({
       'framer-motion',
       '@tanstack/react-query',
       'zustand',
+      // Radix UI packages installed in client/node_modules use React hooks;
+      // dedupe ensures they share the root React instance (#Rule1-Bug parity).
+      '@radix-ui/react-scroll-area',
+      '@radix-ui/react-separator',
+      '@radix-ui/react-tooltip',
     ],
   },
 })

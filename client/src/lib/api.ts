@@ -52,22 +52,34 @@ export function useDashboardLoad() {
  * Defined here to avoid importing from the server directory.
  * The hook returns the envelope verbatim — no transformation on the client.
  */
+/**
+ * Client-side mirror of server's UptimeMonitor (server/providers/uptime.ts).
+ * The server normalizes numeric API status codes to displayStatus strings.
+ */
 export interface UptimeMonitor {
   id: number
   friendly_name: string
   url: string
-  status: number
-  displayStatus: 'up' | 'down' | 'paused' | 'unknown'
-  uptimePercent: number
-  downEvents: Array<{ startedAt: number; duration: number }>
+  status: 'up' | 'down' | 'paused' | 'unknown'
 }
 
+/**
+ * Client-side mirror of server's DigestEntry (server/providers/uptime.ts).
+ * Type 'recovered' = outage ended; type 'ongoing' = still down at time of fetch.
+ */
 export interface UptimeDigestEntry {
-  monitorId: number
   monitorName: string
-  url: string
-  startedAt: number
-  duration: number
+  type: 'recovered' | 'ongoing'
+  /** For 'recovered': downtime in seconds */
+  durationSeconds?: number
+  /** For 'recovered': unix timestamp when monitor came back up */
+  recoveredAt?: number
+  /** For 'ongoing': elapsed seconds since outage started */
+  elapsedSeconds?: number
+  /** For 'ongoing': unix timestamp when outage started */
+  outageStartedAt?: number
+  /** Sort key for most-recent-first ordering */
+  sortKey: number
 }
 
 export interface UptimeData {
