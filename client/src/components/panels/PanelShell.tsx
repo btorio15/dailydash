@@ -12,6 +12,7 @@
 import type { LucideIcon } from 'lucide-react'
 import { RefreshCw } from 'lucide-react'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { formatLastUpdated } from '@/lib/format'
 
 interface PanelShellProps {
   /** Panel name rendered as ALL CAPS in the header */
@@ -24,6 +25,14 @@ interface PanelShellProps {
   children: React.ReactNode
   /** Whether data is currently loading (passed as prop, not checked here to avoid re-mount) */
   isLoading?: boolean
+  /** Whether a background refetch is in progress — drives RefreshIcon spin */
+  isFetching?: boolean
+  /** Callback invoked when the refresh button is clicked */
+  onRefresh?: () => void
+  /** ISO 8601 timestamp of the last successful fetch — drives caption "Updated Nm ago" */
+  lastFetchedAt?: string | null
+  /** Overall health status for the caption dot color */
+  statusDot?: 'up' | 'down' | 'paused' | 'unknown'
 }
 
 export function PanelShell({
@@ -31,6 +40,10 @@ export function PanelShell({
   Icon,
   refreshLabel,
   children,
+  isFetching,
+  onRefresh,
+  lastFetchedAt,
+  statusDot,
 }: PanelShellProps) {
   return (
     <Card
@@ -90,6 +103,7 @@ export function PanelShell({
         {/* Refresh icon button: 36x36 touch target, hover color -> --primary */}
         <button
           aria-label={refreshLabel ?? `Refresh ${name}`}
+          onClick={onRefresh}
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -113,7 +127,11 @@ export function PanelShell({
           }}
         >
           <RefreshCw
-            style={{ width: '14px', height: '14px' }}
+            style={{
+              width: '14px',
+              height: '14px',
+              animation: isFetching ? 'spin 1s linear infinite' : 'none',
+            }}
             aria-hidden="true"
           />
         </button>
@@ -149,17 +167,17 @@ export function PanelShell({
             lineHeight: 1.4,
           }}
         >
-          Updated just now
+          {formatLastUpdated(lastFetchedAt ?? null)}
         </span>
         {/* Status dot */}
         <span
-          aria-label="Status: unknown"
+          aria-label={`Panel status: ${statusDot ?? 'unknown'}`}
           style={{
             display: 'inline-block',
             width: '6px',
             height: '6px',
             borderRadius: 'var(--radius-full)',
-            background: 'var(--status-unknown)',
+            background: `var(--status-${statusDot ?? 'unknown'})`,
             flexShrink: 0,
           }}
         />
