@@ -22,6 +22,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { PANEL_REGISTRY } from '@/components/panels/panel-registry'
 import { PanelShell } from '@/components/panels/PanelShell'
 import { PANEL_SKELETONS } from '@/components/panels/PanelSkeletons'
+import { UptimePanel } from '@/components/panels/UptimePanel'
 import { PanelMotionWrapper } from './DashboardShell'
 import styles from './DashboardGrid.module.css'
 
@@ -94,13 +95,19 @@ export function DashboardGrid({ isLoading = false }: DashboardGridProps) {
             // @ts-expect-error motion.div accepts data-* props
             data-panel-id={panel.id}
           >
-            <PanelShell
-              name={panel.label}
-              Icon={Icon}
-              isLoading={isLoading}
-            >
-              {SkeletonComponent ? <SkeletonComponent /> : null}
-            </PanelShell>
+            {panel.id === 'uptime' ? (
+              // UptimePanel manages its own PanelShell with live props (onRefresh,
+              // isFetching, lastFetchedAt, statusDot) — it does not use the generic shell.
+              <UptimePanel />
+            ) : (
+              <PanelShell
+                name={panel.label}
+                Icon={Icon}
+                isLoading={isLoading}
+              >
+                {SkeletonComponent ? <SkeletonComponent /> : null}
+              </PanelShell>
+            )}
           </PanelMotionWrapper>
         )
       })}
