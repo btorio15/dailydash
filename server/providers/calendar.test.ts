@@ -50,10 +50,11 @@ const MOCK_EVENTS = [
 vi.mock('googleapis', () => ({
   google: {
     auth: {
-      OAuth2: vi.fn().mockImplementation(() => ({
-        setCredentials: vi.fn(),
-        on: vi.fn(),
-      })),
+      OAuth2: vi.fn().mockImplementation(function (this: Record<string, unknown>) {
+        this.setCredentials = vi.fn()
+        this.on = vi.fn()
+        this.generateAuthUrl = vi.fn().mockReturnValue('https://accounts.google.com/mock')
+      }),
     },
     gmail: vi.fn(),
     calendar: vi.fn().mockReturnValue({
@@ -67,11 +68,33 @@ vi.mock('googleapis', () => ({
 }))
 
 vi.mock('@napi-rs/keyring', () => ({
-  Entry: vi.fn().mockImplementation(() => ({
-    getPassword: vi.fn().mockReturnValue('mock-refresh-token'),
-    setPassword: vi.fn(),
-    deletePassword: vi.fn(),
-  })),
+  Entry: vi.fn().mockImplementation(function (this: Record<string, unknown>) {
+    this.getPassword = vi.fn().mockReturnValue('mock-refresh-token')
+    this.setPassword = vi.fn()
+    this.deletePassword = vi.fn()
+  }),
+}))
+
+// Mock the DB client so tests don't need an actual SQLite file with the google_tokens table.
+// oauth.ts calls db.select().from(googleTokens) when loading cached access tokens.
+vi.mock('../db/client.js', () => ({
+  db: {
+    select: vi.fn().mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        limit: vi.fn().mockReturnValue({
+          get: vi.fn().mockReturnValue(null),
+        }),
+      }),
+    }),
+    insert: vi.fn().mockReturnValue({
+      values: vi.fn().mockReturnValue({
+        onConflictDoUpdate: vi.fn().mockReturnValue({
+          run: vi.fn(),
+        }),
+        run: vi.fn(),
+      }),
+    }),
+  },
 }))
 
 let tempDir: string

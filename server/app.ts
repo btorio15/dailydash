@@ -10,6 +10,7 @@ import { authRoute } from './auth/routes.js'
 import { emailRoute } from './routes/email.js'
 import { emailModifyRoute } from './routes/email-modify.js'
 import { labelsRoute } from './routes/labels.js'
+import { calendarRoute } from './routes/calendar.js'
 
 export const app = new Hono()
 
@@ -30,5 +31,6 @@ app.route('/api', emailRoute)
 // so they are mounted at root '/' — allows direct route.fetch() tests with full URLs
 app.route('/', emailModifyRoute)
 app.route('/api', labelsRoute)
+app.route('/api', calendarRoute)
 
 export default app
