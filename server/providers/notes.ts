@@ -122,12 +122,16 @@ export function parseStateMd(content: string): StateFields {
       // Date-only: append noon UTC
       result.last_activity = `${val}T12:00:00.000Z`
     } else {
-      // Full or partial datetime: validate it parses; set null if invalid
+      // Full or partial datetime: validate it parses; set null if invalid.
+      // WR-05: when it parses, normalize to canonical ISO via toISOString() so the
+      // contract on the type (line 14: always full ISO datetime or null) actually
+      // holds. Otherwise lenient values like '2026-06' would be shipped raw to the
+      // client, where formatLastUpdated does a locale/TZ-dependent parse of a partial
+      // date. toISOString() pins them to a single canonical UTC instant.
       const parsed = new Date(val)
-      if (Number.isNaN(parsed.getTime())) {
-        result.last_activity = null
-      }
-      // Otherwise leave as-is (already a valid datetime string)
+      result.last_activity = Number.isNaN(parsed.getTime())
+        ? null
+        : parsed.toISOString()
     }
   }
 
