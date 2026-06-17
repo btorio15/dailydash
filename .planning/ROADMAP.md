@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation & Design System** - BFF skeleton, provider contracts, secrets handling, local persistence, and the up-front design system that governs every panel (completed 2026-06-13)
 - [x] **Phase 2: Uptime Panel** - Core value delivered end-to-end: live monitor status + "since last opened" digest (completed 2026-06-16)
-- [ ] **Phase 3: Filesystem Panels** - Agents and Project Notes panels using only the local filesystem
+- [x] **Phase 3: Filesystem Panels** - Agents and Project Notes panels using only the local filesystem (completed 2026-06-17)
 - [ ] **Phase 4: Google OAuth + Email + Calendar** - Highest-risk phase: OAuth flow, Gmail triage, Calendar events
 - [ ] **Phase 5: Weather, Quick Links + Polish** - Remaining panels and full dashboard layout polish
 
@@ -117,7 +117,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3)*
 
-- [ ] 03-05-PLAN.md — Playwright MCP UAT: seed fixtures, assert SC1-SC4 via accessibility snapshot, capture screenshot evidence, teardown, blocking human sign-off (AG-01, AG-02, AG-03, NT-01, NT-02)
+- [x] 03-05-PLAN.md — Playwright MCP UAT: seed fixtures, assert SC1-SC4 via accessibility snapshot, capture screenshot evidence, teardown, blocking human sign-off (AG-01, AG-02, AG-03, NT-01, NT-02)
 
 **UI hint**: yes
 
@@ -164,6 +164,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Foundation & Design System | 3/3 | Complete   | 2026-06-13 |
 | 2. Uptime Panel | 5/5 | Complete   | 2026-06-16 |
-| 3. Filesystem Panels | 4/5 | In Progress|  |
+| 3. Filesystem Panels | 5/5 | Complete   | 2026-06-17 |
 | 4. Google OAuth + Email + Calendar | 0/TBD | Not started | - |
 | 5. Weather, Quick Links + Polish | 0/TBD | Not started | - |
