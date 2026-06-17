@@ -67,8 +67,11 @@ export function parseStateMd(content: string): StateFields {
       result.status = val || null
     }
     if (key === 'milestone_name') {
-      // Pitfall 3: 'milestone' is the sentinel default — do NOT surface it
-      if (val && val !== 'milestone') {
+      // Pitfall 3: 'milestone' is the sentinel default — do NOT surface it.
+      // WR-03: compare case-insensitively so 'Milestone'/'MILESTONE' are also
+      // treated as the sentinel. (val is already .trim()-ed above, so surrounding
+      // whitespace is handled.)
+      if (val && val.toLowerCase() !== 'milestone') {
         result.milestone_name = val
       }
       // Otherwise leave as null
