@@ -42,8 +42,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Project Notes
 
-- [ ] **NT-01**: User sees, per configured project, the project name, current status/phase, and last activity date read from `.planning/STATE.md`
-- [ ] **NT-02**: User sees the first few unchecked TODO items from each project's `TODO.md`
+- [x] **NT-01**: User sees, per configured project, the project name, current status/phase, and last activity date read from `.planning/STATE.md`
+- [x] **NT-02**: User sees the first few unchecked TODO items from each project's `TODO.md`
 
 ### Weather
 
@@ -138,8 +138,8 @@ Which phases cover which requirements. Populated during roadmap creation.
 | AG-01 | Phase 3 | Complete |
 | AG-02 | Phase 3 | Complete |
 | AG-03 | Phase 3 | Complete |
-| NT-01 | Phase 3 | Pending |
-| NT-02 | Phase 3 | Pending |
+| NT-01 | Phase 3 | Complete |
+| NT-02 | Phase 3 | Complete |
 | AUTH-01 | Phase 4 | Pending |
 | AUTH-02 | Phase 4 | Pending |
 | EM-01 | Phase 4 | Pending |
