@@ -77,8 +77,11 @@ export class AgentsProvider implements PanelProvider<AgentsData> {
   lastFetchedAt: Date | null = null
 
   async fetch(): Promise<AgentsData> {
-    // Resolve jobs dir lazily inside fetch() so DAILYDASH_JOBS_DIR test override applies
-    const JOBS_DIR = process.env.DAILYDASH_JOBS_DIR ?? join(homedir(), '.claude', 'jobs')
+    // Resolve jobs dir lazily inside fetch() so DAILYDASH_JOBS_DIR test override applies.
+    // resolve() makes the base absolute even when DAILYDASH_JOBS_DIR is relative (e.g.
+    // './jobs') — without it, the traversal guard below compares an absolute statePath
+    // against a relative base, never matches, and silently drops every job (CR-01).
+    const JOBS_DIR = resolve(process.env.DAILYDASH_JOBS_DIR ?? join(homedir(), '.claude', 'jobs'))
     const PINS_PATH = join(JOBS_DIR, 'pins.json')
 
     // ── Step 1: Read pinned IDs (empty array if missing/malformed) ──────────
@@ -111,9 +114,16 @@ export class AgentsProvider implements PanelProvider<AgentsData> {
     for (const id of entries) {
       const statePath = join(JOBS_DIR, id, 'state.json')
 
-      // Path traversal guard — defense-in-depth (Pitfall 6 / T-03-01)
-      // readdirSync entries are already safe, but we guard explicitly
-      if (!resolve(statePath).startsWith(JOBS_DIR + sep)) {
+      // Path traversal guard — defense-in-depth (Pitfall 6 / T-03-01).
+      // readdirSync entries are already safe, but we guard explicitly. JOBS_DIR is
+      // resolved (absolute) above, so containment is a real comparison: the resolved
+      // statePath must be the expected file under JOBS_DIR/<id>/, or live somewhere
+      // beneath JOBS_DIR (CR-01).
+      const resolved = resolve(statePath)
+      if (
+        resolved !== join(JOBS_DIR, id, 'state.json') &&
+        !resolved.startsWith(JOBS_DIR + sep)
+      ) {
         continue
       }
 
