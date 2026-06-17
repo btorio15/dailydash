@@ -787,7 +787,7 @@ This phase reads filesystem state but does not rename or refactor anything. The 
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Jobs directory env override for testing**
    - What we know: `DAILYDASH_CONFIG_DIR` overrides config; AgentsProvider needs a parallel override for `~/.claude/jobs/`.
