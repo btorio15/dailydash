@@ -100,7 +100,25 @@ Plans:
   3. User sees, per configured project directory, the project name, current GSD status/phase, and last activity date sourced from `.planning/STATE.md`
   4. User sees the first few unchecked TODO items from each project's `TODO.md` file
 
-**Plans**: TBD
+**Plans**: 5 plans (MVP vertical slices: Agents end-to-end, Project Notes end-to-end, Playwright MCP UAT)
+Plans:
+**Wave 1**
+
+- [ ] 03-01-PLAN.md — AgentsProvider + Wave 0 tests: state.json Zod validation, pinned/state ordering, 24h recency filter, degrade-don't-crash for missing/malformed files (AG-01, AG-02, AG-03)
+- [ ] 03-02-PLAN.md — NotesProvider + Wave 0 tests: STATE.md frontmatter parse (status/phase/last-activity + milestone sentinel), first-3 unchecked TODO extraction with fallback, per-project degrade (NT-01, NT-02)
+
+**Wave 2** *(blocked on Wave 1)*
+
+- [ ] 03-03-PLAN.md — Agents slice frontend: /api/agents route + app.ts, useAgents hook, AgentsPanel (5 states, job-row anatomy, UNREADABLE row, elapsed) + grid wiring + tests (AG-01, AG-02, AG-03)
+
+**Wave 3** *(blocked on Wave 2 — shares app.ts/api.ts/DashboardGrid)*
+
+- [ ] 03-04-PLAN.md — Notes slice frontend: /api/notes route + app.ts, useNotes hook, ProjectNotesPanel (5 states, project-block anatomy, No status/No TODOs degrade) + grid wiring + tests (NT-01, NT-02)
+
+**Wave 4** *(blocked on Wave 3)*
+
+- [ ] 03-05-PLAN.md — Playwright MCP UAT: seed fixtures, assert SC1-SC4 via accessibility snapshot, capture screenshot evidence, teardown, blocking human sign-off (AG-01, AG-02, AG-03, NT-01, NT-02)
+
 **UI hint**: yes
 
 ### Phase 4: Google OAuth + Email + Calendar
@@ -146,6 +164,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Foundation & Design System | 3/3 | Complete   | 2026-06-13 |
 | 2. Uptime Panel | 5/5 | Complete   | 2026-06-16 |
-| 3. Filesystem Panels | 0/TBD | Not started | - |
+| 3. Filesystem Panels | 0/5 | Not started | - |
 | 4. Google OAuth + Email + Calendar | 0/TBD | Not started | - |
 | 5. Weather, Quick Links + Polish | 0/TBD | Not started | - |
