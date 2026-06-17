@@ -155,3 +155,34 @@ describe('CL-01: CalendarProvider.fetch()', () => {
     expect(data.authenticated).toBe(true)
   })
 })
+
+describe('WR-07: deterministic React key fallback for id-less events', () => {
+  it('produces a stable (non-random) id for an event with no id, identical across refetches', async () => {
+    const { google } = await import('googleapis')
+    const { calendarProvider } = await import('./calendar.js')
+
+    const idlessEvent = {
+      // no `id` field — exercises the fallback
+      summary: 'Holiday',
+      start: { date: '2026-06-17' },
+      end: { date: '2026-06-18' },
+      attendees: [],
+    }
+    const listMock = vi.mocked(google.calendar).mock.results[0].value.events.list as ReturnType<
+      typeof vi.fn
+    >
+    listMock.mockResolvedValue({ data: { items: [idlessEvent] } })
+
+    const first = await calendarProvider.fetch()
+    const second = await calendarProvider.fetch()
+
+    const firstId = first.events[0].id
+    const secondId = second.events[0].id
+
+    // Must be deterministic: same id across two independent fetches (no Math.random()).
+    expect(firstId).toBe(secondId)
+    // And derived from stable event fields, not a random float.
+    expect(firstId).toContain('Holiday')
+    expect(firstId).not.toMatch(/\d\.\d{6,}/) // no Math.random()-style fractional value
+  })
+})

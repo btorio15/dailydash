@@ -121,10 +121,19 @@ export class CalendarProvider implements PanelProvider<CalendarData> {
         })
 
         // Detect all-day vs timed, map to CalendarEvent
-        for (const event of accepted) {
+        accepted.forEach((event, index) => {
           const isAllDay = Boolean(event.start?.date && !event.start?.dateTime)
           allItems.push({
-            id: event.id ?? `${calendarId}-${Math.random()}`,
+            // WR-07: This id becomes the React `key` in CalendarPanel. A random fallback
+            // (Math.random()) was recomputed on every 10-min refetch, forcing React to
+            // unmount/remount the same logical event each poll (entrance-replay + lost
+            // row state). Derive a deterministic key from stable event fields, falling
+            // back to the calendar id + array index so the key is stable across refetches.
+            id:
+              event.id ??
+              `${calendarId}-${event.start?.dateTime ?? event.start?.date ?? ''}-${
+                event.summary ?? ''
+              }-${index}`,
             title: event.summary ?? '(No title)',
             startDateTime: event.start?.dateTime ?? null,
             startDate: event.start?.date ?? null,
@@ -132,7 +141,7 @@ export class CalendarProvider implements PanelProvider<CalendarData> {
             endDate: event.end?.date ?? null,
             isAllDay,
           })
-        }
+        })
       }
 
       // Order: all-day events first (pinned), then timed events chronological (D-09)
