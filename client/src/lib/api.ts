@@ -132,3 +132,68 @@ export function useUptime() {
     staleTime: 55_000,
   })
 }
+
+// ─── Agents panel ─────────────────────────────────────────────────────────────
+
+/**
+ * Client-side mirror of server's DisplayState (server/providers/agents.ts).
+ */
+export type DisplayState = 'running' | 'blocked' | 'done' | 'stopped' | 'failed' | 'unreadable'
+
+/**
+ * Client-side mirror of server's AgentJob (server/providers/agents.ts).
+ */
+export interface AgentJob {
+  id: string
+  state: DisplayState
+  name: string | null
+  intent: string | null
+  createdAt: string | null   // ISO 8601
+  updatedAt: string | null   // ISO 8601
+  pinned: boolean
+}
+
+/**
+ * Client-side mirror of server's AgentsData (server/providers/agents.ts).
+ */
+export interface AgentsData {
+  jobs: AgentJob[]
+  configured: true
+}
+
+/**
+ * Client-side mirror of server PanelResponse<AgentsData> envelope.
+ */
+export interface AgentsPanelResponse {
+  data: AgentsData | null
+  lastFetchedAt: string | null
+  error: string | null
+}
+
+/**
+ * Fetch agents data from the BFF route.
+ * Throws `Agents fetch failed: <status>` when the response is not ok.
+ */
+export async function fetchAgents(): Promise<AgentsPanelResponse> {
+  const res = await fetch('/api/agents')
+  if (!res.ok) {
+    throw new Error(`Agents fetch failed: ${res.status}`)
+  }
+  return res.json() as Promise<AgentsPanelResponse>
+}
+
+/**
+ * TanStack Query hook for agents panel data.
+ *
+ * - queryKey: static ['agents'] — no dynamic params needed (no lastOpenedAt)
+ * - refetchInterval: 60_000ms / staleTime: 55_000ms — matches other panels (D-11)
+ * - refetch() exposed for manual refresh button (UX-03)
+ */
+export function useAgents() {
+  return useQuery({
+    queryKey: ['agents'],
+    queryFn: fetchAgents,
+    refetchInterval: 60_000,
+    staleTime: 55_000,
+  })
+}
