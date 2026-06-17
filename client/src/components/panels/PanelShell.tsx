@@ -38,6 +38,18 @@ interface PanelShellProps {
    * "authenticated and active" attention dot (PATTERNS § PanelShell statusDot Limitation Note).
    */
   statusDot?: 'up' | 'down' | 'paused' | 'unknown' | 'primary'
+  /**
+   * Optional badge node rendered in the CardHeader between the h2 panel name and
+   * the refresh icon button. D-08: "Position: Right of the h2 panel name, left of
+   * the refresh icon button". Safe no-op when omitted — does not affect other panels.
+   */
+  headerBadge?: React.ReactNode
+  /**
+   * When set (non-undefined), the caption left span renders this string instead of
+   * formatLastUpdated(lastFetchedAt). Used by EmailPanel for the capped caption
+   * "~25 shown · {N} unread total". Safe no-op when omitted.
+   */
+  captionOverride?: string
 }
 
 export function PanelShell({
@@ -49,6 +61,8 @@ export function PanelShell({
   onRefresh,
   lastFetchedAt,
   statusDot,
+  headerBadge,
+  captionOverride,
 }: PanelShellProps) {
   // Re-render on an interval so the relative "Updated Nm ago" caption stays live
   // between data fetches. Without this the caption is frozen at its last render and
@@ -114,6 +128,9 @@ export function PanelShell({
         >
           {name}
         </h2>
+
+        {/* Optional header badge slot — D-08: right of h2, left of refresh button */}
+        {headerBadge}
 
         {/* Refresh icon button: 36x36 touch target, hover color -> --primary */}
         <button
@@ -182,7 +199,9 @@ export function PanelShell({
             lineHeight: 1.4,
           }}
         >
-          {formatLastUpdated(lastFetchedAt ?? null)}
+          {captionOverride !== undefined
+            ? captionOverride
+            : formatLastUpdated(lastFetchedAt ?? null)}
         </span>
         {/* Status dot */}
         <span

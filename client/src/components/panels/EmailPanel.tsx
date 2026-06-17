@@ -557,6 +557,34 @@ export function EmailPanel() {
   const CAP = 25
   const showOverflow = unreadCount > CAP
 
+  // D-08: unread badge in PanelShell header, right of h2, left of refresh button.
+  // Hidden when count = 0 or not authenticated (loading/connect/reconnect/error states).
+  const headerBadge =
+    unreadCount > 0 && authenticated ? (
+      <Badge
+        aria-label={`${unreadCount} unread emails`}
+        style={{
+          fontSize: 'var(--text-label)',
+          fontWeight: 400,
+          padding: 'var(--space-1) var(--space-2)',
+          borderRadius: 'var(--radius-sm)',
+          background: 'color-mix(in oklch, var(--primary) 20%, transparent)',
+          color: 'var(--primary)',
+          border: '1px solid color-mix(in oklch, var(--primary) 30%, transparent)',
+          flexShrink: 0,
+          lineHeight: 1,
+        }}
+      >
+        {unreadCount}
+      </Badge>
+    ) : undefined
+
+  // Email Panel Caption Row (04-UI-SPEC): "~25 shown · {N} unread total" when capped
+  // Use U+00B7 middot with surrounding spaces per spec.
+  const captionOverride = showOverflow
+    ? `~25 shown · ${unreadCount} unread total`
+    : undefined
+
   return (
     <PanelShell
       name="EMAIL"
@@ -567,6 +595,8 @@ export function EmailPanel() {
       onRefresh={() => refetch()}
       lastFetchedAt={lastFetchedAt}
       statusDot={statusDot}
+      headerBadge={headerBadge}
+      captionOverride={captionOverride}
     >
       {/* State 1: Initial load — show skeleton */}
       {isLoading ? (
@@ -581,37 +611,6 @@ export function EmailPanel() {
             opacity: contentOpacity,
           }}
         >
-          {/* Unread count badge — shown in the content area above list when count > 0
-              NOTE: PanelShell does not expose a header badge slot; the badge renders
-              here per the existing AgentsPanel analog pattern (D-08, EM-02). */}
-          {unreadCount > 0 && authenticated && (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                marginBottom: 'var(--space-1)',
-                flexShrink: 0,
-              }}
-            >
-              <Badge
-                aria-label={`${unreadCount} unread emails`}
-                style={{
-                  fontSize: 'var(--text-label)',
-                  fontWeight: 400,
-                  padding: 'var(--space-1) var(--space-2)',
-                  borderRadius: 'var(--radius-sm)',
-                  background: 'color-mix(in oklch, var(--primary) 20%, transparent)',
-                  color: 'var(--primary)',
-                  border: '1px solid color-mix(in oklch, var(--primary) 30%, transparent)',
-                  flexShrink: 0,
-                  lineHeight: 1,
-                }}
-              >
-                {unreadCount}
-              </Badge>
-            </div>
-          )}
-
           {/* State 3: Connect — not authenticated (D-01) */}
           {authenticated === false ? (
             <ConnectBlock />
