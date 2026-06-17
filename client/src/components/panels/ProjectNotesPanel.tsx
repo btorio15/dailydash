@@ -16,6 +16,7 @@
  *   (auto-escaped) — never via dangerouslySetInnerHTML.
  * statusDot is always 'unknown' — notes have no health semantics (UI-SPEC § Caption Dot).
  */
+import { useState } from 'react'
 import { FolderOpen, AlertCircle } from 'lucide-react'
 import { useNotes } from '@/lib/api'
 import type { NoteProject } from '@/lib/api'
@@ -59,15 +60,21 @@ function buildStatusLine(project: NoteProject): string {
 function ProjectBlock({ project }: { project: NoteProject }) {
   const statusLine = buildStatusLine(project)
   const hasTodos = project.todosAvailable && project.todos.length > 0
+  // Hover state — inline styles cannot trigger :hover, so toggle the accent
+  // background via mouse handlers (UI-SPEC § Project Block Container: hover → --accent).
+  const [isHovered, setIsHovered] = useState(false)
 
   return (
     <div
       role="listitem"
       aria-label={`${project.name} project`}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       style={{
         display: 'flex',
         flexDirection: 'column',
         gap: 'var(--space-1)',
+        backgroundColor: isHovered ? 'var(--accent)' : 'transparent',
         transition: 'background 120ms ease-out',
         borderRadius: 'var(--radius-sm)',
       }}

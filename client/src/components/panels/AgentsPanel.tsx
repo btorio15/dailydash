@@ -14,6 +14,7 @@
  * T-03-09: job name/intent rendered as React text children (auto-escaped) —
  *   never via dangerouslySetInnerHTML.
  */
+import { useState } from 'react'
 import { Bot, AlertCircle, AlertTriangle } from 'lucide-react'
 import { useAgents } from '@/lib/api'
 import type { AgentJob } from '@/lib/api'
@@ -99,6 +100,9 @@ function SectionLabel({ text }: { text: string }) {
 
 function JobRow({ job }: { job: AgentJob }) {
   const { state } = job
+  // Hover state — inline styles cannot trigger :hover, so toggle the accent
+  // background via mouse handlers (UI-SPEC § Hover state: background → --accent).
+  const [isHovered, setIsHovered] = useState(false)
   const colorToken = STATE_TOKEN[state]
   const badgeText = BADGE_TEXT[state]
   const isUnreadable = state === 'unreadable'
@@ -141,11 +145,14 @@ function JobRow({ job }: { job: AgentJob }) {
   return (
     <li
       aria-label={ariaLabel}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       style={{
         display: 'flex',
         flexDirection: 'column',
         gap: 'var(--space-1)',
         opacity: isDimmed ? 0.7 : 1,
+        backgroundColor: isHovered ? 'var(--accent)' : 'transparent',
         transition: 'background 120ms ease-out',
         borderRadius: 'var(--radius-sm)',
         paddingLeft: '2px',
