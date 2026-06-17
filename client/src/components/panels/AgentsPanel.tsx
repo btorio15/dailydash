@@ -258,7 +258,7 @@ function JobRow({ job }: { job: AgentJob }) {
             overflow: 'hidden',
             whiteSpace: 'nowrap',
             textOverflow: 'ellipsis',
-            paddingLeft: '16px',   // offset past dot (8px) + gap (8px = --space-2)
+            paddingLeft: 'var(--space-4)',   // offset past dot (8px) + gap (--space-2 = 8px) = --space-4 (16px)
           }}
         >
           {job.intent}
