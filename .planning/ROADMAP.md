@@ -150,7 +150,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2)*
 
-- [ ] 04-04-PLAN.md — Email backend slice: EmailProvider (~25 unread + true count via labels.get INBOX); GET /api/email; POST /api/email/modify (archive/mark-read/apply-label); GET /api/labels; app.ts (EM-01..05)
+- [x] 04-04-PLAN.md — Email backend slice: EmailProvider (~25 unread + true count via labels.get INBOX); GET /api/email; POST /api/email/modify (archive/mark-read/apply-label); GET /api/labels; app.ts (EM-01..05)
 
 **Wave 4** *(blocked on Wave 3 — backend endpoints)*
 
@@ -186,5 +186,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Foundation & Design System | 3/3 | Complete   | 2026-06-13 |
 | 2. Uptime Panel | 5/5 | Complete   | 2026-06-16 |
 | 3. Filesystem Panels | 5/5 | Complete   | 2026-06-17 |
-| 4. Google OAuth + Email + Calendar | 3/6 | In Progress|  |
+| 4. Google OAuth + Email + Calendar | 4/6 | In Progress|  |
 | 5. Weather, Quick Links + Polish | 0/TBD | Not started | - |
