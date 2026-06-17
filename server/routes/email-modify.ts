@@ -19,6 +19,7 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import { google } from 'googleapis'
 import { getOAuth2Client } from '../auth/oauth.js'
+import { isGoogleAuthError } from '../auth/error.js'
 
 // Zod schema for request body validation (T-04-12)
 const ModifyBodySchema = z.object({
@@ -81,7 +82,11 @@ emailModifyRoute.post('/api/email/modify', async (c) => {
 
     return c.json({ ok: true })
   } catch (err) {
-    // T-04-13: log only error type, not email content
-    return c.json({ ok: false, error: err instanceof Error ? err.message : 'Unknown' }, 500)
+    // WR-05: classify auth errors so the panel can render Reconnect, and NEVER echo
+    // the raw googleapis err.message to the client (T-04-13 / BFF — error detail leak).
+    if (isGoogleAuthError(err)) {
+      return c.json({ ok: false, error: 'AUTH_ERROR' }, 401)
+    }
+    return c.json({ ok: false, error: 'Modify failed' }, 500)
   }
 })

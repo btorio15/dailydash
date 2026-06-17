@@ -158,3 +158,36 @@ describe('EM-05: Apply-label action', () => {
     )
   })
 })
+
+describe('WR-05: auth-error classification + error sanitization', () => {
+  it('classifies invalid_grant as AUTH_ERROR with a 401 (panel can render Reconnect)', async () => {
+    mockModify.mockRejectedValueOnce(new Error('invalid_grant'))
+    const { emailModifyRoute } = await import('./email-modify.js')
+    const req = new Request('http://localhost:4000/api/email/modify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'msg-1', action: 'archive' }),
+    })
+    const res = await emailModifyRoute.fetch(req)
+    expect(res.status).toBe(401)
+    const body = (await res.json()) as { ok: boolean; error: string }
+    expect(body.ok).toBe(false)
+    expect(body.error).toBe('AUTH_ERROR')
+  })
+
+  it('does not leak the raw googleapis error message for non-auth failures', async () => {
+    mockModify.mockRejectedValueOnce(new Error('Quota exceeded: secret-internal-detail'))
+    const { emailModifyRoute } = await import('./email-modify.js')
+    const req = new Request('http://localhost:4000/api/email/modify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'msg-2', action: 'mark-read' }),
+    })
+    const res = await emailModifyRoute.fetch(req)
+    expect(res.status).toBe(500)
+    const body = (await res.json()) as { ok: boolean; error: string }
+    expect(body.ok).toBe(false)
+    expect(body.error).not.toContain('secret-internal-detail')
+    expect(body.error).not.toContain('Quota exceeded')
+  })
+})

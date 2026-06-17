@@ -12,6 +12,7 @@
 import { Hono } from 'hono'
 import { google } from 'googleapis'
 import { getOAuth2Client } from '../auth/oauth.js'
+import { isGoogleAuthError } from '../auth/error.js'
 
 export const labelsRoute = new Hono()
 
@@ -22,6 +23,12 @@ labelsRoute.get('/labels', async (c) => {
     const res = await gmail.users.labels.list({ userId: 'me' })
     return c.json({ labels: res.data.labels ?? [] })
   } catch (err) {
-    return c.json({ labels: [], error: err instanceof Error ? err.message : 'Unknown' }, 500)
+    // WR-05: classify auth errors the same way the providers do so the panel can
+    // render Reconnect; never echo the raw googleapis err.message to the browser
+    // (BFF posture — error detail must not leak).
+    if (isGoogleAuthError(err)) {
+      return c.json({ labels: [], error: 'AUTH_ERROR' }, 401)
+    }
+    return c.json({ labels: [], error: 'Failed to load labels' }, 500)
   }
 })
