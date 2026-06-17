@@ -363,6 +363,7 @@ function EmailRow({ email, onArchive, onMarkRead, onApplyLabel, labels }: EmailR
           <span
             style={{
               flex: '1 1 0',
+              minWidth: 0,
               fontSize: 'var(--text-body)',
               fontWeight: isUnread ? 600 : 400,
               color: isUnread ? 'var(--foreground)' : 'var(--muted-foreground)',

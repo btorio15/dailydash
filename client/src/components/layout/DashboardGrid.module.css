@@ -26,11 +26,13 @@
 .panelUptime {
   grid-row: span 2;
   min-height: 0;
+  min-width: 0;
 }
 
 .panelEmail {
   grid-row: span 2;
   min-height: 0;
+  min-width: 0;
 }
 
 /* Standard single-row panels */
@@ -40,6 +42,7 @@
 .panelCalendar,
 .panelQuicklinks {
   min-height: 0;
+  min-width: 0;
 }
 
 /* Responsive: 2 columns at tablet width */
