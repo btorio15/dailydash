@@ -137,9 +137,11 @@ function JobRow({ job }: { job: AgentJob }) {
     isId = resolved.isId
   }
 
-  // aria-label per UI-SPEC § Accessibility
+  // aria-label per UI-SPEC § Accessibility.
+  // Unreadable rows use the FULL job ID (not the 8-char truncated displayName) so
+  // screen-reader users can identify the specific job; the visible label stays truncated.
   const ariaLabel = isUnreadable
-    ? `Job ${displayName}, state: unreadable`
+    ? `Job ${job.id}, state: unreadable`
     : `${displayName}, state: ${state}`
 
   return (

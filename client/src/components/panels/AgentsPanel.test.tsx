@@ -142,7 +142,7 @@ describe('AgentsPanel', () => {
 
     it('renders UNREADABLE badge for unreadable jobs (AG-03)', () => {
       const unreadableJob: AgentJob = {
-        id: 'feb954c3',
+        id: 'feb954c3-9a1b-4d2e-8f70-1c2d3e4f5a6b',
         state: 'unreadable',
         name: null,
         intent: null,
@@ -164,8 +164,13 @@ describe('AgentsPanel', () => {
 
       // UNREADABLE badge should appear
       expect(screen.getByText('UNREADABLE')).toBeInTheDocument()
-      // Should show 8-char truncated ID
+      // Visible label stays 8-char truncated
       expect(screen.getByText('feb954c3')).toBeInTheDocument()
+      // aria-label carries the FULL job ID (finding F6) so screen-reader users
+      // can identify the specific job, not a truncated prefix.
+      expect(
+        screen.getByLabelText('Job feb954c3-9a1b-4d2e-8f70-1c2d3e4f5a6b, state: unreadable'),
+      ).toBeInTheDocument()
     })
   })
 
