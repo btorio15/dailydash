@@ -409,7 +409,7 @@ export interface NoteProject {
   status: string | null  // from STATE.md frontmatter
   phase: number | null   // from STATE.md progress block
   milestone_name: string | null
-  last_activity: string | null   // ISO date string "YYYY-MM-DD"
+  last_activity: string | null   // always normalized ISO-8601 datetime (T12:00:00.000Z appended if STATE.md value is date-only); never a bare YYYY-MM-DD
   todos: string[]        // first 3 unchecked items (may be empty → "No TODOs")
   stateAvailable: boolean  // false → "No status" graceful degrade
   todosAvailable: boolean  // false → "No TODOs" graceful degrade
