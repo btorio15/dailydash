@@ -681,6 +681,7 @@ export function EmailPanel() {
             /* State 7: Populated — pinned section + windowed email list */
             <ScrollArea
               aria-label="Email list"
+              hideScrollbar
               style={{ flex: 1, minHeight: 0 }}
             >
               <ul
