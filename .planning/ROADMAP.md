@@ -18,7 +18,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Foundation & Design System** - BFF skeleton, provider contracts, secrets handling, local persistence, and the up-front design system that governs every panel (completed 2026-06-13)
 - [x] **Phase 2: Uptime Panel** - Core value delivered end-to-end: live monitor status + "since last opened" digest (completed 2026-06-16)
 - [x] **Phase 3: Filesystem Panels** - Agents and Project Notes panels using only the local filesystem (completed 2026-06-17)
-- [ ] **Phase 4: Google OAuth + Email + Calendar** - Highest-risk phase: OAuth flow, Gmail triage, Calendar events
+- [x] **Phase 4: Google OAuth + Email + Calendar** - Highest-risk phase: OAuth flow, Gmail triage, Calendar events (completed 2026-06-17)
 - [ ] **Phase 5: Weather, Quick Links + Polish** - Remaining panels and full dashboard layout polish
 
 ## Phase Details
@@ -158,7 +158,7 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 — shares api.ts/DashboardGrid)*
 
-- [ ] 04-06-PLAN.md — Calendar slice: CalendarProvider (today, declined filtered, all-day pinned, time-ordered) + /api/calendar + app.ts; useCalendar; CalendarPanel (7 states, 12h times, in-progress highlight); grid wiring (CL-01)
+- [x] 04-06-PLAN.md — Calendar slice: CalendarProvider (today, declined filtered, all-day pinned, time-ordered) + /api/calendar + app.ts; useCalendar; CalendarPanel (7 states, 12h times, in-progress highlight); grid wiring (CL-01)
 **UI hint**: yes
 
 ### Phase 5: Weather, Quick Links + Polish
@@ -186,5 +186,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Foundation & Design System | 3/3 | Complete   | 2026-06-13 |
 | 2. Uptime Panel | 5/5 | Complete   | 2026-06-16 |
 | 3. Filesystem Panels | 5/5 | Complete   | 2026-06-17 |
-| 4. Google OAuth + Email + Calendar | 5/6 | In Progress|  |
+| 4. Google OAuth + Email + Calendar | 6/6 | Complete   | 2026-06-17 |
 | 5. Weather, Quick Links + Polish | 0/TBD | Not started | - |
