@@ -77,7 +77,7 @@ function ConnectBlock() {
           margin: 0,
         }}
       >
-        Sign in with Google to see your email
+        Connect Google to see your email
       </p>
       <Button
         variant="default"
@@ -87,7 +87,7 @@ function ConnectBlock() {
         }}
         aria-label="Connect Google account"
       >
-        Connect Google
+        Connect Google Account
       </Button>
     </div>
   )

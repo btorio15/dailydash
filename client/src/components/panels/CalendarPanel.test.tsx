@@ -51,7 +51,7 @@ describe('CalendarPanel — render states', () => {
     })
     const { CalendarPanel } = await import('./CalendarPanel')
     render(<CalendarPanel />)
-    expect(screen.getByText(/connect google/i)).toBeDefined()
+    expect(screen.getByRole('button', { name: /connect google account/i })).toBeDefined()
   })
 
   it('renders Reconnect CTA on AUTH_ERROR (D-02)', async () => {
