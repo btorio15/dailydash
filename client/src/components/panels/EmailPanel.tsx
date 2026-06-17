@@ -409,10 +409,14 @@ function EmailRow({ email, onArchive, onMarkRead, onApplyLabel, onPin, onUnpin, 
             lineHeight: 1.4,
           }}
         >
-          {/* Subject — wraps fully; R3 */}
+          {/* Subject — wraps, clamped to 2 lines so rows stay compact (~4 fit). R3:
+              text still WRAPS (no right-edge cut); clamp is vertical w/ bottom ellipsis. */}
           <span
             style={{
-              display: 'block',
+              display: '-webkit-box',
+              WebkitBoxOrient: 'vertical',
+              WebkitLineClamp: '2',
+              overflow: 'hidden',
               fontSize: 'var(--text-body)',
               fontWeight: 400,
               color: isUnread ? 'var(--foreground)' : 'var(--muted-foreground)',
@@ -422,11 +426,14 @@ function EmailRow({ email, onArchive, onMarkRead, onApplyLabel, onPin, onUnpin, 
           >
             {email.subject}
           </span>
-          {/* Snippet — wraps fully below subject; R3 */}
+          {/* Snippet — wraps below subject, clamped to 2 lines for density. R3 */}
           {email.snippet && (
             <span
               style={{
-                display: 'block',
+                display: '-webkit-box',
+                WebkitBoxOrient: 'vertical',
+                WebkitLineClamp: '2',
+                overflow: 'hidden',
                 fontSize: 'var(--text-label)',
                 color: 'var(--muted-foreground)',
                 marginTop: 'var(--space-1)',

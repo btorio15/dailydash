@@ -160,3 +160,14 @@
     animation: none;
   }
 }
+
+/* Radix ScrollArea: force the viewport's internal content wrapper to a full-width
+   block. Radix renders it as `display: table; min-width: 100%`, which shrink-wraps
+   to the widest non-wrapping descendant (e.g. an email's nowrap sender line) and
+   pushes wrapping subject/snippet text past the viewport's right edge (clipped —
+   the scrollbar is vertical-only). Forcing block keeps content bounded to the
+   panel width so it wraps instead of being cut off on the right. */
+[data-radix-scroll-area-viewport] > div {
+  display: block !important;
+  min-width: 100% !important;
+}
