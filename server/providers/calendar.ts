@@ -27,24 +27,29 @@ import { getOAuth2Client, isAuthenticated } from '../auth/oauth.js'
 import { loadConfig } from '../config/loader.js'
 
 /**
- * WR-06: Compute the "today" midnight-to-midnight window [timeMin, timeMax) as
- * RFC3339 strings anchored in the given IANA timezone, plus the timezone name to
- * pass to events.list. Google Calendar interprets all-day-event boundaries in the
+ * WR-06: Compute a window [timeMin, timeMax) starting at the local "today" midnight
+ * and ending `horizonDays` calendar days later, as RFC3339 strings anchored in the
+ * given IANA timezone. Google Calendar interprets all-day-event boundaries in the
  * calendar's own timezone, so for a user whose calendar timezone differs from the
  * server's process-local timezone an all-day event can otherwise land on the wrong
  * day. When `timeZone` is undefined we reproduce the prior server-local behavior.
+ *
+ * @param now       Reference instant (typically `new Date()`)
+ * @param timeZone  IANA tz identifier, or undefined for server-local behavior
+ * @param horizonDays Number of days the window spans (1 = today-only, 14 = two weeks)
  */
-export function computeTodayWindow(
+export function computeWindow(
   now: Date,
   timeZone: string | undefined,
+  horizonDays: number,
 ): { timeMin: string; timeMax: string; timeZone: string | undefined } {
   if (!timeZone) {
-    // Prior behavior: server-local midnight-to-midnight.
+    // Prior behavior: server-local start-of-today → +horizonDays midnight.
     const timeMin = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString()
     const timeMax = new Date(
       now.getFullYear(),
       now.getMonth(),
-      now.getDate() + 1,
+      now.getDate() + horizonDays,
     ).toISOString()
     return { timeMin, timeMax, timeZone: undefined }
   }
@@ -63,22 +68,37 @@ export function computeTodayWindow(
   const offset = timezoneOffsetString(now, timeZone)
 
   const timeMin = `${ymd}T00:00:00${offset}`
-  // timeMax = start of the next calendar-local day, in the same offset. Using
-  // 24:00:00 is not valid RFC3339, so derive the next day's date instead.
-  const nextDay = new Date(`${ymd}T00:00:00${offset}`)
-  nextDay.setUTCDate(nextDay.getUTCDate() + 1)
-  const nextParts = new Intl.DateTimeFormat('en-CA', {
+
+  // timeMax = start of the day `horizonDays` later in the same timezone.
+  // Derive by stepping forward `horizonDays` UTC days from midnight today, then
+  // reading back the local date in the target timezone (mirrors the nextDay logic
+  // from the original computeTodayWindow). We step by UTC days to avoid DST
+  // ambiguity in wall-clock arithmetic.
+  const horizonDay = new Date(`${ymd}T00:00:00${offset}`)
+  horizonDay.setUTCDate(horizonDay.getUTCDate() + horizonDays)
+  const horizonParts = new Intl.DateTimeFormat('en-CA', {
     timeZone,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).formatToParts(nextDay)
-  const nextGet = (type: string) => nextParts.find((p) => p.type === type)?.value ?? ''
-  const nextYmd = `${nextGet('year')}-${nextGet('month')}-${nextGet('day')}`
-  const nextOffset = timezoneOffsetString(nextDay, timeZone)
-  const timeMax = `${nextYmd}T00:00:00${nextOffset}`
+  }).formatToParts(horizonDay)
+  const horizonGet = (type: string) => horizonParts.find((p) => p.type === type)?.value ?? ''
+  const horizonYmd = `${horizonGet('year')}-${horizonGet('month')}-${horizonGet('day')}`
+  const horizonOffset = timezoneOffsetString(horizonDay, timeZone)
+  const timeMax = `${horizonYmd}T00:00:00${horizonOffset}`
 
   return { timeMin, timeMax, timeZone }
+}
+
+/**
+ * Thin wrapper kept for backward compatibility so existing WR-06 tests continue to
+ * pass unchanged. Delegates to computeWindow with horizonDays=1 (today only).
+ */
+export function computeTodayWindow(
+  now: Date,
+  timeZone: string | undefined,
+): { timeMin: string; timeMax: string; timeZone: string | undefined } {
+  return computeWindow(now, timeZone, 1)
 }
 
 /** Returns the timezone's UTC offset at `date` formatted as `+HH:MM` / `-HH:MM`. */
@@ -141,17 +161,21 @@ export class CalendarProvider implements PanelProvider<CalendarData> {
   private cachedData: CalendarData | null = null
 
   /**
-   * Fetch today's calendar events.
+   * Fetch today's events PLUS the soonest upcoming events within a 14-day horizon.
    *
    * Short-circuits to { events: [], authenticated: false } when
    * isAuthenticated() is false — no Calendar API call is made.
    *
    * When authenticated:
-   *  1. Compute timeMin/timeMax as local midnight-to-midnight (D-09)
+   *  1. Compute timeMin/timeMax spanning today + 14 days (computeWindow, horizonDays=14)
    *  2. events.list with singleEvents:true + orderBy:'startTime' (Pitfall 5)
    *  3. Filter declined events (attendees[self].responseStatus === 'declined')
-   *  4. Separate all-day from timed; all-day pinned first (D-09)
-   *  5. Map to CalendarEvent and return
+   *  4. Separate all-day from timed; all-day pinned first globally (D-09)
+   *  5. Apply upcoming cap: ALL today events retained; upcoming (after today)
+   *     capped at the soonest 10 by start time.
+   *     Cap rationale: never empty when anything is scheduled in the horizon,
+   *     never unbounded. 10 upcoming covers a typical week's glance at once.
+   *  6. Return flat ordered+filtered+capped list (client groups by day)
    */
   async fetch(): Promise<CalendarData> {
     // Short-circuit pre-auth — drives Connect state (D-01)
@@ -170,11 +194,29 @@ export class CalendarProvider implements PanelProvider<CalendarData> {
           ? config.calendarIds
           : ['primary']
 
-      // Compute the today window (D-09). WR-06: anchor it in the configured calendar
-      // timezone when set so all-day events land on the correct day regardless of the
+      // Compute the multi-day horizon window. WR-06: anchor timeMin in the configured
+      // calendar timezone so all-day events land on the correct day regardless of the
       // server's process-local timezone; fall back to server-local otherwise.
       const now = new Date()
-      const { timeMin, timeMax, timeZone } = computeTodayWindow(now, config.calendarTimeZone)
+      const { timeMin, timeMax, timeZone } = computeWindow(now, config.calendarTimeZone, 14)
+
+      // Derive the local "today" date key (YYYY-MM-DD) in the same timezone used for
+      // the window — needed for the upcoming cap partitioning below.
+      const todayKey = (() => {
+        if (!config.calendarTimeZone) {
+          // Server-local date
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+        }
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: config.calendarTimeZone,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        }).formatToParts(now)
+        const g = (t: string) => parts.find((p) => p.type === t)?.value ?? ''
+        return `${g('year')}-${g('month')}-${g('day')}`
+      })()
 
       // Fetch from all configured calendars and merge
       const allItems: CalendarEvent[] = []
@@ -223,7 +265,7 @@ export class CalendarProvider implements PanelProvider<CalendarData> {
         })
       }
 
-      // Order: all-day events first (pinned), then timed events chronological (D-09)
+      // Order: all-day events first (pinned globally), then timed events chronological (D-09)
       const allDayEvents = allItems.filter((e) => e.isAllDay)
       const timedEvents = allItems.filter((e) => !e.isAllDay)
 
@@ -235,9 +277,54 @@ export class CalendarProvider implements PanelProvider<CalendarData> {
         return aTime.localeCompare(bTime)
       })
 
+      // Apply upcoming cap: keep ALL events whose local calendar day is today;
+      // cap events after today to the soonest UPCOMING_CAP by start time.
+      // Cap value: 10 upcoming — never empty when anything is scheduled in the
+      // horizon, never unbounded. Covers a typical week's glance at once.
+      const UPCOMING_CAP = 10
+
+      // Helper: derive the local date key (YYYY-MM-DD) for a timed event's start,
+      // using the same tz logic as todayKey above.
+      const localDayKey = (startDateTime: string): string => {
+        const d = new Date(startDateTime)
+        if (!config.calendarTimeZone) {
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+        }
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: config.calendarTimeZone,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        }).formatToParts(d)
+        const g = (t: string) => parts.find((p) => p.type === t)?.value ?? ''
+        return `${g('year')}-${g('month')}-${g('day')}`
+      }
+
+      // Partition timed events into today vs upcoming
+      const todayTimedEvents = timedEvents.filter((e) =>
+        e.startDateTime ? localDayKey(e.startDateTime) === todayKey : false,
+      )
+      const upcomingTimedEvents = timedEvents
+        .filter((e) => (e.startDateTime ? localDayKey(e.startDateTime) > todayKey : false))
+        .slice(0, UPCOMING_CAP)
+
+      // All-day events: partition similarly for capping (keep all-day today + cap upcoming all-day)
+      // All-day events use startDate (YYYY-MM-DD) directly for day comparison
+      const todayAllDayEvents = allDayEvents.filter((e) => e.startDate === todayKey)
+      const upcomingAllDayEvents = allDayEvents.filter(
+        (e) => e.startDate != null && e.startDate > todayKey,
+      )
+      // Count all-day upcoming against the cap shared with timed upcoming
+      const remainingCap = Math.max(0, UPCOMING_CAP - upcomingTimedEvents.length)
+      const cappedUpcomingAllDay = upcomingAllDayEvents.slice(0, remainingCap)
+
+      // Reconstruct in the original global ordering: all-day first, then timed
+      const finalAllDay = [...todayAllDayEvents, ...cappedUpcomingAllDay]
+      const finalTimed = [...todayTimedEvents, ...upcomingTimedEvents]
+
       this.lastFetchedAt = new Date()
       this.cachedData = {
-        events: [...allDayEvents, ...timedEvents],
+        events: [...finalAllDay, ...finalTimed],
         authenticated: true,
       }
 
