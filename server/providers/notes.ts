@@ -81,12 +81,36 @@ export function parseStateMd(content: string): StateFields {
     }
   }
 
-  // Extract phase from the nested progress block
-  // completed_phases + 1 = current/active phase (per D-06, confirmed: completed=2 → Phase 3)
-  const phaseMatch = frontmatter.match(/completed_phases:\s*(\d+)/)
-  if (phaseMatch) {
-    result.phase = parseInt(phaseMatch[1], 10) + 1
+  // Extract phase from the nested progress block.
+  // completed_phases + 1 = current/active phase (per D-06, confirmed: completed=2 → Phase 3).
+  // WR-04: only match `completed_phases` lines that are INDENTED under a `progress:`
+  // block, rather than a global regex over the whole frontmatter (which would grab the
+  // first match anywhere, including unrelated/commented/per-milestone keys). If the
+  // progress block carries more than one distinct value, treat it as ambiguous → null
+  // rather than silently using the first.
+  let inProgressBlock = false
+  const completedValues: number[] = []
+  for (const line of frontmatter.split('\n')) {
+    if (/^progress:\s*$/.test(line)) {
+      inProgressBlock = true
+      continue
+    }
+    // A non-indented, non-blank line ends the progress block.
+    if (inProgressBlock && line.trim() !== '' && !/^[ \t]/.test(line)) {
+      inProgressBlock = false
+    }
+    if (inProgressBlock) {
+      const m = line.match(/^[ \t]+completed_phases:\s*(\d+)\s*$/)
+      if (m) {
+        completedValues.push(parseInt(m[1], 10))
+      }
+    }
   }
+  const distinct = [...new Set(completedValues)]
+  if (distinct.length === 1) {
+    result.phase = distinct[0] + 1
+  }
+  // 0 matches → no progress block (phase stays null); >1 distinct → ambiguous → null
 
   // Pitfall 4: Normalize last_activity date-only string to full ISO datetime.
   // STATE.md writes 'YYYY-MM-DD'; new Date('YYYY-MM-DD') parses as midnight UTC,
