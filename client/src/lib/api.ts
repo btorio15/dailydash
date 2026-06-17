@@ -380,12 +380,18 @@ export function useLabels() {
 export function useArchiveEmail() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (messageId: string) =>
-      fetch('/api/email/modify', {
+    // WR-03: fetch only rejects on network failure — a 4xx/5xx resolves. Throw on
+    // non-ok so onError rollback fires; otherwise a server-rejected archive is treated
+    // as success and the email silently reappears on the next poll with no error shown.
+    mutationFn: async (messageId: string) => {
+      const res = await fetch('/api/email/modify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: messageId, action: 'archive' }),
-      }),
+      })
+      if (!res.ok) throw new Error(`Archive failed: ${res.status}`)
+      return res.json()
+    },
     onMutate: async (messageId) => {
       await queryClient.cancelQueries({ queryKey: ['email'] })
       const previous = queryClient.getQueryData<EmailPanelResponse>(['email'])
