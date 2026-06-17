@@ -472,27 +472,28 @@ export function useMarkEmailRead() {
 }
 
 /**
- * Mutation: apply a Gmail label to an email — optimistic D-04.
- * No visible row change — just closes the picker; rolls back label data on error.
+ * Mutation: apply a Gmail label to an email.
+ *
+ * WR-04: apply-label makes no visible row change, so there is no optimistic write to
+ * protect. The previous onMutate cancelled the in-flight email query and snapshotted
+ * the cache for a rollback that restored a cache it never changed — a no-op that could
+ * actually clobber a concurrent archive/mark-read mutation's pending optimistic state
+ * if they interleaved (the snapshot predates the other mutation's write). Dropping the
+ * cancel/snapshot/rollback removes that hazard; only onSettled invalidation remains.
  */
 export function useApplyLabel() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ messageId, labelId }: { messageId: string; labelId: string }) =>
-      fetch('/api/email/modify', {
+    // WR-03: throw on non-ok so a failed apply-label surfaces an error instead of
+    // resolving as a silent success.
+    mutationFn: async ({ messageId, labelId }: { messageId: string; labelId: string }) => {
+      const res = await fetch('/api/email/modify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: messageId, action: 'apply-label', labelId }),
-      }),
-    onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: ['email'] })
-      const previous = queryClient.getQueryData<EmailPanelResponse>(['email'])
-      return { previous }
-    },
-    onError: (_err, _vars, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(['email'], context.previous)
-      }
+      })
+      if (!res.ok) throw new Error(`Apply-label failed: ${res.status}`)
+      return res.json()
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['email'] })

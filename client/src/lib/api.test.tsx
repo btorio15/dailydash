@@ -14,6 +14,7 @@ import React from 'react'
 import {
   useArchiveEmail,
   useMarkEmailRead,
+  useApplyLabel,
   type EmailPanelResponse,
 } from './api'
 
@@ -118,5 +119,37 @@ describe('WR-02: mark-read only decrements unreadCount for an unread row', () =>
       await waitFor(() => expect(result.current.isSuccess).toBe(true))
     })
     expect(client.getQueryData<EmailPanelResponse>(['email'])?.data?.unreadCount).toBe(10)
+  })
+})
+
+describe('WR-04: apply-label performs no optimistic write', () => {
+  it('leaves the email cache untouched on mutate (no snapshot/rollback churn)', async () => {
+    const client = makeClient()
+    seedEmail(client)
+    const before = client.getQueryData<EmailPanelResponse>(['email'])
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ ok: true }), { status: 200 }))
+
+    const { result } = renderHook(() => useApplyLabel(), { wrapper: wrapper(client) })
+    await act(async () => {
+      result.current.mutate({ messageId: 'm1', labelId: 'Label_1' })
+      await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    })
+
+    // No optimistic mutation of the row list / counts before settle.
+    const after = client.getQueryData<EmailPanelResponse>(['email'])
+    expect(after?.data?.emails.map((e) => e.id)).toEqual(before?.data?.emails.map((e) => e.id))
+    expect(after?.data?.unreadCount).toBe(before?.data?.unreadCount)
+  })
+
+  it('throws on non-ok response (WR-03 parity for apply-label)', async () => {
+    const client = makeClient()
+    seedEmail(client)
+    fetchMock.mockResolvedValue(new Response('nope', { status: 500 }))
+
+    const { result } = renderHook(() => useApplyLabel(), { wrapper: wrapper(client) })
+    await act(async () => {
+      result.current.mutate({ messageId: 'm1', labelId: 'Label_1' })
+      await waitFor(() => expect(result.current.isError).toBe(true))
+    })
   })
 })
