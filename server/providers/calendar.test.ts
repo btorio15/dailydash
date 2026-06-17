@@ -156,6 +156,39 @@ describe('CL-01: CalendarProvider.fetch()', () => {
   })
 })
 
+describe('WR-06: computeTodayWindow anchors the today window in a timezone', () => {
+  it('falls back to server-local midnight-to-midnight when no timezone is configured', async () => {
+    const { computeTodayWindow } = await import('./calendar.js')
+    const now = new Date(2026, 5, 17, 13, 30) // local 1:30pm on 2026-06-17
+    const { timeMin, timeMax, timeZone } = computeTodayWindow(now, undefined)
+    expect(timeZone).toBeUndefined()
+    // timeMin is local midnight of the same day, timeMax is local midnight next day.
+    expect(new Date(timeMin).getTime()).toBe(new Date(2026, 5, 17).getTime())
+    expect(new Date(timeMax).getTime()).toBe(new Date(2026, 5, 18).getTime())
+  })
+
+  it('computes a 24h window anchored to the given IANA timezone', async () => {
+    const { computeTodayWindow } = await import('./calendar.js')
+    // An instant that is 2026-06-17 in Los Angeles.
+    const now = new Date('2026-06-17T19:00:00Z') // 12:00 PDT (UTC-7)
+    const { timeMin, timeMax, timeZone } = computeTodayWindow(now, 'America/Los_Angeles')
+    expect(timeZone).toBe('America/Los_Angeles')
+    // PDT is UTC-7 in June.
+    expect(timeMin).toBe('2026-06-17T00:00:00-07:00')
+    expect(timeMax).toBe('2026-06-18T00:00:00-07:00')
+    // Window is exactly 24 hours.
+    expect(new Date(timeMax).getTime() - new Date(timeMin).getTime()).toBe(24 * 60 * 60 * 1000)
+  })
+
+  it('uses the calendar-local day, not the server-UTC day, near a day boundary', async () => {
+    const { computeTodayWindow } = await import('./calendar.js')
+    // 2026-06-17T03:00:00Z is still 2026-06-16 (8 PM) in Los Angeles.
+    const now = new Date('2026-06-17T03:00:00Z')
+    const { timeMin } = computeTodayWindow(now, 'America/Los_Angeles')
+    expect(timeMin.startsWith('2026-06-16')).toBe(true)
+  })
+})
+
 describe('WR-07: deterministic React key fallback for id-less events', () => {
   it('produces a stable (non-random) id for an event with no id, identical across refetches', async () => {
     const { google } = await import('googleapis')

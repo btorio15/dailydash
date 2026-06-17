@@ -26,6 +26,90 @@ import type { PanelProvider } from './types.js'
 import { getOAuth2Client, isAuthenticated } from '../auth/oauth.js'
 import { loadConfig } from '../config/loader.js'
 
+/**
+ * WR-06: Compute the "today" midnight-to-midnight window [timeMin, timeMax) as
+ * RFC3339 strings anchored in the given IANA timezone, plus the timezone name to
+ * pass to events.list. Google Calendar interprets all-day-event boundaries in the
+ * calendar's own timezone, so for a user whose calendar timezone differs from the
+ * server's process-local timezone an all-day event can otherwise land on the wrong
+ * day. When `timeZone` is undefined we reproduce the prior server-local behavior.
+ */
+export function computeTodayWindow(
+  now: Date,
+  timeZone: string | undefined,
+): { timeMin: string; timeMax: string; timeZone: string | undefined } {
+  if (!timeZone) {
+    // Prior behavior: server-local midnight-to-midnight.
+    const timeMin = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString()
+    const timeMax = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + 1,
+    ).toISOString()
+    return { timeMin, timeMax, timeZone: undefined }
+  }
+
+  // Determine the calendar-local Y/M/D for `now` in the target timezone.
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now)
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
+  const ymd = `${get('year')}-${get('month')}-${get('day')}`
+
+  // Offset of the target timezone at `now`, formatted as ±HH:MM for an RFC3339 string.
+  const offset = timezoneOffsetString(now, timeZone)
+
+  const timeMin = `${ymd}T00:00:00${offset}`
+  // timeMax = start of the next calendar-local day, in the same offset. Using
+  // 24:00:00 is not valid RFC3339, so derive the next day's date instead.
+  const nextDay = new Date(`${ymd}T00:00:00${offset}`)
+  nextDay.setUTCDate(nextDay.getUTCDate() + 1)
+  const nextParts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(nextDay)
+  const nextGet = (type: string) => nextParts.find((p) => p.type === type)?.value ?? ''
+  const nextYmd = `${nextGet('year')}-${nextGet('month')}-${nextGet('day')}`
+  const nextOffset = timezoneOffsetString(nextDay, timeZone)
+  const timeMax = `${nextYmd}T00:00:00${nextOffset}`
+
+  return { timeMin, timeMax, timeZone }
+}
+
+/** Returns the timezone's UTC offset at `date` formatted as `+HH:MM` / `-HH:MM`. */
+function timezoneOffsetString(date: Date, timeZone: string): string {
+  // Compute offset by comparing the same instant rendered in the target tz vs UTC.
+  const dtf = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hour12: false,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  })
+  const parts = dtf.formatToParts(date)
+  const map: Record<string, number> = {}
+  for (const p of parts) {
+    if (p.type !== 'literal') map[p.type] = Number(p.value)
+  }
+  // Hour can come back as 24 for midnight in some engines; normalize to 0.
+  const hour = map.hour === 24 ? 0 : map.hour
+  const asUTC = Date.UTC(map.year, map.month - 1, map.day, hour, map.minute, map.second)
+  const offsetMinutes = Math.round((asUTC - date.getTime()) / 60000)
+  const sign = offsetMinutes >= 0 ? '+' : '-'
+  const abs = Math.abs(offsetMinutes)
+  const hh = String(Math.floor(abs / 60)).padStart(2, '0')
+  const mm = String(abs % 60).padStart(2, '0')
+  return `${sign}${hh}:${mm}`
+}
+
 // ─── Public types ─────────────────────────────────────────────────────────────
 
 export interface CalendarEvent {
@@ -86,18 +170,11 @@ export class CalendarProvider implements PanelProvider<CalendarData> {
           ? config.calendarIds
           : ['primary']
 
-      // Compute local midnight-to-midnight (D-09)
+      // Compute the today window (D-09). WR-06: anchor it in the configured calendar
+      // timezone when set so all-day events land on the correct day regardless of the
+      // server's process-local timezone; fall back to server-local otherwise.
       const now = new Date()
-      const timeMin = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate()
-      ).toISOString()
-      const timeMax = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate() + 1
-      ).toISOString()
+      const { timeMin, timeMax, timeZone } = computeTodayWindow(now, config.calendarTimeZone)
 
       // Fetch from all configured calendars and merge
       const allItems: CalendarEvent[] = []
@@ -107,6 +184,8 @@ export class CalendarProvider implements PanelProvider<CalendarData> {
           calendarId,
           timeMin,
           timeMax,
+          // WR-06: tell Calendar which timezone to interpret all-day boundaries in.
+          ...(timeZone ? { timeZone } : {}),
           singleEvents: true,   // required for orderBy startTime (Pitfall 5)
           orderBy: 'startTime', // chronological timed events
           showDeleted: false,

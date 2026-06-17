@@ -11,6 +11,15 @@ export const AppConfigSchema = z.object({
     )
     .default([]),
   calendarIds: z.array(z.string()).default([]),
+  /**
+   * WR-06: IANA timezone name (e.g. 'America/Los_Angeles') for the calendar's
+   * "today" window. When set, the today midnight-to-midnight boundary and the
+   * events.list timeZone are computed in this zone instead of the server's
+   * process-local timezone, so all-day events land on the correct day for users
+   * whose calendar timezone differs from the server's. Optional — when omitted the
+   * provider falls back to the server's local timezone (prior behavior).
+   */
+  calendarTimeZone: z.string().min(1).optional(),
   projectDirs: z.array(z.string()).default([]),
   agentEndpoints: z.array(z.string().url()).default([]),
   location: z
