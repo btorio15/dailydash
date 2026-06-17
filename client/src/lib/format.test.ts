@@ -4,7 +4,13 @@
  * Per UI-SPEC § Digest Entry Format + § Copywriting Contract (D-11)
  */
 import { describe, it, expect } from 'vitest'
-import { formatDuration, formatRecoveryTime, formatLastUpdated } from './format'
+import {
+  formatDuration,
+  formatDurationCompact,
+  formatRecoveryTime,
+  formatLastUpdated,
+  formatRelativeTime,
+} from './format'
 
 describe('formatLastUpdated', () => {
   it('returns "Updated just now" when isoString is null', () => {
@@ -56,6 +62,64 @@ describe('formatDuration', () => {
 
   it('formats exactly 60 minutes as "1h 0m"', () => {
     expect(formatDuration(60 * 60)).toBe('1h 0m')
+  })
+})
+
+describe('formatDurationCompact', () => {
+  it('formats under 60 minutes as compact "Nm" — 4m example', () => {
+    expect(formatDurationCompact(4 * 60)).toBe('4m')
+  })
+
+  it('formats under 60 minutes as compact "Nm" — 22m example', () => {
+    expect(formatDurationCompact(22 * 60)).toBe('22m')
+  })
+
+  it('formats 60+ minutes as "Nh Nm" — 1h 30m example (90 min)', () => {
+    expect(formatDurationCompact(90 * 60)).toBe('1h 30m')
+  })
+
+  it('formats whole hours as "Nh 0m" — 2h 0m example (120 min)', () => {
+    expect(formatDurationCompact(120 * 60)).toBe('2h 0m')
+  })
+
+  it('formats exactly 60 minutes as "1h 0m"', () => {
+    expect(formatDurationCompact(60 * 60)).toBe('1h 0m')
+  })
+})
+
+describe('formatRelativeTime', () => {
+  it('returns "just now" when isoString is null', () => {
+    expect(formatRelativeTime(null)).toBe('just now')
+  })
+
+  it('returns "just now" when timestamp is less than 60 seconds in the past', () => {
+    const recent = new Date(Date.now() - 30_000).toISOString()
+    expect(formatRelativeTime(recent)).toBe('just now')
+  })
+
+  it('returns "Nm ago" (no "Updated" prefix) for sub-hour timestamps', () => {
+    const fiveMinutesAgo = new Date(Date.now() - 5 * 60_000).toISOString()
+    expect(formatRelativeTime(fiveMinutesAgo)).toBe('5m ago')
+  })
+
+  it('returns "Nh ago" for timestamps between 1 and 24 hours', () => {
+    const threeHoursAgo = new Date(Date.now() - 3 * 60 * 60_000).toISOString()
+    expect(formatRelativeTime(threeHoursAgo)).toBe('3h ago')
+  })
+
+  it('returns "1h ago" at exactly 60 minutes', () => {
+    const oneHourAgo = new Date(Date.now() - 60 * 60_000).toISOString()
+    expect(formatRelativeTime(oneHourAgo)).toBe('1h ago')
+  })
+
+  it('returns "Nd ago" for timestamps 24 hours or older', () => {
+    const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60_000).toISOString()
+    expect(formatRelativeTime(twoDaysAgo)).toBe('2d ago')
+  })
+
+  it('returns "1d ago" at exactly 24 hours', () => {
+    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60_000).toISOString()
+    expect(formatRelativeTime(oneDayAgo)).toBe('1d ago')
   })
 })
 

@@ -24,6 +24,31 @@ export function formatDuration(seconds: number): string {
 }
 
 /**
+ * Compact elapsed-time variant of formatDuration for the Agents panel.
+ * Under 60 min renders `Nm` (compact, e.g. `4m`); 60 min or more renders
+ * `Nh Nm` (same as formatDuration's >= 60 branch, e.g. `1h 30m`).
+ *
+ * This is scoped to the Agents elapsed field per 03-UI-SPEC § Elapsed Time
+ * (example `4m`). formatDuration itself is intentionally left unchanged
+ * because the Uptime digest contract (02-UI-SPEC § Digest Entry Format)
+ * locks the long-form `N min` output for outage durations.
+ *
+ * Examples:
+ *   formatDurationCompact(4 * 60)  → "4m"
+ *   formatDurationCompact(90 * 60) → "1h 30m"
+ *   formatDurationCompact(120 * 60) → "2h 0m"
+ */
+export function formatDurationCompact(seconds: number): string {
+  const mins = Math.round(seconds / 60)
+  if (mins < 60) {
+    return `${mins}m`
+  }
+  const h = Math.floor(mins / 60)
+  const m = mins % 60
+  return `${h}h ${m}m`
+}
+
+/**
  * Format a Unix timestamp (seconds) as 12-hour time with no leading zero
  * and no minutes segment when minutes === 0.
  * Uses 'a'/'p' suffix (not 'am'/'pm').
@@ -67,4 +92,38 @@ export function formatLastUpdated(isoString: string | null): string {
   if (diffSecs < 60) return 'Updated just now'
   const diffMins = Math.floor(diffSecs / 60)
   return `Updated ${diffMins}m ago`
+}
+
+/**
+ * Bare, multi-tier relative-time variant for the Project Notes status line.
+ *
+ * Unlike formatLastUpdated, this returns NO "Updated " prefix and scales
+ * across minute/hour/day tiers, matching 03-UI-SPEC § Status Line
+ * (e.g. `Phase 3 · executing · 2d ago`). Used ONLY in buildStatusLine —
+ * formatLastUpdated keeps its "Updated …" prefix for caption rows.
+ *
+ * Tiers:
+ *   < 60s        → "just now"
+ *   < 60m        → "Nm ago"
+ *   < 24h        → "Nh ago"
+ *   otherwise    → "Nd ago"
+ *
+ * Examples:
+ *   formatRelativeTime(null)                                  → "just now"
+ *   formatRelativeTime(<30s ago>)                             → "just now"
+ *   formatRelativeTime(<5m ago>)                              → "5m ago"
+ *   formatRelativeTime(<3h ago>)                              → "3h ago"
+ *   formatRelativeTime(<2d ago>)                              → "2d ago"
+ */
+export function formatRelativeTime(isoString: string | null): string {
+  if (!isoString) return 'just now'
+  const diffMs = Date.now() - new Date(isoString).getTime()
+  const diffSecs = Math.floor(diffMs / 1000)
+  if (diffSecs < 60) return 'just now'
+  const diffMins = Math.floor(diffSecs / 60)
+  if (diffMins < 60) return `${diffMins}m ago`
+  const diffHours = Math.floor(diffMins / 60)
+  if (diffHours < 24) return `${diffHours}h ago`
+  const diffDays = Math.floor(diffHours / 24)
+  return `${diffDays}d ago`
 }
