@@ -1,0 +1,233 @@
+import { readFileSync, existsSync } from 'node:fs'
+import { join, basename } from 'node:path'
+import type { PanelProvider } from './types.js'
+import { loadConfig } from '../config/loader.js'
+
+// ─── Public types (consumed by route + client hook shape) ────────────────────
+
+export interface NoteProject {
+  projectDir: string
+  name: string                  // last path segment of projectDir (basename)
+  status: string | null         // from STATE.md frontmatter 'status'
+  phase: number | null          // completed_phases + 1; null if progress block absent
+  milestone_name: string | null // null or sentinel 'milestone' → not displayed (Pitfall 3)
+  last_activity: string | null  // ISO-extended "YYYY-MM-DDT12:00:00.000Z" or null (Pitfall 4)
+  todos: string[]               // first 3 unchecked "- [ ]" items (may be empty → "No TODOs")
+  stateAvailable: boolean       // false → D-10 graceful degrade "No status"
+  todosAvailable: boolean       // false → D-10 graceful degrade "No TODOs"
+}
+
+export interface NotesData {
+  projects: NoteProject[]
+}
+
+// ─── Internal types ──────────────────────────────────────────────────────────
+
+interface StateFields {
+  status: string | null
+  milestone_name: string | null
+  last_activity: string | null
+  phase: number | null
+}
+
+// ─── Frontmatter parser — hand-rolled, zero dependency ───────────────────────
+//
+// No gray-matter / js-yaml dependency (CLAUDE.md constraint, RESEARCH § No new packages).
+// Extracts only the 4 fields the panel needs from the YAML frontmatter block.
+// Tolerant of format drift — unknown keys are silently ignored.
+// Tested against actual .planning/STATE.md format (03-RESEARCH § Observed STATE.md).
+
+export function parseStateMd(content: string): StateFields {
+  const result: StateFields = {
+    status: null,
+    milestone_name: null,
+    last_activity: null,
+    phase: null,
+  }
+
+  // Match the leading --- ... --- frontmatter block
+  const match = content.match(/^---\n([\s\S]*?)\n---/)
+  if (!match) return result
+
+  const frontmatter = match[1]
+
+  // Line-scan flat key: value pairs; skip indented lines (nested YAML blocks like 'progress:')
+  for (const line of frontmatter.split('\n')) {
+    // Skip indented lines (progress block contents like '  completed_phases: 2')
+    if (line.startsWith(' ') || line.startsWith('\t')) continue
+
+    const kv = line.match(/^([a-z_]+):\s*(.*)$/)
+    if (!kv) continue
+
+    const [, key, rawVal] = kv
+    // Strip surrounding quotes if present, then trim
+    const val = rawVal.replace(/^["']|["']$/g, '').trim()
+
+    if (key === 'status') {
+      result.status = val || null
+    }
+    if (key === 'milestone_name') {
+      // Pitfall 3: 'milestone' is the sentinel default — do NOT surface it
+      if (val && val !== 'milestone') {
+        result.milestone_name = val
+      }
+      // Otherwise leave as null
+    }
+    if (key === 'last_activity') {
+      result.last_activity = val || null
+    }
+  }
+
+  // Extract phase from the nested progress block
+  // completed_phases + 1 = current/active phase (per D-06, confirmed: completed=2 → Phase 3)
+  const phaseMatch = frontmatter.match(/completed_phases:\s*(\d+)/)
+  if (phaseMatch) {
+    result.phase = parseInt(phaseMatch[1], 10) + 1
+  }
+
+  // Pitfall 4: Normalize last_activity date-only string to full ISO datetime.
+  // STATE.md writes 'YYYY-MM-DD'; new Date('YYYY-MM-DD') parses as midnight UTC,
+  // causing off-by-one ("1d ago") for users west of UTC. Use noon UTC to minimize
+  // timezone-induced error across UTC-12 to UTC+12.
+  if (result.last_activity) {
+    const val = result.last_activity
+    if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+      // Date-only: append noon UTC
+      result.last_activity = `${val}T12:00:00.000Z`
+    } else {
+      // Full or partial datetime: validate it parses; set null if invalid
+      const parsed = new Date(val)
+      if (Number.isNaN(parsed.getTime())) {
+        result.last_activity = null
+      }
+      // Otherwise leave as-is (already a valid datetime string)
+    }
+  }
+
+  return result
+}
+
+// ─── TODO extraction — Pattern 3 from 03-RESEARCH.md ─────────────────────────
+
+export function extractUncheckedTodos(content: string, limit = 3): string[] {
+  const todos: string[] = []
+  for (const line of content.split('\n')) {
+    // Match "- [ ] text" (optional leading whitespace)
+    const m = line.match(/^\s*-\s+\[\s\]\s+(.+)$/)
+    if (m) {
+      todos.push(m[1].trim())
+      if (todos.length >= limit) break
+    }
+  }
+  return todos
+}
+
+// D-08: try <projectDir>/TODO.md first, then <projectDir>/.planning/TODO.md fallback
+// Returns { todos, found } where found=true if a TODO file existed
+export function readTodos(
+  projectDir: string,
+  limit = 3,
+): { todos: string[]; found: boolean } {
+  for (const rel of ['TODO.md', '.planning/TODO.md']) {
+    const p = join(projectDir, rel)
+    if (existsSync(p)) {
+      try {
+        const todos = extractUncheckedTodos(readFileSync(p, 'utf-8'), limit)
+        return { todos, found: true }
+      } catch {
+        // Treat as missing (D-10: degrade-don't-crash)
+      }
+    }
+  }
+  return { todos: [], found: false }
+}
+
+// ─── Per-project read ─────────────────────────────────────────────────────────
+
+function readProject(projectDir: string): NoteProject {
+  const name = basename(projectDir)
+  const statePath = join(projectDir, '.planning', 'STATE.md')
+
+  let status: string | null = null
+  let phase: number | null = null
+  let milestone_name: string | null = null
+  let last_activity: string | null = null
+  let stateAvailable = false
+
+  if (existsSync(statePath)) {
+    try {
+      const content = readFileSync(statePath, 'utf-8')
+      const fields = parseStateMd(content)
+      // stateAvailable = true if STATE.md exists AND we got at least one non-null field
+      if (fields.status !== null || fields.phase !== null || fields.last_activity !== null) {
+        stateAvailable = true
+      }
+      status = fields.status
+      phase = fields.phase
+      milestone_name = fields.milestone_name
+      last_activity = fields.last_activity
+    } catch {
+      // File exists but unreadable — degrade (D-10)
+    }
+  }
+
+  const { todos, found: todosAvailable } = readTodos(projectDir)
+
+  return {
+    projectDir,
+    name,
+    status,
+    phase,
+    milestone_name,
+    last_activity,
+    todos,
+    stateAvailable,
+    todosAvailable,
+  }
+}
+
+function degradedProject(projectDir: string): NoteProject {
+  return {
+    projectDir,
+    name: basename(projectDir),
+    status: null,
+    phase: null,
+    milestone_name: null,
+    last_activity: null,
+    todos: [],
+    stateAvailable: false,
+    todosAvailable: false,
+  }
+}
+
+// ─── Provider class ───────────────────────────────────────────────────────────
+
+export class NotesProvider implements PanelProvider<NotesData> {
+  readonly id = 'notes'
+  lastFetchedAt: Date | null = null
+
+  async fetch(): Promise<NotesData> {
+    const config = loadConfig()
+    const projects: NoteProject[] = []
+
+    for (const projectDir of config.projectDirs) {
+      // Per-project degrade: never let one bad project crash the whole provider (T-03-06, D-10)
+      try {
+        projects.push(readProject(projectDir))
+      } catch {
+        projects.push(degradedProject(projectDir))
+      }
+    }
+
+    this.lastFetchedAt = new Date()
+    return { projects }
+  }
+
+  // D-12: no cache — filesystem reads are cheap, no rate limit
+  async getOrFetch(_maxAgeMs: number): Promise<NotesData> {
+    return this.fetch()
+  }
+}
+
+// A4: Singleton export — never re-instantiate per request
+export const notesProvider = new NotesProvider()
