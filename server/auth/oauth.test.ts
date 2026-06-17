@@ -14,28 +14,29 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-// Mock googleapis so tests never call Google APIs
+// Mock googleapis so tests never call Google APIs.
+// OAuth2 uses a regular function (not an arrow function) so it is constructable
+// with `new google.auth.OAuth2(...)` in vitest 4.x.
 vi.mock('googleapis', () => ({
   google: {
     auth: {
-      OAuth2: vi.fn().mockImplementation((_clientId, _secret, _redirect) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      OAuth2: vi.fn().mockImplementation(function (this: any, _clientId: unknown, _secret: unknown, _redirect: unknown) {
         const listeners: Record<string, ((...args: unknown[]) => void)[]> = {}
-        return {
-          generateAuthUrl: vi.fn().mockImplementation((opts: Record<string, unknown>) => {
-            // Return a URL that encodes the options so tests can assert them
-            const scopes = Array.isArray(opts.scope) ? opts.scope.join(' ') : opts.scope
-            return `https://accounts.google.com/o/oauth2/v2/auth?access_type=${opts.access_type}&scope=${encodeURIComponent(scopes as string)}`
-          }),
-          setCredentials: vi.fn(),
-          on: vi.fn().mockImplementation((event: string, cb: (...args: unknown[]) => void) => {
-            if (!listeners[event]) listeners[event] = []
-            listeners[event].push(cb)
-          }),
-          emit: vi.fn().mockImplementation((event: string, ...args: unknown[]) => {
-            ;(listeners[event] ?? []).forEach((cb) => cb(...args))
-          }),
-          _listeners: listeners,
-        }
+        this.generateAuthUrl = vi.fn().mockImplementation((opts: Record<string, unknown>) => {
+          // Return a URL that encodes the options so tests can assert them
+          const scopes = Array.isArray(opts.scope) ? opts.scope.join(' ') : opts.scope
+          return `https://accounts.google.com/o/oauth2/v2/auth?access_type=${opts.access_type}&scope=${encodeURIComponent(scopes as string)}`
+        })
+        this.setCredentials = vi.fn()
+        this.on = vi.fn().mockImplementation((event: string, cb: (...args: unknown[]) => void) => {
+          if (!listeners[event]) listeners[event] = []
+          listeners[event].push(cb)
+        })
+        this.emit = vi.fn().mockImplementation((event: string, ...args: unknown[]) => {
+          ;(listeners[event] ?? []).forEach((cb) => cb(...args))
+        })
+        this._listeners = listeners
       }),
     },
     gmail: vi.fn(),
@@ -43,13 +44,16 @@ vi.mock('googleapis', () => ({
   },
 }))
 
-// Mock @napi-rs/keyring so tests never touch the macOS Keychain
+// Mock @napi-rs/keyring so tests never touch the macOS Keychain.
+// Use a regular function (not an arrow function) so the mock is constructable
+// with `new Entry(...)` in vitest 4.x (arrow functions throw "is not a constructor").
 vi.mock('@napi-rs/keyring', () => ({
-  Entry: vi.fn().mockImplementation(() => ({
-    getPassword: vi.fn().mockReturnValue(null),
-    setPassword: vi.fn(),
-    deletePassword: vi.fn(),
-  })),
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  Entry: vi.fn().mockImplementation(function (this: any) {
+    this.getPassword = vi.fn().mockReturnValue(null)
+    this.setPassword = vi.fn()
+    this.deletePassword = vi.fn()
+  }),
 }))
 
 let tempDir: string
