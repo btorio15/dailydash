@@ -22,6 +22,9 @@ function writeFixtureProject(
     stateContent?: string
     todoContent?: string          // written to <projectDir>/TODO.md
     todoPlanningContent?: string  // written to <projectDir>/.planning/TODO.md
+    // GSD pending captures: filename → file content, written to
+    // <projectDir>/.planning/todos/pending/<filename> (quick-260617-38l)
+    pendingCaptures?: Record<string, string>
   } = {},
 ): string {
   const projectDir = join(baseDir, projectName)
@@ -34,6 +37,13 @@ function writeFixtureProject(
   }
   if (opts.todoPlanningContent !== undefined) {
     writeFileSync(join(projectDir, '.planning', 'TODO.md'), opts.todoPlanningContent)
+  }
+  if (opts.pendingCaptures !== undefined) {
+    const pendingDir = join(projectDir, '.planning', 'todos', 'pending')
+    mkdirSync(pendingDir, { recursive: true })
+    for (const [filename, content] of Object.entries(opts.pendingCaptures)) {
+      writeFileSync(join(pendingDir, filename), content)
+    }
   }
   return projectDir
 }
@@ -468,5 +478,105 @@ describe('NT-02 — todosAvailable flag', () => {
     const data = await notesProvider.fetch()
 
     expect(data.projects[0].todosAvailable).toBe(false)
+  })
+})
+
+// ─── NT-02: GSD pending captures (.planning/todos/pending) — quick-260617-38l ──
+
+describe('NT-02 — GSD pending captures (.planning/todos/pending)', () => {
+  it('surfaces pending captures when no TODO.md exists', async () => {
+    const projectDir = writeFixtureProject(projectsDir, 'captures-only-project', {
+      stateContent: SAMPLE_STATE_MD,
+      pendingCaptures: {
+        'facts-strip-rework.md': '# Rework the facts strip\n\nSome details here.\n',
+      },
+    })
+    writeConfig([projectDir])
+
+    const { notesProvider } = await import('./notes.js')
+    const data = await notesProvider.fetch()
+
+    const project = data.projects[0]
+    expect(project.todosAvailable).toBe(true)
+    expect(project.todos).toContain('Rework the facts strip')
+  })
+
+  it('uses the first "# " heading as the title when present', async () => {
+    const projectDir = writeFixtureProject(projectsDir, 'heading-title-project', {
+      pendingCaptures: {
+        'a-capture.md': 'frontmatter junk\n# Real Heading Title\n## subheading not used\n',
+      },
+    })
+    writeConfig([projectDir])
+
+    const { notesProvider } = await import('./notes.js')
+    const data = await notesProvider.fetch()
+
+    expect(data.projects[0].todos).toContain('Real Heading Title')
+  })
+
+  it('falls back to the kebab/underscore filename (spaced) when there is no heading', async () => {
+    const projectDir = writeFixtureProject(projectsDir, 'filename-title-project', {
+      pendingCaptures: {
+        'fix-login_flow.md': 'no markdown heading in this file\njust body text\n',
+      },
+    })
+    writeConfig([projectDir])
+
+    const { notesProvider } = await import('./notes.js')
+    const data = await notesProvider.fetch()
+
+    expect(data.projects[0].todos).toContain('fix login flow')
+  })
+
+  it('respects the first-3 cap across TODO.md items + pending captures combined', async () => {
+    const projectDir = writeFixtureProject(projectsDir, 'merged-cap-project', {
+      // 2 unchecked TODO.md items
+      todoContent: '- [ ] Todo one\n- [ ] Todo two\n',
+      // 3 pending captures — only 1 slot remains after the 2 TODO.md items
+      pendingCaptures: {
+        '01-first.md': '# Capture one\n',
+        '02-second.md': '# Capture two\n',
+        '03-third.md': '# Capture three\n',
+      },
+    })
+    writeConfig([projectDir])
+
+    const { notesProvider } = await import('./notes.js')
+    const data = await notesProvider.fetch()
+
+    const project = data.projects[0]
+    expect(project.todos).toHaveLength(3)
+    // TODO.md items come first
+    expect(project.todos[0]).toBe('Todo one')
+    expect(project.todos[1]).toBe('Todo two')
+    // Exactly one capture fills the remaining slot, sorted by filename
+    expect(project.todos[2]).toBe('Capture one')
+  })
+
+  it('todosAvailable is true when ONLY pending captures exist (no TODO file)', async () => {
+    const projectDir = writeFixtureProject(projectsDir, 'captures-availability-project', {
+      pendingCaptures: { 'x.md': '# Something to do\n' },
+    })
+    writeConfig([projectDir])
+
+    const { notesProvider } = await import('./notes.js')
+    const data = await notesProvider.fetch()
+
+    expect(data.projects[0].todosAvailable).toBe(true)
+  })
+
+  it('missing .planning/todos/pending dir degrades cleanly (no throw, no todos)', async () => {
+    const projectDir = writeFixtureProject(projectsDir, 'no-pending-dir-project', {
+      stateContent: SAMPLE_STATE_MD,
+    })
+    writeConfig([projectDir])
+
+    const { notesProvider } = await import('./notes.js')
+    const data = await notesProvider.fetch()
+
+    const project = data.projects[0]
+    expect(project.todos).toEqual([])
+    expect(project.todosAvailable).toBe(false)
   })
 })

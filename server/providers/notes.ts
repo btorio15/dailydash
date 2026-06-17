@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { join, basename, isAbsolute } from 'node:path'
 import type { PanelProvider } from './types.js'
 import { loadConfig } from '../config/loader.js'
@@ -173,6 +173,45 @@ export function readTodos(
   return { todos: [], found: false }
 }
 
+// ─── GSD captured todos (quick-260617-38l) ───────────────────────────────────
+//
+// Surfaces todos captured via /gsd:capture, which live as individual markdown
+// files under <projectDir>/.planning/todos/pending/*.md — a different location
+// and format from TODO.md (deliberately deferred in 03-RESEARCH, added here).
+// Title = first markdown '# ' H1 heading; else the filename (sans .md) with
+// '-'/'_' separators turned into spaces. Files are read in filename-sorted order
+// for deterministic output. Missing dir / unreadable file degrades silently.
+export function readPendingCaptures(projectDir: string, limit = 3): string[] {
+  if (limit <= 0) return []
+  const dir = join(projectDir, '.planning', 'todos', 'pending')
+  if (!existsSync(dir)) return []
+
+  let files: string[]
+  try {
+    files = readdirSync(dir)
+      .filter((f) => f.endsWith('.md'))
+      .sort()
+  } catch {
+    return [] // unreadable dir → degrade (D-10)
+  }
+
+  const titles: string[] = []
+  for (const f of files) {
+    try {
+      const content = readFileSync(join(dir, f), 'utf-8')
+      const heading = content.match(/^#\s+(.+)$/m)
+      const title = heading
+        ? heading[1].trim()
+        : f.replace(/\.md$/, '').replace(/[-_]+/g, ' ').trim()
+      if (title) titles.push(title)
+    } catch {
+      // skip unreadable capture file (degrade)
+    }
+    if (titles.length >= limit) break
+  }
+  return titles
+}
+
 // ─── Per-project read ─────────────────────────────────────────────────────────
 
 function readProject(projectDir: string): NoteProject {
@@ -211,7 +250,15 @@ function readProject(projectDir: string): NoteProject {
     }
   }
 
-  const { todos, found: todosAvailable } = readTodos(projectDir)
+  // D-08: first-3 unchecked across the COMBINED sources. TODO.md / .planning/TODO.md
+  // items come first; GSD pending captures fill any remaining slots (quick-260617-38l).
+  const { todos: fileTodos, found: todoFileFound } = readTodos(projectDir)
+  const remaining = 3 - fileTodos.length
+  const pendingTodos = remaining > 0 ? readPendingCaptures(projectDir, remaining) : []
+  const todos = [...fileTodos, ...pendingTodos]
+  // todosAvailable: true if EITHER source yielded a result (a TODO file existed, or
+  // at least one pending capture was surfaced).
+  const todosAvailable = todoFileFound || pendingTodos.length > 0
 
   return {
     projectDir,
