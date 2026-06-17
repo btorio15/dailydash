@@ -1,12 +1,24 @@
 /**
  * server/providers/email.ts — EmailProvider: PanelProvider<EmailData>
  *
- * Fetches the ~25 most recent unread inbox emails via the Gmail API.
- * The true unread count comes from labels.get(INBOX).messagesUnread
- * (independent of the 25-row display cap per D-08).
+ * Fetches time-windowed unread inbox emails via the Gmail API.
  *
- * Auth short-circuit: if !isAuthenticated(), returns authenticated:false
- * without making any Gmail API call — the panel renders a Connect state.
+ * Window: windowStart = Math.min(now − 24h, lastOpenedAtMs) — the EARLIER
+ * of the two instants, giving the LONGER lookback. When lastOpenedAt is null
+ * (first open), uses now − 24h.
+ *
+ * Gmail query: `is:unread in:inbox -in:spam after:<epochSeconds>` (T-IE4-04 / R4).
+ * maxResults safety cap: 100 (not 25 — the time window is the primary bound).
+ *
+ * Pinned merge: reads pinned_emails from local SQLite, fetches METADATA for each
+ * pinned id, marks isPinned:true, prepends above the windowed-unread list.
+ * De-duplicates: a pinned id present in the window appears once (in pinned group).
+ * 404 pinned ids are skipped and auto-unpinned from pinned_emails.
+ *
+ * unreadCount: number of unread emails in the returned windowed set. Pinned-but-read
+ * emails do NOT increment the count. (Replaces the old labels.get(INBOX) total.)
+ *
+ * Auth short-circuit: if !isAuthenticated(), returns authenticated:false.
  *
  * Auth error classification (Pattern 7, Pitfall 10):
  *   invalid_grant / 'Token has been expired' / status 401 → throw Error('AUTH_ERROR')
@@ -16,10 +28,15 @@
  *   T-04-13: Never log email subjects/snippets/senders.
  *   T-04-15: BFF pattern — gmail calls server-side only; no tokens in response.
  *   T-04-16: AUTH_ERROR classification so panel shows Reconnect, not generic retry.
+ *   T-04-17: isPinned field added; content rendered as React text children only.
+ *   T-IE4-04: XSS prevention — never dangerouslySetInnerHTML (enforced in UI layer).
  */
 import { google } from 'googleapis'
+import { eq } from 'drizzle-orm'
 import type { PanelProvider } from './types.js'
 import { getOAuth2Client, isAuthenticated } from '../auth/oauth.js'
+import { db } from '../db/client.js'
+import { pinnedEmails } from '../db/schema.js'
 
 // ─── Public types ─────────────────────────────────────────────────────────────
 
@@ -30,6 +47,8 @@ export interface EmailMessage {
   snippet: string
   internalDate: string
   isUnread: boolean
+  /** true = this message is in the local pinned_emails table and renders at the top */
+  isPinned: boolean
 }
 
 export interface EmailData {
@@ -41,7 +60,30 @@ export interface EmailData {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const EMAIL_CAP = 25
+const MAX_RESULTS = 100
+const MS_24H = 24 * 60 * 60 * 1000
+
+// ─── Window computation ───────────────────────────────────────────────────────
+
+/**
+ * Compute windowStart epoch ms.
+ *
+ * windowStart = Math.min(now − 24h, lastOpenedAtMs)
+ * The LOWER epoch ms value = the EARLIER instant = the LONGER lookback.
+ * "Show me everything since the longer of: 24h ago OR since I last opened the dashboard."
+ *
+ * When lastOpenedAt is null (first open ever), defaults to now − 24h.
+ * When lastOpenedAt is an invalid date string, falls back to now − 24h.
+ */
+function computeWindowStart(lastOpenedAt: string | null): number {
+  const now = Date.now()
+  const twentyFourHoursAgoMs = now - MS_24H
+  if (!lastOpenedAt) return twentyFourHoursAgoMs
+  const lastOpenedAtMs = new Date(lastOpenedAt).getTime()
+  if (!Number.isFinite(lastOpenedAtMs)) return twentyFourHoursAgoMs
+  // Math.min → earlier timestamp → longer lookback window
+  return Math.min(twentyFourHoursAgoMs, lastOpenedAtMs)
+}
 
 // ─── EmailProvider ────────────────────────────────────────────────────────────
 
@@ -49,45 +91,50 @@ export class EmailProvider implements PanelProvider<EmailData> {
   readonly id = 'email'
   lastFetchedAt: Date | null = null
   private cachedData: EmailData | null = null
+  /** The windowStart (epoch ms) the cached snapshot was built for. */
+  private cachedWindowStart: number | null = null
 
   /**
-   * Fetch fresh email data from Gmail.
+   * Fetch fresh email data from Gmail for a given window.
    *
    * Short-circuits to { emails: [], unreadCount: 0, authenticated: false } when
    * isAuthenticated() is false — no Gmail API call is made.
    *
    * When authenticated:
-   *  1. labels.get(INBOX) → true unreadCount (EM-02, independent of 25-cap)
-   *  2. messages.list(q='is:unread in:inbox', maxResults 25) → message IDs
-   *  3. Promise.all messages.get(format METADATA, headers From/Subject/Date) → rows
-   *  4. Map rows newest-first and return
+   *  1. Compute windowStart from lastOpenedAt (longer of 24h / since-last-open).
+   *  2. Build Gmail query: `is:unread in:inbox -in:spam after:<epochSeconds>`.
+   *  3. messages.list(maxResults 100) → message IDs.
+   *  4. Promise.all messages.get(METADATA) for each ID.
+   *  5. Map to EmailMessage with isPinned:false; set unreadCount from windowed set.
+   *  6. Fetch pinned_emails from DB → messages.get METADATA → mark isPinned:true.
+   *  7. De-duplicate (pinned id appearing in windowed set → remove from windowed).
+   *  8. Prepend pinned group above windowed list.
+   *  9. unreadCount = count of windowed unread only (pinned-but-read excluded).
    *
    * Throws Error('AUTH_ERROR') on invalid_grant/401; rethrows other errors.
    */
-  async fetch(): Promise<EmailData> {
+  async fetch(lastOpenedAt: string | null = null): Promise<EmailData> {
     // Short-circuit when not authenticated — drives Connect state in the panel (D-01)
     if (!isAuthenticated()) {
       return { emails: [], unreadCount: 0, authenticated: false }
     }
 
+    const windowStart = computeWindowStart(lastOpenedAt)
+
     try {
       const auth = await getOAuth2Client()
       const gmail = google.gmail({ version: 'v1', auth })
 
-      // EM-02: True unread count from INBOX label (NOT resultSizeEstimate, per D-08)
-      const labelRes = await gmail.users.labels.get({ userId: 'me', id: 'INBOX' })
-      const unreadCount = labelRes.data.messagesUnread ?? 0
-
-      // EM-01: List most recent 25 unread inbox messages (newest first — default order)
+      // Window-bound Gmail query — T-IE4-04/R4: -in:spam; T-IE4-05: maxResults cap
+      const epochSeconds = Math.floor(windowStart / 1000)
       const listRes = await gmail.users.messages.list({
         userId: 'me',
-        q: 'is:unread in:inbox',
-        maxResults: EMAIL_CAP,
+        q: `is:unread in:inbox -in:spam after:${epochSeconds}`,
+        maxResults: MAX_RESULTS,
       })
       const messageRefs = listRes.data.messages ?? []
 
-      // Fetch METADATA for all messages in parallel (Pitfall 9: 25 requests is within quota)
-      // format METADATA + metadataHeaders avoids downloading full message bodies
+      // Fetch METADATA for windowed messages in parallel
       const messageResults = await Promise.all(
         messageRefs.map((m) =>
           gmail.users.messages.get({
@@ -99,8 +146,8 @@ export class EmailProvider implements PanelProvider<EmailData> {
         )
       )
 
-      // Map to EmailMessage — T-04-13: only typed fields (sender/subject/snippet), no logging
-      const emails: EmailMessage[] = messageResults.map((res) => {
+      // Map to EmailMessage — T-04-13: only typed fields, no logging; isPinned:false for windowed
+      const windowedEmails: EmailMessage[] = messageResults.map((res) => {
         const headers = res.data.payload?.headers ?? []
         const from = headers.find((h) => h.name === 'From')?.value ?? ''
         const subject = headers.find((h) => h.name === 'Subject')?.value ?? ''
@@ -111,12 +158,68 @@ export class EmailProvider implements PanelProvider<EmailData> {
           snippet: res.data.snippet ?? '',
           internalDate: res.data.internalDate ?? '0',
           isUnread: (res.data.labelIds ?? []).includes('UNREAD'),
+          isPinned: false,
         }
       })
 
-      // Already newest-first (Gmail default order for messages.list)
+      // EM-02 (updated): unreadCount from windowed set, not labels.get(INBOX)
+      const windowedUnreadCount = windowedEmails.filter((e) => e.isUnread).length
+
+      // ─── Pinned merge ──────────────────────────────────────────────────────
+      // 1. Read pinned message ids from local DB (ordered by pinnedAt desc — newest pin first)
+      const pinnedRows = db
+        .select()
+        .from(pinnedEmails)
+        .orderBy(pinnedEmails.pinnedAt)
+
+      const pinnedGroup: EmailMessage[] = []
+      const windowedIdSet = new Set(windowedEmails.map((e) => e.id))
+
+      for (const row of pinnedRows) {
+        const { messageId } = row
+        try {
+          const res = await gmail.users.messages.get({
+            userId: 'me',
+            id: messageId,
+            format: 'METADATA',
+            metadataHeaders: ['From', 'Subject', 'Date'],
+          })
+          const headers = res.data.payload?.headers ?? []
+          const from = headers.find((h) => h.name === 'From')?.value ?? ''
+          const subject = headers.find((h) => h.name === 'Subject')?.value ?? ''
+          pinnedGroup.push({
+            id: res.data.id!,
+            from,
+            subject,
+            snippet: res.data.snippet ?? '',
+            internalDate: res.data.internalDate ?? '0',
+            isUnread: (res.data.labelIds ?? []).includes('UNREAD'),
+            isPinned: true,
+          })
+        } catch (err) {
+          const errStatus = (err as { status?: number }).status
+          const errMsg = err instanceof Error ? err.message : String(err)
+          const is404 =
+            errStatus === 404 ||
+            errMsg.includes('Requested entity was not found')
+          if (is404) {
+            // Auto-unpin: remove stale id from pinned_emails (T-IE4-04: silent cleanup)
+            db.delete(pinnedEmails).where(eq(pinnedEmails.messageId, messageId)).run()
+            // T-04-13: do not log the messageId or email content
+          }
+          // Skip this id regardless of error type
+        }
+      }
+
+      // De-duplicate: remove pinned ids from windowed list so they appear once (in pinned group)
+      const dedupedWindowed = windowedEmails.filter((e) => !pinnedGroup.find((p) => p.id === e.id))
+
+      // Merge: pinned section above, windowed below
+      const emails = [...pinnedGroup, ...dedupedWindowed]
+
       this.lastFetchedAt = new Date()
-      this.cachedData = { emails, unreadCount, authenticated: true }
+      this.cachedWindowStart = windowStart
+      this.cachedData = { emails, unreadCount: windowedUnreadCount, authenticated: true }
       return this.cachedData
     } catch (err) {
       // Auth error classification (Pattern 7 / Pitfall 10)
@@ -129,10 +232,10 @@ export class EmailProvider implements PanelProvider<EmailData> {
       if (isAuthErr) {
         // CR-02: A revoked/expired token is authoritative. Drop the stale
         // authenticated:true snapshot so subsequent (and concurrent) getOrFetch
-        // callers don't keep serving pre-revocation data for the rest of the TTL —
-        // the next poll re-evaluates and the panel reaches the Reconnect state.
+        // callers don't keep serving pre-revocation data for the rest of the TTL.
         this.cachedData = null
         this.lastFetchedAt = null
+        this.cachedWindowStart = null
       }
       throw new Error(isAuthErr ? 'AUTH_ERROR' : msg)
     }
@@ -141,27 +244,35 @@ export class EmailProvider implements PanelProvider<EmailData> {
   /**
    * Drop the cached snapshot so the next getOrFetch re-fetches from Gmail.
    * Called by the triage route after a successful gmail modify (EM-03/04/05).
+   * Also called by the pin route after toggling a pin.
    * Mirrors the CR-02 auth-error path that already nulls these fields.
    */
   invalidate(): void {
     this.cachedData = null
     this.lastFetchedAt = null
+    this.cachedWindowStart = null
   }
 
   /**
-   * Return cached data if still fresh (within maxAgeMs), else call fetch().
-   * Routes always call this — never fetch() directly.
+   * Return cached data if still fresh (within maxAgeMs) AND windowStart matches,
+   * else call fetch(). Routes always call this — never fetch() directly.
+   *
+   * Window-awareness: if lastOpenedAt produces a different windowStart than the
+   * cached snapshot, we re-fetch even within the TTL. This ensures a new session
+   * (new lastOpenedAt) always sees its correct window, not a stale one.
    */
-  async getOrFetch(maxAgeMs: number): Promise<EmailData> {
+  async getOrFetch(maxAgeMs: number, lastOpenedAt: string | null = null): Promise<EmailData> {
     const now = Date.now()
+    const windowStart = computeWindowStart(lastOpenedAt)
     if (
       this.cachedData !== null &&
       this.lastFetchedAt !== null &&
-      now - this.lastFetchedAt.getTime() < maxAgeMs
+      now - this.lastFetchedAt.getTime() < maxAgeMs &&
+      this.cachedWindowStart === windowStart
     ) {
       return this.cachedData
     }
-    return this.fetch()
+    return this.fetch(lastOpenedAt)
   }
 }
 
