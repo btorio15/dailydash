@@ -23,6 +23,7 @@ import { PANEL_REGISTRY } from '@/components/panels/panel-registry'
 import { PanelShell } from '@/components/panels/PanelShell'
 import { PANEL_SKELETONS } from '@/components/panels/PanelSkeletons'
 import { UptimePanel } from '@/components/panels/UptimePanel'
+import { AgentsPanel } from '@/components/panels/AgentsPanel'
 import { PanelMotionWrapper } from './DashboardShell'
 import styles from './DashboardGrid.module.css'
 
@@ -99,6 +100,9 @@ export function DashboardGrid({ isLoading = false }: DashboardGridProps) {
               // UptimePanel manages its own PanelShell with live props (onRefresh,
               // isFetching, lastFetchedAt, statusDot) — it does not use the generic shell.
               <UptimePanel />
+            ) : panel.id === 'agents' ? (
+              // AgentsPanel manages its own PanelShell with live props — same pattern.
+              <AgentsPanel />
             ) : (
               <PanelShell
                 name={panel.label}
