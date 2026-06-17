@@ -320,10 +320,14 @@ export interface Label {
 
 /**
  * Fetch email data from the BFF route.
+ * Sends lastOpenedAt as a query param so the backend can compute the window.
  * Throws `Email fetch failed: <status>` when the response is not ok.
  */
-export async function fetchEmail(): Promise<EmailPanelResponse> {
-  const res = await fetch('/api/email')
+export async function fetchEmail(lastOpenedAt: string | null): Promise<EmailPanelResponse> {
+  const params = lastOpenedAt
+    ? `?lastOpenedAt=${encodeURIComponent(lastOpenedAt)}`
+    : ''
+  const res = await fetch(`/api/email${params}`)
   if (!res.ok) {
     throw new Error(`Email fetch failed: ${res.status}`)
   }
@@ -345,16 +349,19 @@ export async function fetchLabels(): Promise<{ labels: Label[] }> {
 /**
  * TanStack Query hook for email panel data.
  *
- * - queryKey: static ['email'] — no dynamic params needed
+ * - queryKey: ['email', lastOpenedAt] — keyed on lastOpenedAt so a new session
+ *   re-keys the cache and fetches the correct time window (mirrors useUptime).
  * - refetchInterval: 300_000ms / staleTime: 290_000ms — 5-min poll cadence per
  *   UI-SPEC email poll contract; staleTime just under interval to avoid unnecessary
  *   duplicate fetches from the backend cache (EM-01 / D-08).
  * - refetch() exposed for manual refresh button (UX-03)
  */
 export function useEmail() {
+  const lastOpenedAt = useUIStore((s) => s.lastOpenedAt)
+
   return useQuery({
-    queryKey: ['email'],
-    queryFn: fetchEmail,
+    queryKey: ['email', lastOpenedAt],
+    queryFn: () => fetchEmail(lastOpenedAt),
     refetchInterval: 300_000,
     staleTime: 290_000,
   })

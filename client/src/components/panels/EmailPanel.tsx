@@ -1,23 +1,29 @@
 /**
- * EmailPanel — Gmail unread email triage panel.
+ * EmailPanel — Gmail windowed unread email triage panel with local pinning.
  *
- * Consumes useEmail() and renders the email list per 04-UI-SPEC.md.
+ * Consumes useEmail() (keyed on lastOpenedAt) and renders a time-windowed
+ * unread email list per 04-UI-SPEC.md, with a pinned section at the top.
+ *
  * Handles all 7 panel states:
  *   1. Loading (initial fetch, no data yet) — EmailSkeleton
  *   2. Refresh (data present, background refetch) — content at 60% opacity
  *   3. Connect (not authenticated, D-01) — ConnectBlock with /api/auth/google CTA
  *   4. Reconnect (AUTH_ERROR, D-02) — ReconnectBlock with /api/auth/google CTA
  *   5. Error (non-auth API failure) — ErrorBlock with Retry Connection
- *   6. Empty (authenticated, zero unread) — EmptyBlock "Inbox is clear"
- *   7. Populated — ScrollArea with email rows, optimistic triage actions
+ *   6. Empty (authenticated, zero emails in window) — EmptyBlock "Inbox is clear"
+ *   7. Populated — ScrollArea with pinned group (isPinned:true) + windowed list
  *
  * PanelShell is NEVER conditionally unmounted — state is handled via children.
- * T-04-17: sender/subject/snippet rendered as React text children only —
- *   no dangerouslySetInnerHTML anywhere (XSS prevention from untrusted email content).
- * T-04-19: no tokens reach the browser; panel consumes PanelResponse JSON only.
- * T-04-20: ReconnectBlock shown ONLY on AUTH_ERROR; generic errors show ErrorBlock.
  *
- * All colors via CSS-variable design tokens — no hex, no Tailwind color utilities.
+ * Security:
+ *   T-04-17: sender/subject/snippet rendered as React text children only —
+ *     no dangerouslySetInnerHTML anywhere (XSS prevention from untrusted email content).
+ *   T-04-19: no tokens reach the browser; panel consumes PanelResponse JSON only.
+ *   T-04-20: ReconnectBlock shown ONLY on AUTH_ERROR; generic errors show ErrorBlock.
+ *   T-IE4-04: subject/snippet are wrapped text — still rendered as children, not HTML.
+ *
+ * Token discipline: CSS-variable tokens ONLY — no hex, no Tailwind color utilities.
+ *   UI-REVIEW Pillar 3: 4/4 — all color values use var(--*) references.
  */
 import { useState } from 'react'
 import {
@@ -27,6 +33,8 @@ import {
   Archive,
   Tag,
   ChevronDown,
+  Pin,
+  PinOff,
 } from 'lucide-react'
 import {
   useEmail,
@@ -34,6 +42,7 @@ import {
   useArchiveEmail,
   useMarkEmailRead,
   useApplyLabel,
+  usePinEmail,
 } from '@/lib/api'
 import type { EmailMessage } from '@/lib/api'
 import { PanelShell } from './PanelShell'
@@ -194,7 +203,7 @@ function ErrorBlock({ onRetry }: { onRetry: () => void }) {
   )
 }
 
-/** State 6: Authenticated + zero unread emails */
+/** State 6: Authenticated + zero emails in window */
 function EmptyBlock() {
   return (
     <div
@@ -302,10 +311,12 @@ interface EmailRowProps {
   onArchive: () => void
   onMarkRead: () => void
   onApplyLabel: (labelId: string) => void
+  onPin: () => void
+  onUnpin: () => void
   labels: Array<{ id: string; name: string }>
 }
 
-function EmailRow({ email, onArchive, onMarkRead, onApplyLabel, labels }: EmailRowProps) {
+function EmailRow({ email, onArchive, onMarkRead, onApplyLabel, onPin, onUnpin, labels }: EmailRowProps) {
   const [isHovered, setIsHovered] = useState(false)
   const [isFocused, setIsFocused] = useState(false)
 
@@ -314,7 +325,7 @@ function EmailRow({ email, onArchive, onMarkRead, onApplyLabel, labels }: EmailR
   const isUnread = email.isUnread
   const showActions = isHovered || isFocused
 
-  const ariaLabel = `Email from ${senderName}: ${email.subject}, ${isUnread ? 'unread' : 'read'}`
+  const ariaLabel = `Email from ${senderName}: ${email.subject}, ${isUnread ? 'unread' : 'read'}${email.isPinned ? ', pinned' : ''}`
 
   return (
     <>
@@ -359,7 +370,7 @@ function EmailRow({ email, onArchive, onMarkRead, onApplyLabel, labels }: EmailR
             }}
           />
 
-          {/* Sender name */}
+          {/* Sender name — single-line (intended) */}
           <span
             style={{
               flex: '1 1 0',
@@ -390,59 +401,41 @@ function EmailRow({ email, onArchive, onMarkRead, onApplyLabel, labels }: EmailR
           </span>
         </div>
 
-        {/* Row line 2: subject + snippet on one line, offset under sender */}
+        {/* Row lines 2+: subject (wrapping) then snippet (wrapping) below sender */}
+        {/* R3: no white-space:nowrap, no overflow:hidden, no textOverflow:ellipsis on these */}
         <div
           style={{
-            display: 'flex',
-            alignItems: 'baseline',
-            paddingLeft: '14px', // offset past unread dot (6px) + gap (8px) = 14px
-            overflow: 'hidden',
-            whiteSpace: 'nowrap',
-            textOverflow: 'ellipsis',
-            lineHeight: 1.3,
-            gap: '4px',
+            paddingLeft: 'calc(6px + var(--space-2))', // offset past unread dot (6px) + gap (--space-2)
+            lineHeight: 1.4,
           }}
         >
+          {/* Subject — wraps fully; R3 */}
           <span
             style={{
+              display: 'block',
               fontSize: 'var(--text-body)',
               fontWeight: 400,
               color: isUnread ? 'var(--foreground)' : 'var(--muted-foreground)',
-              overflow: 'hidden',
-              whiteSpace: 'nowrap',
-              textOverflow: 'ellipsis',
-              flexShrink: 1,
-              minWidth: 0,
+              wordBreak: 'break-word',
+              overflowWrap: 'anywhere',
             }}
           >
             {email.subject}
           </span>
+          {/* Snippet — wraps fully below subject; R3 */}
           {email.snippet && (
-            <>
-              <span
-                style={{
-                  fontSize: 'var(--text-label)',
-                  color: 'var(--muted-foreground)',
-                  flexShrink: 0,
-                }}
-                aria-hidden="true"
-              >
-                {' — '}
-              </span>
-              <span
-                style={{
-                  fontSize: 'var(--text-label)',
-                  color: 'var(--muted-foreground)',
-                  overflow: 'hidden',
-                  whiteSpace: 'nowrap',
-                  textOverflow: 'ellipsis',
-                  flexShrink: 1,
-                  minWidth: 0,
-                }}
-              >
-                {email.snippet}
-              </span>
-            </>
+            <span
+              style={{
+                display: 'block',
+                fontSize: 'var(--text-label)',
+                color: 'var(--muted-foreground)',
+                marginTop: 'var(--space-1)',
+                wordBreak: 'break-word',
+                overflowWrap: 'anywhere',
+              }}
+            >
+              {email.snippet}
+            </span>
           )}
         </div>
 
@@ -453,7 +446,7 @@ function EmailRow({ email, onArchive, onMarkRead, onApplyLabel, labels }: EmailR
           style={{
             display: 'flex',
             gap: 'var(--space-1)',
-            paddingLeft: '14px', // align with sender name
+            paddingLeft: 'calc(6px + var(--space-2))', // align with sender name
             paddingTop: 'var(--space-1)',
             paddingBottom: 'var(--space-1)',
             opacity: showActions ? 1 : 0,
@@ -506,6 +499,51 @@ function EmailRow({ email, onArchive, onMarkRead, onApplyLabel, labels }: EmailR
             </Button>
           )}
 
+          {/* Pin / Unpin toggle — R2 */}
+          {email.isPinned ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onUnpin}
+              aria-label={`Unpin email from ${senderName}`}
+              style={{
+                height: '24px',
+                fontSize: 'var(--text-label)',
+                color: 'var(--muted-foreground)',
+                gap: 'var(--space-1)',
+                paddingLeft: 'var(--space-2)',
+                paddingRight: 'var(--space-2)',
+              }}
+            >
+              <PinOff
+                style={{ width: '12px', height: '12px', flexShrink: 0 }}
+                aria-hidden="true"
+              />
+              Unpin
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onPin}
+              aria-label={`Pin email from ${senderName}`}
+              style={{
+                height: '24px',
+                fontSize: 'var(--text-label)',
+                color: 'var(--muted-foreground)',
+                gap: 'var(--space-1)',
+                paddingLeft: 'var(--space-2)',
+                paddingRight: 'var(--space-2)',
+              }}
+            >
+              <Pin
+                style={{ width: '12px', height: '12px', flexShrink: 0 }}
+                aria-hidden="true"
+              />
+              Pin
+            </Button>
+          )}
+
           {/* Label picker button via LabelPicker component */}
           <LabelPicker
             labels={labels}
@@ -532,6 +570,7 @@ export function EmailPanel() {
   const { mutate: archiveEmail } = useArchiveEmail()
   const { mutate: markEmailRead } = useMarkEmailRead()
   const { mutate: applyLabel } = useApplyLabel()
+  const { mutate: pinEmail } = usePinEmail()
 
   const emails = resp?.data?.emails ?? []
   const unreadCount = resp?.data?.unreadCount ?? 0
@@ -539,6 +578,11 @@ export function EmailPanel() {
   const lastFetchedAt = resp?.lastFetchedAt ?? null
   const responseError = resp?.error ?? null
   const labels = labelsData?.labels ?? []
+
+  // Split into pinned and windowed groups (pinned comes from server already sorted to top,
+  // but we re-partition on the client for section rendering)
+  const pinnedEmails = emails.filter((e) => e.isPinned)
+  const windowedEmails = emails.filter((e) => !e.isPinned)
 
   // Caption dot: --primary when unread > 0, --status-unknown when 0 (UI-SPEC)
   // Reconnect state uses --status-down; connect/loading/error use --status-unknown
@@ -553,12 +597,13 @@ export function EmailPanel() {
   const hasData = !isLoading && resp?.data != null && emails.length > 0
   const contentOpacity = isFetching && hasData ? 0.6 : 1
 
-  // Overflow indicator: show when true unread count > 25 (D-08)
-  const CAP = 25
-  const showOverflow = unreadCount > CAP
+  // Overflow indicator: show when maxResults safety cap (100) is reached
+  const MAX_RESULTS_CAP = 100
+  const showOverflow = emails.length >= MAX_RESULTS_CAP
 
   // D-08: unread badge in PanelShell header, right of h2, left of refresh button.
   // Hidden when count = 0 or not authenticated (loading/connect/reconnect/error states).
+  // unreadCount is now the windowed count from the provider (pinned-but-read excluded).
   const headerBadge =
     unreadCount > 0 && authenticated ? (
       <Badge
@@ -579,12 +624,6 @@ export function EmailPanel() {
       </Badge>
     ) : undefined
 
-  // Email Panel Caption Row (04-UI-SPEC): "~25 shown · {N} unread total" when capped
-  // Use U+00B7 middot with surrounding spaces per spec.
-  const captionOverride = showOverflow
-    ? `~25 shown · ${unreadCount} unread total`
-    : undefined
-
   return (
     <PanelShell
       name="EMAIL"
@@ -596,7 +635,6 @@ export function EmailPanel() {
       lastFetchedAt={lastFetchedAt}
       statusDot={statusDot}
       headerBadge={headerBadge}
-      captionOverride={captionOverride}
     >
       {/* State 1: Initial load — show skeleton */}
       {isLoading ? (
@@ -620,13 +658,13 @@ export function EmailPanel() {
           ) : /* State 5: Error (non-auth) */
           isError || (responseError && responseError !== 'AUTH_ERROR') ? (
             <ErrorBlock onRetry={() => refetch()} />
-          ) : /* State 6: Empty — authenticated, no emails */
+          ) : /* State 6: Empty — authenticated, no emails in window */
           emails.length === 0 ? (
             <EmptyBlock />
           ) : (
-            /* State 7: Populated — email list */
+            /* State 7: Populated — pinned section + windowed email list */
             <ScrollArea
-              aria-label="Unread email list"
+              aria-label="Email list"
               style={{ flex: 1, minHeight: 0 }}
             >
               <ul
@@ -639,7 +677,61 @@ export function EmailPanel() {
                   flexDirection: 'column',
                 }}
               >
-                {emails.map((email) => (
+                {/* Pinned section — R2: always at top; shows even when read or old */}
+                {pinnedEmails.length > 0 && (
+                  <>
+                    {/* Pinned section label */}
+                    <li
+                      aria-hidden="true"
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 'var(--space-1)',
+                        padding: 'var(--space-1) 0',
+                        color: 'var(--muted-foreground)',
+                        fontSize: 'var(--text-label)',
+                        fontWeight: 500,
+                      }}
+                    >
+                      <Pin
+                        style={{ width: '10px', height: '10px', flexShrink: 0 }}
+                        aria-hidden="true"
+                      />
+                      <span>Pinned</span>
+                    </li>
+                    {pinnedEmails.map((email) => (
+                      <EmailRow
+                        key={email.id}
+                        email={email}
+                        onArchive={() => archiveEmail(email.id)}
+                        onMarkRead={() => markEmailRead(email.id)}
+                        onApplyLabel={(labelId) =>
+                          applyLabel({ messageId: email.id, labelId })
+                        }
+                        onPin={() => pinEmail({ id: email.id, pinned: true })}
+                        onUnpin={() => pinEmail({ id: email.id, pinned: false })}
+                        labels={labels}
+                      />
+                    ))}
+                    {/* Separator between pinned and windowed sections */}
+                    {windowedEmails.length > 0 && (
+                      <li
+                        aria-hidden="true"
+                        style={{
+                          padding: 'var(--space-1) 0',
+                          color: 'var(--muted-foreground)',
+                          fontSize: 'var(--text-label)',
+                          fontWeight: 500,
+                        }}
+                      >
+                        Recent
+                      </li>
+                    )}
+                  </>
+                )}
+
+                {/* Windowed unread emails */}
+                {windowedEmails.map((email) => (
                   <EmailRow
                     key={email.id}
                     email={email}
@@ -648,12 +740,14 @@ export function EmailPanel() {
                     onApplyLabel={(labelId) =>
                       applyLabel({ messageId: email.id, labelId })
                     }
+                    onPin={() => pinEmail({ id: email.id, pinned: true })}
+                    onUnpin={() => pinEmail({ id: email.id, pinned: false })}
                     labels={labels}
                   />
                 ))}
               </ul>
 
-              {/* Overflow footer — shown when true unread count > 25 (D-08) */}
+              {/* Overflow footer — shown only when 100-email safety cap is hit */}
               {showOverflow && (
                 <p
                   style={{
@@ -664,7 +758,7 @@ export function EmailPanel() {
                     paddingBottom: 'var(--space-1)',
                   }}
                 >
-                  Showing {CAP} of {unreadCount} unread — open Gmail to see all
+                  Showing {MAX_RESULTS_CAP} — open Gmail to see more
                 </p>
               )}
             </ScrollArea>
