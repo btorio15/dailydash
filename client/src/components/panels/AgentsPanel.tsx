@@ -17,7 +17,7 @@
 import { Bot, AlertCircle, AlertTriangle } from 'lucide-react'
 import { useAgents } from '@/lib/api'
 import type { AgentJob } from '@/lib/api'
-import { formatDuration } from '@/lib/format'
+import { formatDurationCompact } from '@/lib/format'
 import { PanelShell } from './PanelShell'
 import { AgentsSkeleton } from './PanelSkeletons'
 import { Badge } from '@/components/ui/badge'
@@ -117,7 +117,7 @@ function JobRow({ job }: { job: AgentJob }) {
   if (isRunning && job.createdAt) {
     const ms = Date.now() - new Date(job.createdAt).getTime()
     if (Number.isFinite(ms) && ms >= 0) {
-      elapsed = formatDuration(ms / 1000)
+      elapsed = formatDurationCompact(ms / 1000)
     }
   }
 
