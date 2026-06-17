@@ -137,7 +137,28 @@ Plans:
   3. User can archive an email, mark it as read, or apply a Gmail label directly from the dashboard panel, and the action is reflected without a page reload
   4. User sees today's Google Calendar events in chronological order with start time and title
 
-**Plans**: TBD
+**Plans**: 6 plans (Wave 0 foundation + OAuth slice + Email slice + Calendar slice)
+Plans:
+**Wave 1**
+
+- [ ] 04-01-PLAN.md — Foundation: fix package.json deps + install (googleapis, @napi-rs/keyring, better-sqlite3, drizzle); first SQLite DB (google_tokens + startup migration); secrets schema Google fields; PanelShell primary dot; 7 RED test stubs (AUTH-01, AUTH-02, EM-01..05, CL-01)
+- [ ] 04-02-PLAN.md — Google Cloud Console setup checklist: enable APIs, publish consent screen to In Production, create Web OAuth client, store client credentials (human-action, blocking) (AUTH-01)
+
+**Wave 2** *(blocked on Wave 1)*
+
+- [ ] 04-03-PLAN.md — OAuth slice: OAuth2Client singleton + token persistence (refresh→Keychain, access→SQLite, on(tokens) auto-refresh); /api/auth/google + /callback + /status routes + app.ts (AUTH-01, AUTH-02)
+
+**Wave 3** *(blocked on Wave 2)*
+
+- [ ] 04-04-PLAN.md — Email backend slice: EmailProvider (~25 unread + true count via labels.get INBOX); GET /api/email; POST /api/email/modify (archive/mark-read/apply-label); GET /api/labels; app.ts (EM-01..05)
+
+**Wave 4** *(blocked on Wave 3 — backend endpoints)*
+
+- [ ] 04-05-PLAN.md — Email frontend slice: useEmail/useLabels + optimistic triage mutations; popover+command LabelPicker; EmailPanel (7 states, Connect/Reconnect, hover actions); grid wiring (EM-01..05)
+
+**Wave 5** *(blocked on Wave 4 — shares api.ts/DashboardGrid)*
+
+- [ ] 04-06-PLAN.md — Calendar slice: CalendarProvider (today, declined filtered, all-day pinned, time-ordered) + /api/calendar + app.ts; useCalendar; CalendarPanel (7 states, 12h times, in-progress highlight); grid wiring (CL-01)
 **UI hint**: yes
 
 ### Phase 5: Weather, Quick Links + Polish
@@ -165,5 +186,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Foundation & Design System | 3/3 | Complete   | 2026-06-13 |
 | 2. Uptime Panel | 5/5 | Complete   | 2026-06-16 |
 | 3. Filesystem Panels | 5/5 | Complete   | 2026-06-17 |
-| 4. Google OAuth + Email + Calendar | 0/TBD | Not started | - |
+| 4. Google OAuth + Email + Calendar | 0/6 | Not started | - |
 | 5. Weather, Quick Links + Polish | 0/TBD | Not started | - |
