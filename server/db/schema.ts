@@ -16,3 +16,16 @@ export const googleTokens = sqliteTable('google_tokens', {
   /** Expiry timestamp in milliseconds (Date.getTime()). */
   tokenExpiryTs: integer('token_expiry_ts'),
 })
+
+/**
+ * Local pin registry for email messages.
+ *
+ * Pinned emails always surface at the top of the email panel (above the
+ * windowed-unread list) regardless of their read status or age. Pins persist
+ * across server restarts. messageId is the Gmail message ID (primary key).
+ * pinnedAt is epoch ms — used for ordered retrieval (newest pin first).
+ */
+export const pinnedEmails = sqliteTable('pinned_emails', {
+  messageId: text('message_id').primaryKey(),
+  pinnedAt: integer('pinned_at').notNull(),
+})
