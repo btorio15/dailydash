@@ -154,7 +154,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 — backend endpoints)*
 
-- [ ] 04-05-PLAN.md — Email frontend slice: useEmail/useLabels + optimistic triage mutations; popover+command LabelPicker; EmailPanel (7 states, Connect/Reconnect, hover actions); grid wiring (EM-01..05)
+- [x] 04-05-PLAN.md — Email frontend slice: useEmail/useLabels + optimistic triage mutations; popover+command LabelPicker; EmailPanel (7 states, Connect/Reconnect, hover actions); grid wiring (EM-01..05)
 
 **Wave 5** *(blocked on Wave 4 — shares api.ts/DashboardGrid)*
 
@@ -186,5 +186,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Foundation & Design System | 3/3 | Complete   | 2026-06-13 |
 | 2. Uptime Panel | 5/5 | Complete   | 2026-06-16 |
 | 3. Filesystem Panels | 5/5 | Complete   | 2026-06-17 |
-| 4. Google OAuth + Email + Calendar | 4/6 | In Progress|  |
+| 4. Google OAuth + Email + Calendar | 5/6 | In Progress|  |
 | 5. Weather, Quick Links + Polish | 0/TBD | Not started | - |
