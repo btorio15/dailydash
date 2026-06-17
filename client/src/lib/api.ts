@@ -587,7 +587,11 @@ export interface CalendarEvent {
  * authenticated:false → ConnectBlock (D-01).
  */
 export interface CalendarData {
-  /** all-day events first, then timed events chronologically; declined filtered */
+  /**
+   * Flat ordered list spanning today + upcoming horizon (~14 days), declined filtered.
+   * All-day events appear before timed events in the global ordering.
+   * Client groups by local calendar day for rendering (CalendarPanel).
+   */
   events: CalendarEvent[]
   /** false → panel renders Connect state (D-01) */
   authenticated: boolean

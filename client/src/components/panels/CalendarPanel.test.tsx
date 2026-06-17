@@ -116,4 +116,119 @@ describe('CalendarPanel — render states', () => {
     expect(screen.getByText(/Company Holiday/i)).toBeDefined()
     expect(screen.getByText(/Team Standup/i)).toBeDefined()
   })
+
+  it('renders Today and Tomorrow headers when events span two days', async () => {
+    // Use a fixed date so "today" and "tomorrow" are deterministic
+    const today = new Date()
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+    const tomorrow = new Date(today)
+    tomorrow.setDate(today.getDate() + 1)
+    const tomorrowStr = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`
+
+    mockUseCalendar.mockReturnValue({
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
+      data: {
+        data: {
+          events: [
+            {
+              id: 'ev-today',
+              title: 'Today Standup',
+              startDateTime: `${todayStr}T09:00:00-07:00`,
+              startDate: null,
+              endDateTime: `${todayStr}T09:30:00-07:00`,
+              endDate: null,
+              isAllDay: false,
+            },
+            {
+              id: 'ev-tomorrow',
+              title: 'Tomorrow Meeting',
+              startDateTime: `${tomorrowStr}T10:00:00-07:00`,
+              startDate: null,
+              endDateTime: `${tomorrowStr}T11:00:00-07:00`,
+              endDate: null,
+              isAllDay: false,
+            },
+          ],
+          authenticated: true,
+        },
+        lastFetchedAt: new Date().toISOString(),
+        error: null,
+      },
+    })
+    const { CalendarPanel } = await import('./CalendarPanel')
+    render(<CalendarPanel />)
+    // Both headers should render
+    expect(screen.getByText('Today')).toBeDefined()
+    expect(screen.getByText('Tomorrow')).toBeDefined()
+    // Both event titles should render
+    expect(screen.getByText(/Today Standup/i)).toBeDefined()
+    expect(screen.getByText(/Tomorrow Meeting/i)).toBeDefined()
+  })
+
+  it('shows upcoming event (no today events) without showing empty state', async () => {
+    // An events array with ONLY a future event — empty state must NOT show
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    const tomorrowStr = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`
+
+    mockUseCalendar.mockReturnValue({
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
+      data: {
+        data: {
+          events: [
+            {
+              id: 'ev-future',
+              title: 'Future Dentist Appointment',
+              startDateTime: `${tomorrowStr}T14:00:00-07:00`,
+              startDate: null,
+              endDateTime: `${tomorrowStr}T15:00:00-07:00`,
+              endDate: null,
+              isAllDay: false,
+            },
+          ],
+          authenticated: true,
+        },
+        lastFetchedAt: new Date().toISOString(),
+        error: null,
+      },
+    })
+    const { CalendarPanel } = await import('./CalendarPanel')
+    render(<CalendarPanel />)
+    // Upcoming event title MUST render
+    expect(screen.getByText(/Future Dentist Appointment/i)).toBeDefined()
+    // Empty state copy must NOT appear
+    expect(screen.queryByText(/No upcoming events/i)).toBeNull()
+    expect(screen.queryByText(/Your calendar is clear/i)).toBeNull()
+  })
+
+  it('shows empty state when events array is empty', async () => {
+    mockUseCalendar.mockReturnValue({
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
+      data: {
+        data: {
+          events: [],
+          authenticated: true,
+        },
+        lastFetchedAt: new Date().toISOString(),
+        error: null,
+      },
+    })
+    const { CalendarPanel } = await import('./CalendarPanel')
+    render(<CalendarPanel />)
+    // Empty state copy must render (either the old or new copy)
+    const emptyHeading = screen.queryByText(/No upcoming events/i) ??
+      screen.queryByText(/No events today/i) ??
+      screen.queryByText(/Your calendar is clear/i)
+    expect(emptyHeading).toBeDefined()
+    expect(emptyHeading).not.toBeNull()
+  })
 })
