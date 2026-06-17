@@ -15,6 +15,7 @@
  * Contract from Plan 04: GET /api/email → PanelResponse<EmailData>
  *   POST /api/email/modify { id, action, labelId? } → { ok: boolean }
  *   GET /api/labels → { labels: Label[] }
+ * Contract from Plan 06: GET /api/calendar → PanelResponse<CalendarData>
  */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useUIStore } from '@/store/ui-state'
@@ -479,5 +480,76 @@ export function useApplyLabel() {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['email'] })
     },
+  })
+}
+
+// ─── Calendar panel ────────────────────────────────────────────────────────────
+
+/**
+ * Client-side mirror of server's CalendarEvent (server/providers/calendar.ts).
+ * T-04-21: event titles are untrusted input — rendered via React text children
+ * only; never via dangerouslySetInnerHTML.
+ */
+export interface CalendarEvent {
+  id: string
+  title: string
+  /** ISO 8601; null for all-day events */
+  startDateTime: string | null
+  /** YYYY-MM-DD; non-null only for all-day events */
+  startDate: string | null
+  /** ISO 8601; null for all-day events */
+  endDateTime: string | null
+  /** YYYY-MM-DD; non-null only for all-day events */
+  endDate: string | null
+  isAllDay: boolean
+}
+
+/**
+ * Client-side mirror of server's CalendarData (server/providers/calendar.ts).
+ * authenticated:false → ConnectBlock (D-01).
+ */
+export interface CalendarData {
+  /** all-day events first, then timed events chronologically; declined filtered */
+  events: CalendarEvent[]
+  /** false → panel renders Connect state (D-01) */
+  authenticated: boolean
+}
+
+/**
+ * Client-side mirror of server PanelResponse<CalendarData> envelope.
+ * error may be 'AUTH_ERROR' → ReconnectBlock (D-02).
+ */
+export interface CalendarPanelResponse {
+  data: CalendarData | null
+  lastFetchedAt: string | null
+  error: string | null
+}
+
+/**
+ * Fetch calendar data from the BFF route.
+ * Throws `Calendar fetch failed: <status>` when the response is not ok.
+ */
+export async function fetchCalendar(): Promise<CalendarPanelResponse> {
+  const res = await fetch('/api/calendar')
+  if (!res.ok) {
+    throw new Error(`Calendar fetch failed: ${res.status}`)
+  }
+  return res.json() as Promise<CalendarPanelResponse>
+}
+
+/**
+ * TanStack Query hook for calendar panel data.
+ *
+ * - queryKey: static ['calendar'] — no dynamic params needed
+ * - refetchInterval: 600_000ms / staleTime: 590_000ms — 10-min poll cadence per
+ *   UI-SPEC calendar poll contract (CL-01).
+ * - refetch() exposed for manual refresh button (UX-03)
+ */
+export function useCalendar() {
+  return useQuery({
+    queryKey: ['calendar'],
+    queryFn: fetchCalendar,
+    refetchInterval: 600_000,
+    staleTime: 590_000,
   })
 }
