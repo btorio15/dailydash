@@ -1,5 +1,5 @@
 import { readFileSync, existsSync } from 'node:fs'
-import { join, basename } from 'node:path'
+import { join, basename, isAbsolute } from 'node:path'
 import type { PanelProvider } from './types.js'
 import { loadConfig } from '../config/loader.js'
 
@@ -145,6 +145,15 @@ export function readTodos(
 // ─── Per-project read ─────────────────────────────────────────────────────────
 
 function readProject(projectDir: string): NoteProject {
+  // WR-01: only absolute projectDirs are read from disk. A relative path resolves
+  // against process.cwd() (unstable, confusing) and the provider claims path-traversal
+  // is mitigated (T-01-05) — honoring that claim means refusing non-absolute paths
+  // rather than handing them to readFileSync. Degrade (mark unavailable) instead of
+  // throwing, consistent with D-10 degrade-don't-crash.
+  if (!isAbsolute(projectDir)) {
+    return degradedProject(projectDir)
+  }
+
   const name = basename(projectDir)
   const statePath = join(projectDir, '.planning', 'STATE.md')
 
