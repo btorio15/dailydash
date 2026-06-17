@@ -31,11 +31,18 @@ const MOCK_EMAILS = Array.from({ length: 3 }, (_, i) => ({
 vi.mock('googleapis', () => ({
   google: {
     auth: {
-      OAuth2: vi.fn().mockImplementation(() => ({
-        setCredentials: vi.fn(),
-        on: vi.fn(),
-        getPassword: vi.fn().mockReturnValue('mock-refresh-token'),
-      })),
+      // Must use regular function so `new google.auth.OAuth2(...)` is constructable in vitest 4.x
+      OAuth2: vi.fn().mockImplementation(function (this: {
+        setCredentials: ReturnType<typeof vi.fn>
+        on: ReturnType<typeof vi.fn>
+        getPassword: ReturnType<typeof vi.fn>
+        generateAuthUrl: ReturnType<typeof vi.fn>
+      }) {
+        this.setCredentials = vi.fn()
+        this.on = vi.fn()
+        this.getPassword = vi.fn().mockReturnValue('mock-refresh-token')
+        this.generateAuthUrl = vi.fn().mockReturnValue('https://accounts.google.com/mock')
+      }),
     },
     gmail: vi.fn().mockReturnValue({
       users: {
@@ -62,12 +69,39 @@ vi.mock('googleapis', () => ({
 }))
 
 // Mock @napi-rs/keyring
+// Must use regular function (not arrow) so `new Entry(...)` is constructable in vitest 4.x
 vi.mock('@napi-rs/keyring', () => ({
-  Entry: vi.fn().mockImplementation(() => ({
-    getPassword: vi.fn().mockReturnValue('mock-refresh-token'),
-    setPassword: vi.fn(),
-    deletePassword: vi.fn(),
-  })),
+  Entry: vi.fn().mockImplementation(function (this: {
+    getPassword: ReturnType<typeof vi.fn>
+    setPassword: ReturnType<typeof vi.fn>
+    deletePassword: ReturnType<typeof vi.fn>
+  }) {
+    this.getPassword = vi.fn().mockReturnValue('mock-refresh-token')
+    this.setPassword = vi.fn()
+    this.deletePassword = vi.fn()
+  }),
+}))
+
+// Mock the DB client so tests don't need an actual SQLite file with the google_tokens table.
+// oauth.ts calls db.select().from(googleTokens) when loading cached access tokens.
+vi.mock('../db/client.js', () => ({
+  db: {
+    select: vi.fn().mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        limit: vi.fn().mockReturnValue({
+          get: vi.fn().mockReturnValue(null),
+        }),
+      }),
+    }),
+    insert: vi.fn().mockReturnValue({
+      values: vi.fn().mockReturnValue({
+        onConflictDoUpdate: vi.fn().mockReturnValue({
+          run: vi.fn(),
+        }),
+        run: vi.fn(),
+      }),
+    }),
+  },
 }))
 
 let tempDir: string
