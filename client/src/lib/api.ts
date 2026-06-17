@@ -186,7 +186,12 @@ export async function fetchAgents(): Promise<AgentsPanelResponse> {
  * TanStack Query hook for agents panel data.
  *
  * - queryKey: static ['agents'] — no dynamic params needed (no lastOpenedAt)
- * - refetchInterval: 60_000ms / staleTime: 55_000ms — matches other panels (D-11)
+ * - refetchInterval: 60_000ms — 60s poll cadence per D-11
+ * - staleTime: 0 — WR-06: unlike useUptime (whose 55s staleTime protects the
+ *   UptimeRobot rate limit + backend cache), the agents provider has NO backend
+ *   cache (getOrFetch ignores maxAgeMs, D-12) and reads the local filesystem.
+ *   There is no rate limit to protect, so the uptime-specific staleTime tuning is
+ *   inapplicable here; data is always considered fresh-enough to refetch on the poll.
  * - refetch() exposed for manual refresh button (UX-03)
  */
 export function useAgents() {
@@ -194,7 +199,7 @@ export function useAgents() {
     queryKey: ['agents'],
     queryFn: fetchAgents,
     refetchInterval: 60_000,
-    staleTime: 55_000,
+    staleTime: 0,
   })
 }
 
@@ -247,7 +252,10 @@ export async function fetchNotes(): Promise<NotesPanelResponse> {
  * TanStack Query hook for notes panel data.
  *
  * - queryKey: static ['notes'] — no dynamic params needed (no lastOpenedAt)
- * - refetchInterval: 60_000ms / staleTime: 55_000ms — matches other panels (D-11)
+ * - refetchInterval: 60_000ms — 60s poll cadence per D-11
+ * - staleTime: 0 — WR-06: like useAgents, the notes provider has NO backend cache
+ *   (getOrFetch ignores maxAgeMs, D-12) and reads the local filesystem. The 55s
+ *   staleTime is a useUptime rate-limit/cache concern that does not apply here.
  * - refetch() exposed for manual refresh button (UX-03)
  */
 export function useNotes() {
@@ -255,6 +263,6 @@ export function useNotes() {
     queryKey: ['notes'],
     queryFn: fetchNotes,
     refetchInterval: 60_000,
-    staleTime: 55_000,
+    staleTime: 0,
   })
 }
