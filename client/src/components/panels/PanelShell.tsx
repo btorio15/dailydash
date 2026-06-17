@@ -32,8 +32,12 @@ interface PanelShellProps {
   onRefresh?: () => void
   /** ISO 8601 timestamp of the last successful fetch — drives caption "Updated Nm ago" */
   lastFetchedAt?: string | null
-  /** Overall health status for the caption dot color */
-  statusDot?: 'up' | 'down' | 'paused' | 'unknown'
+  /**
+   * Overall health status for the caption dot color.
+   * 'primary' maps to var(--primary) — used by Email/Calendar panels for the
+   * "authenticated and active" attention dot (PATTERNS § PanelShell statusDot Limitation Note).
+   */
+  statusDot?: 'up' | 'down' | 'paused' | 'unknown' | 'primary'
 }
 
 export function PanelShell({
@@ -188,7 +192,12 @@ export function PanelShell({
             width: '6px',
             height: '6px',
             borderRadius: 'var(--radius-full)',
-            background: `var(--status-${statusDot ?? 'unknown'})`,
+            // 'primary' maps directly to var(--primary) — the status token map
+            // does not have a --status-primary entry (Wave 0 design decision).
+            background:
+              statusDot === 'primary'
+                ? 'var(--primary)'
+                : `var(--status-${statusDot ?? 'unknown'})`,
             flexShrink: 0,
           }}
         />

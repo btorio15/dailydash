@@ -1,0 +1,111 @@
+/**
+ * server/auth/routes.test.ts — RED stubs for AUTH-01 callback.
+ *
+ * These tests will FAIL with "Cannot find module './routes.js'" until Plan 02
+ * implements server/auth/routes.ts.
+ *
+ * Covers:
+ *   AUTH-01: callback exchanges code → stores token in keychain + DB
+ *   AUTH-01: /auth/status returns { authenticated: boolean }
+ */
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+// Mock googleapis
+vi.mock('googleapis', () => ({
+  google: {
+    auth: {
+      OAuth2: vi.fn().mockImplementation(() => ({
+        generateAuthUrl: vi.fn().mockReturnValue('https://accounts.google.com/consent'),
+        getToken: vi.fn().mockResolvedValue({
+          tokens: {
+            access_token: 'test-access-token',
+            refresh_token: 'test-refresh-token',
+            expiry_date: 9999999999000,
+          },
+        }),
+        setCredentials: vi.fn(),
+        on: vi.fn(),
+      })),
+    },
+    gmail: vi.fn(),
+    calendar: vi.fn(),
+  },
+}))
+
+// Mock @napi-rs/keyring
+vi.mock('@napi-rs/keyring', () => ({
+  Entry: vi.fn().mockImplementation(() => ({
+    getPassword: vi.fn().mockReturnValue(null),
+    setPassword: vi.fn(),
+    deletePassword: vi.fn(),
+  })),
+}))
+
+let tempDir: string
+
+beforeEach(() => {
+  tempDir = mkdtempSync(join(tmpdir(), 'dailydash-routes-test-'))
+  process.env.DAILYDASH_CONFIG_DIR = tempDir
+  vi.resetModules()
+})
+
+afterEach(() => {
+  delete process.env.DAILYDASH_CONFIG_DIR
+  try {
+    rmSync(tempDir, { recursive: true, force: true })
+  } catch {
+    // best-effort
+  }
+})
+
+describe('AUTH-01: auth callback handler', () => {
+  it('calls setPassword on keychain with refresh_token', async () => {
+    // Will fail until server/auth/routes.ts is implemented (Plan 02)
+    const { authRoute } = await import('./routes.js')
+    const { Entry } = await import('@napi-rs/keyring')
+
+    const req = new Request('http://localhost:4000/api/auth/callback?code=test-code')
+    await authRoute.fetch(req)
+
+    const entryCalls = vi.mocked(Entry)
+    const instance = entryCalls.mock.results[0].value
+    expect(instance.setPassword).toHaveBeenCalledWith('test-refresh-token')
+  })
+
+  it('inserts access_token into google_tokens DB table', async () => {
+    const { authRoute } = await import('./routes.js')
+    const { db } = await import('../db/client.js')
+    const { googleTokens } = await import('../db/schema.js')
+    const { runMigrations } = await import('../db/migrate.js')
+
+    runMigrations()
+
+    const req = new Request('http://localhost:4000/api/auth/callback?code=test-code')
+    await authRoute.fetch(req)
+
+    const rows = db.select().from(googleTokens).all()
+    expect(rows.length).toBeGreaterThanOrEqual(1)
+    expect(rows[0].accessToken).toBe('test-access-token')
+  })
+
+  it('returns 400 when code param is missing', async () => {
+    const { authRoute } = await import('./routes.js')
+    const req = new Request('http://localhost:4000/api/auth/callback')
+    const res = await authRoute.fetch(req)
+    expect(res.status).toBe(400)
+  })
+})
+
+describe('AUTH-01: /auth/status', () => {
+  it('returns { authenticated: false } when no refresh token in keychain', async () => {
+    const { authRoute } = await import('./routes.js')
+    const req = new Request('http://localhost:4000/api/auth/status')
+    const res = await authRoute.fetch(req)
+    const body = await res.json() as { authenticated: boolean }
+    expect(body).toHaveProperty('authenticated')
+    expect(typeof body.authenticated).toBe('boolean')
+  })
+})

@@ -1,0 +1,134 @@
+/**
+ * server/providers/calendar.test.ts — RED stubs for CL-01.
+ *
+ * These tests will FAIL with "Cannot find module './calendar.js'" until Plan 04
+ * implements server/providers/calendar.ts.
+ *
+ * Covers:
+ *   CL-01: Calendar provider filters declined events, separates all-day, time-ordered
+ */
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+const MOCK_EVENTS = [
+  // Timed event — accepted
+  {
+    id: 'event-1',
+    summary: 'Team Standup',
+    start: { dateTime: '2026-06-17T09:00:00-07:00' },
+    end: { dateTime: '2026-06-17T09:30:00-07:00' },
+    attendees: [{ self: true, responseStatus: 'accepted' }],
+  },
+  // Declined event — must be filtered out
+  {
+    id: 'event-2',
+    summary: 'Declined Meeting',
+    start: { dateTime: '2026-06-17T10:00:00-07:00' },
+    end: { dateTime: '2026-06-17T11:00:00-07:00' },
+    attendees: [{ self: true, responseStatus: 'declined' }],
+  },
+  // All-day event — must appear first (before timed events)
+  {
+    id: 'event-3',
+    summary: 'All Day Event',
+    start: { date: '2026-06-17' },
+    end: { date: '2026-06-18' },
+    attendees: [],
+  },
+  // Timed event — no attendees (organizer-only event)
+  {
+    id: 'event-4',
+    summary: 'Solo Focused Work',
+    start: { dateTime: '2026-06-17T14:00:00-07:00' },
+    end: { dateTime: '2026-06-17T16:00:00-07:00' },
+    attendees: [],
+  },
+]
+
+vi.mock('googleapis', () => ({
+  google: {
+    auth: {
+      OAuth2: vi.fn().mockImplementation(() => ({
+        setCredentials: vi.fn(),
+        on: vi.fn(),
+      })),
+    },
+    gmail: vi.fn(),
+    calendar: vi.fn().mockReturnValue({
+      events: {
+        list: vi.fn().mockResolvedValue({
+          data: { items: MOCK_EVENTS },
+        }),
+      },
+    }),
+  },
+}))
+
+vi.mock('@napi-rs/keyring', () => ({
+  Entry: vi.fn().mockImplementation(() => ({
+    getPassword: vi.fn().mockReturnValue('mock-refresh-token'),
+    setPassword: vi.fn(),
+    deletePassword: vi.fn(),
+  })),
+}))
+
+let tempDir: string
+
+beforeEach(() => {
+  tempDir = mkdtempSync(join(tmpdir(), 'dailydash-calendar-test-'))
+  process.env.DAILYDASH_CONFIG_DIR = tempDir
+  vi.resetModules()
+})
+
+afterEach(() => {
+  delete process.env.DAILYDASH_CONFIG_DIR
+  try {
+    rmSync(tempDir, { recursive: true, force: true })
+  } catch {
+    // best-effort
+  }
+})
+
+describe('CL-01: CalendarProvider.fetch()', () => {
+  it('filters out declined events', async () => {
+    // Will fail until server/providers/calendar.ts is implemented (Plan 04)
+    const { calendarProvider } = await import('./calendar.js')
+    const data = await calendarProvider.fetch()
+    const eventTitles = data.events.map((e) => e.title)
+    expect(eventTitles).not.toContain('Declined Meeting')
+  })
+
+  it('includes accepted and organizer-only events', async () => {
+    const { calendarProvider } = await import('./calendar.js')
+    const data = await calendarProvider.fetch()
+    const eventTitles = data.events.map((e) => e.title)
+    expect(eventTitles).toContain('Team Standup')
+    expect(eventTitles).toContain('Solo Focused Work')
+  })
+
+  it('all-day events appear before timed events (pinned at top)', async () => {
+    const { calendarProvider } = await import('./calendar.js')
+    const data = await calendarProvider.fetch()
+    const allDayIndex = data.events.findIndex((e) => e.isAllDay)
+    const timedIndex = data.events.findIndex((e) => !e.isAllDay)
+    // All-day must come first
+    expect(allDayIndex).toBeLessThan(timedIndex)
+  })
+
+  it('all-day events have isAllDay: true', async () => {
+    const { calendarProvider } = await import('./calendar.js')
+    const data = await calendarProvider.fetch()
+    const allDayEvent = data.events.find((e) => e.title === 'All Day Event')
+    expect(allDayEvent?.isAllDay).toBe(true)
+    expect(allDayEvent?.startDate).toBeDefined()
+    expect(allDayEvent?.startDateTime).toBeNull()
+  })
+
+  it('returns authenticated: true when refresh token is present', async () => {
+    const { calendarProvider } = await import('./calendar.js')
+    const data = await calendarProvider.fetch()
+    expect(data.authenticated).toBe(true)
+  })
+})

@@ -24,7 +24,12 @@ export const AppConfigSchema = z.object({
 export const SecretsConfigSchema = z.object({
   uptimeRobotApiKey: z.string().min(1).optional(),
   anthropicApiKey: z.string().min(1).optional(),
+  /** Fallback escape hatch. The real refresh token lives in macOS Keychain via @napi-rs/keyring. */
   googleRefreshToken: z.string().min(1).optional(),
+  /** Google OAuth2 client ID — stored in secrets.json, never in git (T-04-02). */
+  googleClientId: z.string().min(1).optional(),
+  /** Google OAuth2 client secret — stored in secrets.json, never in git (T-04-02). */
+  googleClientSecret: z.string().min(1).optional(),
 })
 
 export const AppStateSchema = z.object({
