@@ -19,7 +19,7 @@
 import { FolderOpen, AlertCircle } from 'lucide-react'
 import { useNotes } from '@/lib/api'
 import type { NoteProject } from '@/lib/api'
-import { formatLastUpdated } from '@/lib/format'
+import { formatRelativeTime } from '@/lib/format'
 import { PanelShell } from './PanelShell'
 import { NotesSkeleton } from './PanelSkeletons'
 import { Button } from '@/components/ui/button'
@@ -34,12 +34,15 @@ import { Separator } from '@/components/ui/separator'
  *
  * Milestone prefix: only when milestone_name is non-null and not 'milestone'
  * (server normalizes sentinel to null, but guard here for safety).
- * Relative time: formatLastUpdated applied to the already-normalized last_activity ISO string.
+ * Relative time: formatRelativeTime applied to the already-normalized last_activity ISO
+ * string — bare, multi-tier output (e.g. `2d ago`) with no "Updated" prefix, per
+ * 03-UI-SPEC § Status Line. (formatLastUpdated, with its "Updated …" prefix, is reserved
+ * for caption rows.)
  */
 function buildStatusLine(project: NoteProject): string {
   const phaseLabel = project.phase != null ? `Phase ${project.phase}` : 'Phase ?'
   const statusText = project.status ?? '—'
-  const relativeTime = project.last_activity ? formatLastUpdated(project.last_activity) : '—'
+  const relativeTime = project.last_activity ? formatRelativeTime(project.last_activity) : '—'
 
   const base = `${phaseLabel} · ${statusText} · ${relativeTime}`
 
