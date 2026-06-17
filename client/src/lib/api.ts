@@ -197,3 +197,64 @@ export function useAgents() {
     staleTime: 55_000,
   })
 }
+
+// ─── Notes panel ──────────────────────────────────────────────────────────────
+
+/**
+ * Client-side mirror of server's NoteProject (server/providers/notes.ts).
+ */
+export interface NoteProject {
+  projectDir: string
+  name: string
+  status: string | null
+  phase: number | null
+  milestone_name: string | null
+  last_activity: string | null  // ISO 8601 datetime or null
+  todos: string[]
+  stateAvailable: boolean
+  todosAvailable: boolean
+}
+
+/**
+ * Client-side mirror of server's NotesData (server/providers/notes.ts).
+ */
+export interface NotesData {
+  projects: NoteProject[]
+}
+
+/**
+ * Client-side mirror of server PanelResponse<NotesData> envelope.
+ */
+export interface NotesPanelResponse {
+  data: NotesData | null
+  lastFetchedAt: string | null
+  error: string | null
+}
+
+/**
+ * Fetch notes data from the BFF route.
+ * Throws `Notes fetch failed: <status>` when the response is not ok.
+ */
+export async function fetchNotes(): Promise<NotesPanelResponse> {
+  const res = await fetch('/api/notes')
+  if (!res.ok) {
+    throw new Error(`Notes fetch failed: ${res.status}`)
+  }
+  return res.json() as Promise<NotesPanelResponse>
+}
+
+/**
+ * TanStack Query hook for notes panel data.
+ *
+ * - queryKey: static ['notes'] — no dynamic params needed (no lastOpenedAt)
+ * - refetchInterval: 60_000ms / staleTime: 55_000ms — matches other panels (D-11)
+ * - refetch() exposed for manual refresh button (UX-03)
+ */
+export function useNotes() {
+  return useQuery({
+    queryKey: ['notes'],
+    queryFn: fetchNotes,
+    refetchInterval: 60_000,
+    staleTime: 55_000,
+  })
+}
