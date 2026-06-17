@@ -13,6 +13,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import React from 'react'
 import {
   useArchiveEmail,
+  useMarkEmailRead,
   type EmailPanelResponse,
 } from './api'
 
@@ -89,5 +90,33 @@ describe('WR-03: archive rolls back on non-ok response', () => {
     // Optimistic removal stuck (until onSettled refetch). m1 stays removed.
     const after = client.getQueryData<EmailPanelResponse>(['email'])
     expect(after?.data?.emails.some((e) => e.id === 'm1')).toBe(false)
+  })
+})
+
+describe('WR-02: mark-read only decrements unreadCount for an unread row', () => {
+  it('decrements when the row was unread', async () => {
+    const client = makeClient()
+    seedEmail(client)
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ ok: true }), { status: 200 }))
+
+    const { result } = renderHook(() => useMarkEmailRead(), { wrapper: wrapper(client) })
+    await act(async () => {
+      result.current.mutate('m1') // m1 is unread
+      await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    })
+    expect(client.getQueryData<EmailPanelResponse>(['email'])?.data?.unreadCount).toBe(9)
+  })
+
+  it('does NOT decrement when the row was already read', async () => {
+    const client = makeClient()
+    seedEmail(client)
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ ok: true }), { status: 200 }))
+
+    const { result } = renderHook(() => useMarkEmailRead(), { wrapper: wrapper(client) })
+    await act(async () => {
+      result.current.mutate('m2') // m2 is already read
+      await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    })
+    expect(client.getQueryData<EmailPanelResponse>(['email'])?.data?.unreadCount).toBe(10)
   })
 })

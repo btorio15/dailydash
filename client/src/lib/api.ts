@@ -425,22 +425,33 @@ export function useArchiveEmail() {
 export function useMarkEmailRead() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (messageId: string) =>
-      fetch('/api/email/modify', {
+    // WR-03: throw on non-ok so onError rollback fires (a failed mark-read must roll back).
+    mutationFn: async (messageId: string) => {
+      const res = await fetch('/api/email/modify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: messageId, action: 'mark-read' }),
-      }),
+      })
+      if (!res.ok) throw new Error(`Mark-read failed: ${res.status}`)
+      return res.json()
+    },
     onMutate: async (messageId) => {
       await queryClient.cancelQueries({ queryKey: ['email'] })
       const previous = queryClient.getQueryData<EmailPanelResponse>(['email'])
       queryClient.setQueryData<EmailPanelResponse>(['email'], (old) => {
         if (!old?.data) return old
+        // WR-02: only decrement the badge if this message is currently unread in the
+        // cache. The server unreadCount is the true INBOX label count (independent of
+        // the 25-row display cap), so a double-click or a repeat mark-read on an
+        // already-read row must not drive the optimistic count below the real value.
+        const wasUnread = old.data.emails.find((e) => e.id === messageId)?.isUnread ?? false
         return {
           ...old,
           data: {
             ...old.data,
-            unreadCount: Math.max(0, old.data.unreadCount - 1),
+            unreadCount: wasUnread
+              ? Math.max(0, old.data.unreadCount - 1)
+              : old.data.unreadCount,
             emails: old.data.emails.map((e) =>
               e.id === messageId ? { ...e, isUnread: false } : e
             ),
