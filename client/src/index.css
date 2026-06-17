@@ -171,3 +171,9 @@
   display: block !important;
   min-width: 100% !important;
 }
+
+/* Hide the ScrollArea scrollbar visual across panels — content still scrolls via
+   wheel/trackpad. Keeps the daily-use dashboard clean (no persistent scrollbar gutter). */
+[data-radix-scroll-area-scrollbar] {
+  display: none !important;
+}

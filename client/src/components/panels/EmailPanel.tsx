@@ -341,6 +341,7 @@ function EmailRow({ email, onArchive, onMarkRead, onApplyLabel, onPin, onUnpin, 
           }
         }}
         style={{
+          position: 'relative',
           opacity: isUnread ? 1 : 0.85,
           backgroundColor: isHovered || isFocused ? 'var(--accent)' : 'transparent',
           transition: 'background 120ms ease-out',
@@ -447,16 +448,24 @@ function EmailRow({ email, onArchive, onMarkRead, onApplyLabel, onPin, onUnpin, 
         </div>
 
         {/* Action cluster — D-03: hidden by default, revealed on hover/focus-within.
-            Uses opacity:0 (not display:none) so buttons remain tab-reachable per
-            UI-SPEC accessibility. focus-within handled via parent onFocus above. */}
+            Absolute overlay (floating toolbar, center-right) so it reserves ZERO row
+            height — rows collapse to sender+subject+snippet. opacity:0 (not display:none)
+            keeps buttons tab-reachable; pointerEvents:none when hidden so they don't
+            intercept clicks but Tab-focus still triggers the reveal (focus-within via
+            parent onFocus above). */}
         <div
           style={{
+            position: 'absolute',
+            right: 'var(--space-2)',
+            top: '50%',
+            transform: 'translateY(-50%)',
             display: 'flex',
             gap: 'var(--space-1)',
-            paddingLeft: 'calc(6px + var(--space-2))', // align with sender name
-            paddingTop: 'var(--space-1)',
-            paddingBottom: 'var(--space-1)',
+            padding: 'var(--space-1)',
+            borderRadius: 'var(--radius-sm)',
+            background: 'var(--accent)',
             opacity: showActions ? 1 : 0,
+            pointerEvents: showActions ? 'auto' : 'none',
             transition: 'opacity 120ms ease-out',
           }}
         >
