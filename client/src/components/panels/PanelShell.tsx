@@ -9,6 +9,7 @@
  *
  * No hard-coded hex. All colors/spacing via CSS custom properties.
  */
+import { useEffect, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { RefreshCw } from 'lucide-react'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
@@ -45,6 +46,16 @@ export function PanelShell({
   lastFetchedAt,
   statusDot,
 }: PanelShellProps) {
+  // Re-render on an interval so the relative "Updated Nm ago" caption stays live
+  // between data fetches. Without this the caption is frozen at its last render and
+  // shows a stale age whenever polling pauses (backgrounded tab, transient errors).
+  const [, forceTick] = useState(0)
+  useEffect(() => {
+    if (!lastFetchedAt) return
+    const id = setInterval(() => forceTick((n) => n + 1), 15_000)
+    return () => clearInterval(id)
+  }, [lastFetchedAt])
+
   return (
     <Card
       style={{
