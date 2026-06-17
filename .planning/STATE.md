@@ -4,8 +4,8 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: "Phase 4 COMPLETE (built+verified+code-review-fixed, 226 tests, build green). Pending: in-browser OAuth verification + user-reported bug fixes + optional UI-REVIEW polish (18/24). Milestone v1.0 at 4/5 phases."
-last_updated: "2026-06-17T18:52:00.000Z"
-last_activity: 2026-06-17 - Completed quick task 260617-hsd: email triage + panel width fixes
+last_updated: "2026-06-17T19:55:00.000Z"
+last_activity: 2026-06-17 - Email + calendar functionality reworks complete (ie4, if3); 249 tests green, build clean
 progress:
   total_phases: 5
   completed_phases: 4
@@ -115,6 +115,9 @@ None yet.
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 260617-hsd | Fix email-panel triage (server cache busted on modify) + panel width blowout (grid min-width:0) | 2026-06-17 | 5be89d5 | [260617-hsd-fix-email-triage-and-panel-width](./quick/260617-hsd-fix-email-triage-and-panel-width/) |
+| 260617-hzu | UI-REVIEW polish — badge→header + capped caption (1,4) and connect copy/CTA (2) committed; remaining items folded into the email/calendar reworks; capped-caption logic later removed by ie4 (SUPERSEDED) | 2026-06-17 | 9bf63df | [260617-hzu-ui-review-polish-email-calendar](./quick/260617-hzu-ui-review-polish-email-calendar/) |
+| 260617-ie4 | Email rework — unread within max(24h, last-open) window, local-DB pinning (pinned_emails table) persisting until unpinned, wrap subject/snippet, exclude spam, windowed badge count | 2026-06-17 | b0f33f6 | [260617-ie4-rework-email-panel](./quick/260617-ie4-rework-email-panel/) |
+| 260617-if3 | Calendar rework — today + soonest ~10 upcoming (≤14d) grouped by day (Today/Tomorrow/date), redefined empty state, row hover; built in parallel worktree + merged | 2026-06-17 | 6eb2f31 | [260617-if3-rework-calendar-panel](./quick/260617-if3-rework-calendar-panel/) |
 
 ## Deferred Items
 
@@ -124,6 +127,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-06-17T18:52:00.000Z
-Stopped at: Quick task 260617-hsd complete (email triage cache-bust + panel width blowout fixed, 228 tests green). Remaining Phase 4 loose ends: UI-REVIEW polish (18/24) then live in-browser OAuth verification. Milestone v1.0 at 4/5 phases.
+Last session: 2026-06-17T19:55:00.000Z
+Stopped at: Email + calendar functionality reworks COMPLETE and merged to worktree-gsd-new-project (HEAD dddce8b). Email rework (ie4) verified 7/7 must-haves. 249 tests green, server typecheck + production build clean, calendar worktree merged + cleaned. REMAINING: (1) live in-browser OAuth verification — exercises window filtering, pin persistence across restart, spam exclusion, and wrap layout in a real browser (the 4 human_needed items from ie4 verification + email's original OAuth check); (2) optional calendar gsd-verifier pass for parity with email. Milestone v1.0 still at 4/5 phases (Phase 5 not started).
 Resume file: None
