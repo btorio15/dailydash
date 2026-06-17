@@ -151,6 +151,42 @@ describe('EM-02: Unread count from labels.get(INBOX)', () => {
   })
 })
 
+describe('EM-03/04/05: EmailProvider.invalidate() busts the cache', () => {
+  it('clears lastFetchedAt to null after a successful fetch', async () => {
+    const { emailProvider } = await import('./email.js')
+    await emailProvider.fetch()
+    expect(emailProvider.lastFetchedAt).not.toBeNull()
+    emailProvider.invalidate()
+    expect(emailProvider.lastFetchedAt).toBeNull()
+  })
+
+  it('forces getOrFetch to re-invoke the Gmail API instead of serving the stale cache', async () => {
+    const { emailProvider } = await import('./email.js')
+    const { google } = await import('googleapis')
+
+    // Populate the cache with the initial fetch
+    await emailProvider.fetch()
+
+    // Change the mock to return a different unread count
+    const gmailMock = vi.mocked(google.gmail).mock.results[0].value as {
+      users: {
+        messages: { list: ReturnType<typeof vi.fn>; get: ReturnType<typeof vi.fn> }
+        labels: { get: ReturnType<typeof vi.fn> }
+      }
+    }
+    gmailMock.users.labels.get.mockResolvedValueOnce({ data: { messagesUnread: 99 } })
+
+    // Without invalidation, getOrFetch within the TTL serves the stale cache (unreadCount 42)
+    const stale = await emailProvider.getOrFetch(300_000)
+    expect(stale.unreadCount).toBe(42)
+
+    // After invalidation the cache is cleared — getOrFetch re-fetches and returns the new count
+    emailProvider.invalidate()
+    const fresh = await emailProvider.getOrFetch(300_000)
+    expect(fresh.unreadCount).toBe(99)
+  })
+})
+
 describe('CR-02: AUTH_ERROR invalidates the cached authenticated snapshot', () => {
   it('drops the cached authenticated snapshot when a fetch throws AUTH_ERROR', async () => {
     const { emailProvider } = await import('./email.js')

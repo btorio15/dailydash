@@ -139,6 +139,16 @@ export class EmailProvider implements PanelProvider<EmailData> {
   }
 
   /**
+   * Drop the cached snapshot so the next getOrFetch re-fetches from Gmail.
+   * Called by the triage route after a successful gmail modify (EM-03/04/05).
+   * Mirrors the CR-02 auth-error path that already nulls these fields.
+   */
+  invalidate(): void {
+    this.cachedData = null
+    this.lastFetchedAt = null
+  }
+
+  /**
    * Return cached data if still fresh (within maxAgeMs), else call fetch().
    * Routes always call this — never fetch() directly.
    */

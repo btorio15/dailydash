@@ -20,6 +20,7 @@ import { z } from 'zod'
 import { google } from 'googleapis'
 import { getOAuth2Client } from '../auth/oauth.js'
 import { isGoogleAuthError } from '../auth/error.js'
+import { emailProvider } from '../providers/email.js'
 
 // Zod schema for request body validation (T-04-12)
 const ModifyBodySchema = z.object({
@@ -80,6 +81,9 @@ emailModifyRoute.post('/api/email/modify', async (c) => {
       })
     }
 
+    // EM-03/04/05: Bust the server-side email cache so the next refetch
+    // reflects the modification rather than serving the stale 5-min-TTL snapshot.
+    emailProvider.invalidate()
     return c.json({ ok: true })
   } catch (err) {
     // WR-05: classify auth errors so the panel can render Reconnect, and NEVER echo
