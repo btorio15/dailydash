@@ -21,7 +21,7 @@ import { Hono } from 'hono'
 import { Entry } from '@napi-rs/keyring'
 import { db } from '../db/client.js'
 import { googleTokens } from '../db/schema.js'
-import { createOAuth2Client, isAuthenticated } from './oauth.js'
+import { createOAuth2Client, isAuthenticated, reseedOAuth2Client } from './oauth.js'
 
 export const authRoute = new Hono()
 
@@ -110,6 +110,17 @@ authRoute.get('/api/auth/callback', async (c) => {
         },
       })
       .run()
+  }
+
+  // WR-01: Re-seed the long-lived singleton from the just-persisted tokens so a
+  // provider that ran (and cached an empty _client) before this auth completes
+  // picks up the new refresh token immediately — no process restart needed.
+  try {
+    await reseedOAuth2Client()
+  } catch {
+    // Best-effort: a failed re-seed only defers pickup to the next process start;
+    // it must never turn a successful auth into an error response.
+    console.error('[dailydash] Failed to re-seed OAuth2 client after callback')
   }
 
   // Redirect back to the frontend after successful auth

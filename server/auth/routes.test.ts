@@ -130,6 +130,52 @@ describe('AUTH-01: auth callback handler', () => {
     expect(text).not.toContain('invalid_grant')
   })
 
+  it('WR-01: callback re-seeds the singleton (no raw 500; redirects on success)', async () => {
+    // Pre-initialize the singleton so it caches an (empty) client BEFORE auth completes,
+    // mirroring a provider that ran first. reseedOAuth2Client() must rebuild it.
+    const { getOAuth2Client } = await import('./oauth.js')
+    const { runMigrations } = await import('../db/migrate.js')
+    runMigrations()
+    await getOAuth2Client()
+
+    const { authRoute } = await import('./routes.js')
+    const req = new Request('http://localhost:4000/api/auth/callback?code=test-code')
+    const res = await authRoute.fetch(req)
+
+    // Successful callback redirects to the frontend (re-seed runs without throwing).
+    expect(res.status).toBe(302)
+    expect(res.headers.get('location')).toBe('http://localhost:5173')
+  })
+})
+
+describe('WR-01: reseedOAuth2Client', () => {
+  it('rebuilds the singleton so a newly-stored token is picked up without restart', async () => {
+    const { Entry } = await import('@napi-rs/keyring')
+    const { getOAuth2Client, reseedOAuth2Client } = await import('./oauth.js')
+    const { runMigrations } = await import('../db/migrate.js')
+    runMigrations()
+
+    // First singleton build with NO refresh token in the keychain.
+    const before = await getOAuth2Client()
+
+    // A token is now present (simulating the just-completed auth callback write).
+    vi.mocked(Entry).mockImplementation(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      function (this: any) {
+        this.getPassword = vi.fn().mockReturnValue('freshly-stored-refresh-token')
+        this.setPassword = vi.fn()
+        this.deletePassword = vi.fn()
+      },
+    )
+
+    const after = await reseedOAuth2Client()
+    // Re-seed must produce a distinct client instance (the stale one was dropped)
+    // and load the now-present credentials via setCredentials.
+    expect(after).not.toBe(before)
+    expect(after.setCredentials).toHaveBeenCalledWith(
+      expect.objectContaining({ refresh_token: 'freshly-stored-refresh-token' }),
+    )
+  })
 })
 
 describe('AUTH-01: /auth/status', () => {

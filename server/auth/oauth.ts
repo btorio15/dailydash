@@ -155,6 +155,23 @@ export function _resetOAuth2ClientForTesting(): void {
 }
 
 /**
+ * Re-seeds the long-lived OAuth2Client singleton from current storage.
+ *
+ * WR-01: The auth callback persists freshly exchanged tokens to Keychain/SQLite via
+ * createOAuth2Client() (a throwaway client). If the singleton (`_client`) was already
+ * initialized earlier in the process (e.g. a provider ran and cached `_client` with no
+ * refresh token), it retains its stale empty credentials until the next process restart,
+ * so getOrFetch() keeps short-circuiting to authenticated:false even though the user just
+ * authenticated. Calling this after the callback's Keychain/SQLite write drops the stale
+ * singleton and rebuilds it from the now-persisted tokens, so subsequent provider calls
+ * pick up the new refresh token without a process restart.
+ */
+export async function reseedOAuth2Client(): Promise<OAuth2ClientInstance> {
+  _client = null
+  return getOAuth2Client()
+}
+
+/**
  * Returns true iff a refresh token exists in the macOS Keychain.
  * Wraps getPassword() in try/catch (Assumption A5: getPassword may throw if
  * Keychain service is unavailable).
