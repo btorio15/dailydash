@@ -65,8 +65,24 @@ authRoute.get('/api/auth/callback', async (c) => {
     return c.json({ error: 'Missing code' }, 400)
   }
 
-  const client = createOAuth2Client()
-  const { tokens } = await client.getToken(code)
+  // CR-01: Token exchange is the single most likely failure in the OAuth flow —
+  // auth codes are single-use and short-lived, so invalid_grant / clock skew /
+  // network failure are all realistic. An unhandled rejection here produces a raw
+  // 500 with googleapis error detail leaked to the browser (BFF violation) and
+  // strands the user on the callback URL with no path back to Connect/Reconnect.
+  // Catch it, log only the error TYPE (never the detail), and redirect back to the
+  // app so the panel renders its Connect/Reconnect state.
+  let tokens: Awaited<ReturnType<ReturnType<typeof createOAuth2Client>['getToken']>>['tokens']
+  try {
+    const client = createOAuth2Client()
+    ;({ tokens } = await client.getToken(code))
+  } catch (err) {
+    console.error(
+      '[dailydash] OAuth token exchange failed:',
+      err instanceof Error ? err.name : 'unknown',
+    )
+    return c.redirect('http://localhost:5173?authError=1')
+  }
 
   // Store refresh token in macOS Keychain — ONLY if present in this response (Pitfall 2 / T-04-10)
   if (tokens.refresh_token) {

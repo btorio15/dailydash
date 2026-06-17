@@ -102,6 +102,34 @@ describe('AUTH-01: auth callback handler', () => {
     const res = await authRoute.fetch(req)
     expect(res.status).toBe(400)
   })
+
+  it('CR-01: redirects to app with authError flag (not a raw 500) when token exchange throws', async () => {
+    const { google } = await import('googleapis')
+
+    // Simulate Google rejecting a single-use/expired auth code (invalid_grant).
+    // The next constructed OAuth2 client rejects on getToken.
+    vi.mocked(google.auth.OAuth2).mockImplementationOnce(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      function (this: any) {
+        this.generateAuthUrl = vi.fn().mockReturnValue('https://accounts.google.com/consent')
+        this.getToken = vi.fn().mockRejectedValue(new Error('invalid_grant'))
+        this.setCredentials = vi.fn()
+        this.on = vi.fn()
+      },
+    )
+
+    const { authRoute } = await import('./routes.js')
+    const req = new Request('http://localhost:4000/api/auth/callback?code=expired-code')
+    const res = await authRoute.fetch(req)
+
+    // Must NOT be a 500 with leaked error text — must redirect back to the app.
+    expect(res.status).toBe(302)
+    expect(res.headers.get('location')).toBe('http://localhost:5173?authError=1')
+    // The googleapis error detail must not leak into the response body.
+    const text = await res.text()
+    expect(text).not.toContain('invalid_grant')
+  })
+
 })
 
 describe('AUTH-01: /auth/status', () => {
