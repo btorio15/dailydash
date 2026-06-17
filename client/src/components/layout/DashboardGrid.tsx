@@ -25,6 +25,7 @@ import { PANEL_SKELETONS } from '@/components/panels/PanelSkeletons'
 import { UptimePanel } from '@/components/panels/UptimePanel'
 import { AgentsPanel } from '@/components/panels/AgentsPanel'
 import { ProjectNotesPanel } from '@/components/panels/ProjectNotesPanel'
+import { EmailPanel } from '@/components/panels/EmailPanel'
 import { PanelMotionWrapper } from './DashboardShell'
 import styles from './DashboardGrid.module.css'
 
@@ -107,6 +108,9 @@ export function DashboardGrid({ isLoading = false }: DashboardGridProps) {
             ) : panel.id === 'notes' ? (
               // ProjectNotesPanel manages its own PanelShell with live props — same pattern.
               <ProjectNotesPanel />
+            ) : panel.id === 'email' ? (
+              // EmailPanel manages its own PanelShell with live props — same pattern.
+              <EmailPanel />
             ) : (
               <PanelShell
                 name={panel.label}

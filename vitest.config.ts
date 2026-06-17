@@ -41,6 +41,11 @@ export default defineConfig({
       '@radix-ui/react-scroll-area',
       '@radix-ui/react-separator',
       '@radix-ui/react-tooltip',
+      // New Radix packages added in Phase 04-05 (popover + command):
+      '@radix-ui/react-popover',
+      '@radix-ui/react-dialog',
+      '@radix-ui/react-context',
+      'cmdk',
     ],
   },
 })

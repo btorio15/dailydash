@@ -1,0 +1,676 @@
+/**
+ * EmailPanel — Gmail unread email triage panel.
+ *
+ * Consumes useEmail() and renders the email list per 04-UI-SPEC.md.
+ * Handles all 7 panel states:
+ *   1. Loading (initial fetch, no data yet) — EmailSkeleton
+ *   2. Refresh (data present, background refetch) — content at 60% opacity
+ *   3. Connect (not authenticated, D-01) — ConnectBlock with /api/auth/google CTA
+ *   4. Reconnect (AUTH_ERROR, D-02) — ReconnectBlock with /api/auth/google CTA
+ *   5. Error (non-auth API failure) — ErrorBlock with Retry Connection
+ *   6. Empty (authenticated, zero unread) — EmptyBlock "Inbox is clear"
+ *   7. Populated — ScrollArea with email rows, optimistic triage actions
+ *
+ * PanelShell is NEVER conditionally unmounted — state is handled via children.
+ * T-04-17: sender/subject/snippet rendered as React text children only —
+ *   no dangerouslySetInnerHTML anywhere (XSS prevention from untrusted email content).
+ * T-04-19: no tokens reach the browser; panel consumes PanelResponse JSON only.
+ * T-04-20: ReconnectBlock shown ONLY on AUTH_ERROR; generic errors show ErrorBlock.
+ *
+ * All colors via CSS-variable design tokens — no hex, no Tailwind color utilities.
+ */
+import { useState } from 'react'
+import {
+  Mail,
+  MailOpen,
+  AlertCircle,
+  Archive,
+  Tag,
+  ChevronDown,
+} from 'lucide-react'
+import {
+  useEmail,
+  useLabels,
+  useArchiveEmail,
+  useMarkEmailRead,
+  useApplyLabel,
+} from '@/lib/api'
+import type { EmailMessage } from '@/lib/api'
+import { PanelShell } from './PanelShell'
+import { EmailSkeleton } from './PanelSkeletons'
+import { LabelPicker } from './LabelPicker'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { Separator } from '@/components/ui/separator'
+
+// ─── Panel state blocks (non-populated) ─────────────────────────────────────
+
+/** D-01: Not authenticated — show OAuth connect CTA */
+function ConnectBlock() {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 'var(--space-2)',
+        textAlign: 'center',
+        height: '100%',
+      }}
+    >
+      <Mail
+        style={{
+          width: '16px',
+          height: '16px',
+          color: 'var(--muted-foreground)',
+          flexShrink: 0,
+        }}
+        aria-hidden="true"
+      />
+      <p
+        style={{
+          fontSize: 'var(--text-body)',
+          fontWeight: 400,
+          color: 'var(--foreground)',
+          margin: 0,
+        }}
+      >
+        Sign in with Google to see your email
+      </p>
+      <Button
+        variant="default"
+        size="sm"
+        onClick={() => {
+          window.location.href = '/api/auth/google'
+        }}
+        aria-label="Connect Google account"
+      >
+        Connect Google
+      </Button>
+    </div>
+  )
+}
+
+/** D-02: Token failure — show Reconnect CTA; triggered by AUTH_ERROR in response.error */
+function ReconnectBlock() {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 'var(--space-2)',
+        textAlign: 'center',
+        height: '100%',
+      }}
+    >
+      <AlertCircle
+        style={{
+          width: '16px',
+          height: '16px',
+          color: 'var(--status-down)',
+          flexShrink: 0,
+        }}
+        aria-hidden="true"
+      />
+      <p
+        style={{
+          fontSize: 'var(--text-body)',
+          fontWeight: 400,
+          color: 'var(--foreground)',
+          margin: 0,
+        }}
+      >
+        Google account disconnected
+      </p>
+      <p
+        style={{
+          fontSize: 'var(--text-label)',
+          color: 'var(--muted-foreground)',
+          margin: 0,
+          maxWidth: '220px',
+        }}
+      >
+        Your session expired or access was revoked. Reconnect to continue.
+      </p>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          window.location.href = '/api/auth/google'
+        }}
+        aria-label="Reconnect Google account"
+      >
+        Reconnect Google
+      </Button>
+    </div>
+  )
+}
+
+/** State 5: Non-auth error */
+function ErrorBlock({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 'var(--space-2)',
+        textAlign: 'center',
+        height: '100%',
+      }}
+    >
+      <AlertCircle
+        style={{ width: '16px', height: '16px', color: 'var(--status-down)', flexShrink: 0 }}
+        aria-hidden="true"
+      />
+      <p
+        style={{
+          fontSize: 'var(--text-body)',
+          fontWeight: 400,
+          color: 'var(--foreground)',
+          margin: 0,
+        }}
+      >
+        Could not load EMAIL
+      </p>
+      <p
+        style={{
+          fontSize: 'var(--text-label)',
+          color: 'var(--muted-foreground)',
+          margin: 0,
+        }}
+      >
+        Check the backend is running, then retry.
+      </p>
+      <Button variant="outline" size="sm" onClick={onRetry}>
+        Retry Connection
+      </Button>
+    </div>
+  )
+}
+
+/** State 6: Authenticated + zero unread emails */
+function EmptyBlock() {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 'var(--space-2)',
+        textAlign: 'center',
+        height: '100%',
+      }}
+    >
+      <MailOpen
+        style={{ width: '16px', height: '16px', color: 'var(--muted-foreground)', flexShrink: 0 }}
+        aria-hidden="true"
+      />
+      <p
+        style={{
+          fontSize: 'var(--text-body)',
+          fontWeight: 400,
+          color: 'var(--foreground)',
+          margin: 0,
+        }}
+      >
+        Inbox is clear
+      </p>
+      <p
+        style={{
+          fontSize: 'var(--text-label)',
+          color: 'var(--muted-foreground)',
+          margin: 0,
+        }}
+      >
+        No unread emails right now.
+      </p>
+    </div>
+  )
+}
+
+// ─── Time formatting ─────────────────────────────────────────────────────────
+
+/**
+ * Format an email's internalDate (milliseconds as string from Gmail API)
+ * into a human-readable time chip per UI-SPEC:
+ *   - Today: 12-hour format (e.g. "9:32 AM")
+ *   - Yesterday: "Yesterday"
+ *   - This week: day abbreviation ("Mon", "Tue"...)
+ *   - Older: "Jun 12"
+ *   - >12 months: "Jun 12, 2024"
+ */
+function formatEmailTime(internalDate: string): string {
+  const ts = parseInt(internalDate, 10)
+  if (!Number.isFinite(ts)) return ''
+  const date = new Date(ts)
+  const now = new Date()
+
+  // Compare calendar dates (local time)
+  const sameYear = date.getFullYear() === now.getFullYear()
+  const daysDiff = Math.floor(
+    (now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24)
+  )
+
+  // Today: check if same calendar day
+  const isToday =
+    date.getDate() === now.getDate() &&
+    date.getMonth() === now.getMonth() &&
+    date.getFullYear() === now.getFullYear()
+
+  if (isToday) {
+    return date.toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    })
+  }
+
+  if (daysDiff < 2) return 'Yesterday'
+  if (daysDiff < 7) {
+    return date.toLocaleDateString('en-US', { weekday: 'short' })
+  }
+
+  // Month + day
+  const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }
+  if (!sameYear) opts.year = 'numeric'
+  return date.toLocaleDateString('en-US', opts)
+}
+
+// ─── Sender name extraction ──────────────────────────────────────────────────
+
+/**
+ * Extract the display name from a Gmail "from" header (e.g. "Alice <alice@example.com>").
+ * Falls back to the full string if no name/angle brackets found.
+ */
+function extractSenderName(from: string): string {
+  const match = from.match(/^([^<]+)</)
+  if (match) return match[1].trim()
+  return from.split('@')[0]?.trim() ?? from
+}
+
+// ─── Email row ───────────────────────────────────────────────────────────────
+
+interface EmailRowProps {
+  email: EmailMessage
+  onArchive: () => void
+  onMarkRead: () => void
+  onApplyLabel: (labelId: string) => void
+  labels: Array<{ id: string; name: string }>
+}
+
+function EmailRow({ email, onArchive, onMarkRead, onApplyLabel, labels }: EmailRowProps) {
+  const [isHovered, setIsHovered] = useState(false)
+  const [isFocused, setIsFocused] = useState(false)
+
+  const senderName = extractSenderName(email.from)
+  const timeChip = formatEmailTime(email.internalDate)
+  const isUnread = email.isUnread
+  const showActions = isHovered || isFocused
+
+  const ariaLabel = `Email from ${senderName}: ${email.subject}, ${isUnread ? 'unread' : 'read'}`
+
+  return (
+    <>
+      <li
+        aria-label={ariaLabel}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onFocus={() => setIsFocused(true)}
+        onBlur={(e) => {
+          // Only clear focus if focus has left the entire row container
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+            setIsFocused(false)
+          }
+        }}
+        style={{
+          opacity: isUnread ? 1 : 0.85,
+          backgroundColor: isHovered || isFocused ? 'var(--accent)' : 'transparent',
+          transition: 'background 120ms ease-out',
+          borderRadius: 'var(--radius-sm)',
+          padding: 'var(--space-1) 0',
+          cursor: 'default',
+        }}
+      >
+        {/* Row line 1: unread dot + sender + time */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--space-2)',
+          }}
+        >
+          {/* Unread dot — 6px circle; transparent spacer when read to keep alignment */}
+          <span
+            aria-hidden="true"
+            style={{
+              display: 'inline-block',
+              width: '6px',
+              height: '6px',
+              borderRadius: 'var(--radius-full)',
+              background: isUnread ? 'var(--primary)' : 'transparent',
+              flexShrink: 0,
+            }}
+          />
+
+          {/* Sender name */}
+          <span
+            style={{
+              flex: '1 1 0',
+              fontSize: 'var(--text-body)',
+              fontWeight: isUnread ? 600 : 400,
+              color: isUnread ? 'var(--foreground)' : 'var(--muted-foreground)',
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
+              textOverflow: 'ellipsis',
+              lineHeight: 1.3,
+            }}
+          >
+            {senderName}
+          </span>
+
+          {/* Time chip */}
+          <span
+            style={{
+              fontSize: 'var(--text-label)',
+              fontWeight: 400,
+              color: 'var(--muted-foreground)',
+              flexShrink: 0,
+              lineHeight: 1.3,
+            }}
+          >
+            {timeChip}
+          </span>
+        </div>
+
+        {/* Row line 2: subject + snippet on one line, offset under sender */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'baseline',
+            paddingLeft: '14px', // offset past unread dot (6px) + gap (8px) = 14px
+            overflow: 'hidden',
+            whiteSpace: 'nowrap',
+            textOverflow: 'ellipsis',
+            lineHeight: 1.3,
+            gap: '4px',
+          }}
+        >
+          <span
+            style={{
+              fontSize: 'var(--text-body)',
+              fontWeight: 400,
+              color: isUnread ? 'var(--foreground)' : 'var(--muted-foreground)',
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
+              textOverflow: 'ellipsis',
+              flexShrink: 1,
+              minWidth: 0,
+            }}
+          >
+            {email.subject}
+          </span>
+          {email.snippet && (
+            <>
+              <span
+                style={{
+                  fontSize: 'var(--text-label)',
+                  color: 'var(--muted-foreground)',
+                  flexShrink: 0,
+                }}
+                aria-hidden="true"
+              >
+                {' — '}
+              </span>
+              <span
+                style={{
+                  fontSize: 'var(--text-label)',
+                  color: 'var(--muted-foreground)',
+                  overflow: 'hidden',
+                  whiteSpace: 'nowrap',
+                  textOverflow: 'ellipsis',
+                  flexShrink: 1,
+                  minWidth: 0,
+                }}
+              >
+                {email.snippet}
+              </span>
+            </>
+          )}
+        </div>
+
+        {/* Action cluster — D-03: hidden by default, revealed on hover/focus-within.
+            Uses opacity:0 (not display:none) so buttons remain tab-reachable per
+            UI-SPEC accessibility. focus-within handled via parent onFocus above. */}
+        <div
+          style={{
+            display: 'flex',
+            gap: 'var(--space-1)',
+            paddingLeft: '14px', // align with sender name
+            paddingTop: 'var(--space-1)',
+            paddingBottom: 'var(--space-1)',
+            opacity: showActions ? 1 : 0,
+            transition: 'opacity 120ms ease-out',
+          }}
+        >
+          {/* Archive button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onArchive}
+            aria-label={`Archive email from ${senderName}`}
+            style={{
+              height: '24px',
+              fontSize: 'var(--text-label)',
+              color: 'var(--muted-foreground)',
+              gap: 'var(--space-1)',
+              paddingLeft: 'var(--space-2)',
+              paddingRight: 'var(--space-2)',
+            }}
+          >
+            <Archive
+              style={{ width: '12px', height: '12px', flexShrink: 0 }}
+              aria-hidden="true"
+            />
+            Archive
+          </Button>
+
+          {/* Mark read button — hidden for already-read emails */}
+          {isUnread && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onMarkRead}
+              aria-label={`Mark email from ${senderName} as read`}
+              style={{
+                height: '24px',
+                fontSize: 'var(--text-label)',
+                color: 'var(--muted-foreground)',
+                gap: 'var(--space-1)',
+                paddingLeft: 'var(--space-2)',
+                paddingRight: 'var(--space-2)',
+              }}
+            >
+              <MailOpen
+                style={{ width: '12px', height: '12px', flexShrink: 0 }}
+                aria-hidden="true"
+              />
+              Mark read
+            </Button>
+          )}
+
+          {/* Label picker button via LabelPicker component */}
+          <LabelPicker
+            labels={labels}
+            onSelect={onApplyLabel}
+            senderName={senderName}
+          />
+        </div>
+      </li>
+      <Separator
+        style={{
+          background: 'var(--border)',
+          flexShrink: 0,
+        }}
+      />
+    </>
+  )
+}
+
+// ─── Main component ──────────────────────────────────────────────────────────
+
+export function EmailPanel() {
+  const { data: resp, isLoading, isFetching, isError, refetch } = useEmail()
+  const { data: labelsData } = useLabels()
+  const { mutate: archiveEmail } = useArchiveEmail()
+  const { mutate: markEmailRead } = useMarkEmailRead()
+  const { mutate: applyLabel } = useApplyLabel()
+
+  const emails = resp?.data?.emails ?? []
+  const unreadCount = resp?.data?.unreadCount ?? 0
+  const authenticated = resp?.data?.authenticated
+  const lastFetchedAt = resp?.lastFetchedAt ?? null
+  const responseError = resp?.error ?? null
+  const labels = labelsData?.labels ?? []
+
+  // Caption dot: --primary when unread > 0, --status-unknown when 0 (UI-SPEC)
+  // Reconnect state uses --status-down; connect/loading/error use --status-unknown
+  const statusDot: 'primary' | 'unknown' | 'down' =
+    responseError === 'AUTH_ERROR'
+      ? 'down'
+      : unreadCount > 0 && authenticated
+        ? 'primary'
+        : 'unknown'
+
+  // WR-02 pattern: base hasData on real populated flag
+  const hasData = !isLoading && resp?.data != null && emails.length > 0
+  const contentOpacity = isFetching && hasData ? 0.6 : 1
+
+  // Overflow indicator: show when true unread count > 25 (D-08)
+  const CAP = 25
+  const showOverflow = unreadCount > CAP
+
+  return (
+    <PanelShell
+      name="EMAIL"
+      Icon={Mail}
+      refreshLabel="Refresh EMAIL"
+      isLoading={isLoading}
+      isFetching={isFetching}
+      onRefresh={() => refetch()}
+      lastFetchedAt={lastFetchedAt}
+      statusDot={statusDot}
+    >
+      {/* State 1: Initial load — show skeleton */}
+      {isLoading ? (
+        <EmailSkeleton />
+      ) : (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            height: '100%',
+            transition: 'opacity 150ms ease-out',
+            opacity: contentOpacity,
+          }}
+        >
+          {/* Unread count badge — shown in the content area above list when count > 0
+              NOTE: PanelShell does not expose a header badge slot; the badge renders
+              here per the existing AgentsPanel analog pattern (D-08, EM-02). */}
+          {unreadCount > 0 && authenticated && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                marginBottom: 'var(--space-1)',
+                flexShrink: 0,
+              }}
+            >
+              <Badge
+                aria-label={`${unreadCount} unread emails`}
+                style={{
+                  fontSize: 'var(--text-label)',
+                  fontWeight: 400,
+                  padding: 'var(--space-1) var(--space-2)',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'color-mix(in oklch, var(--primary) 20%, transparent)',
+                  color: 'var(--primary)',
+                  border: '1px solid color-mix(in oklch, var(--primary) 30%, transparent)',
+                  flexShrink: 0,
+                  lineHeight: 1,
+                }}
+              >
+                {unreadCount}
+              </Badge>
+            </div>
+          )}
+
+          {/* State 3: Connect — not authenticated (D-01) */}
+          {authenticated === false ? (
+            <ConnectBlock />
+          ) : /* State 4: Reconnect — AUTH_ERROR (D-02, T-04-20) */
+          responseError === 'AUTH_ERROR' ? (
+            <ReconnectBlock />
+          ) : /* State 5: Error (non-auth) */
+          isError || (responseError && responseError !== 'AUTH_ERROR') ? (
+            <ErrorBlock onRetry={() => refetch()} />
+          ) : /* State 6: Empty — authenticated, no emails */
+          emails.length === 0 ? (
+            <EmptyBlock />
+          ) : (
+            /* State 7: Populated — email list */
+            <ScrollArea
+              aria-label="Unread email list"
+              style={{ flex: 1, minHeight: 0 }}
+            >
+              <ul
+                role="list"
+                style={{
+                  listStyle: 'none',
+                  padding: 0,
+                  margin: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                }}
+              >
+                {emails.map((email) => (
+                  <EmailRow
+                    key={email.id}
+                    email={email}
+                    onArchive={() => archiveEmail(email.id)}
+                    onMarkRead={() => markEmailRead(email.id)}
+                    onApplyLabel={(labelId) =>
+                      applyLabel({ messageId: email.id, labelId })
+                    }
+                    labels={labels}
+                  />
+                ))}
+              </ul>
+
+              {/* Overflow footer — shown when true unread count > 25 (D-08) */}
+              {showOverflow && (
+                <p
+                  style={{
+                    fontSize: 'var(--text-label)',
+                    color: 'var(--muted-foreground)',
+                    textAlign: 'center',
+                    margin: 'var(--space-2) 0 0 0',
+                    paddingBottom: 'var(--space-1)',
+                  }}
+                >
+                  Showing {CAP} of {unreadCount} unread — open Gmail to see all
+                </p>
+              )}
+            </ScrollArea>
+          )}
+        </div>
+      )}
+    </PanelShell>
+  )
+}
