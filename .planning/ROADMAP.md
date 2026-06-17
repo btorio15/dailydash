@@ -141,7 +141,7 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 04-01-PLAN.md — Foundation: fix package.json deps + install (googleapis, @napi-rs/keyring, better-sqlite3, drizzle); first SQLite DB (google_tokens + startup migration); secrets schema Google fields; PanelShell primary dot; 7 RED test stubs (AUTH-01, AUTH-02, EM-01..05, CL-01)
+- [x] 04-01-PLAN.md — Foundation: fix package.json deps + install (googleapis, @napi-rs/keyring, better-sqlite3, drizzle); first SQLite DB (google_tokens + startup migration); secrets schema Google fields; PanelShell primary dot; 7 RED test stubs (AUTH-01, AUTH-02, EM-01..05, CL-01)
 - [ ] 04-02-PLAN.md — Google Cloud Console setup checklist: enable APIs, publish consent screen to In Production, create Web OAuth client, store client credentials (human-action, blocking) (AUTH-01)
 
 **Wave 2** *(blocked on Wave 1)*
@@ -186,5 +186,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Foundation & Design System | 3/3 | Complete   | 2026-06-13 |
 | 2. Uptime Panel | 5/5 | Complete   | 2026-06-16 |
 | 3. Filesystem Panels | 5/5 | Complete   | 2026-06-17 |
-| 4. Google OAuth + Email + Calendar | 0/6 | Not started | - |
+| 4. Google OAuth + Email + Calendar | 1/6 | In Progress|  |
 | 5. Weather, Quick Links + Polish | 0/TBD | Not started | - |

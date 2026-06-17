@@ -17,8 +17,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Authentication
 
-- [ ] **AUTH-01**: User completes a one-time Google OAuth flow on localhost granting Gmail (modify) and Calendar (read) access
-- [ ] **AUTH-02**: OAuth access tokens refresh automatically so the user stays connected without re-authenticating each session
+- [x] **AUTH-01**: User completes a one-time Google OAuth flow on localhost granting Gmail (modify) and Calendar (read) access
+- [x] **AUTH-02**: OAuth access tokens refresh automatically so the user stays connected without re-authenticating each session
 
 ### Site Uptime (core)
 
@@ -34,11 +34,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Email
 
-- [ ] **EM-01**: User sees a list of unread inbox emails with sender, subject, and snippet
-- [ ] **EM-02**: User sees the unread inbox count
-- [ ] **EM-03**: User can archive an email from the dashboard
-- [ ] **EM-04**: User can mark an email as read from the dashboard
-- [ ] **EM-05**: User can apply a Gmail label to an email from the dashboard
+- [x] **EM-01**: User sees a list of unread inbox emails with sender, subject, and snippet
+- [x] **EM-02**: User sees the unread inbox count
+- [x] **EM-03**: User can archive an email from the dashboard
+- [x] **EM-04**: User can mark an email as read from the dashboard
+- [x] **EM-05**: User can apply a Gmail label to an email from the dashboard
 
 ### Project Notes
 
@@ -52,7 +52,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Calendar
 
-- [ ] **CL-01**: User sees today's Google Calendar events in time order with start time and title
+- [x] **CL-01**: User sees today's Google Calendar events in time order with start time and title
 
 ### Quick Links
 
@@ -140,14 +140,14 @@ Which phases cover which requirements. Populated during roadmap creation.
 | AG-03 | Phase 3 | Complete |
 | NT-01 | Phase 3 | Complete |
 | NT-02 | Phase 3 | Complete |
-| AUTH-01 | Phase 4 | Pending |
-| AUTH-02 | Phase 4 | Pending |
-| EM-01 | Phase 4 | Pending |
-| EM-02 | Phase 4 | Pending |
-| EM-03 | Phase 4 | Pending |
-| EM-04 | Phase 4 | Pending |
-| EM-05 | Phase 4 | Pending |
-| CL-01 | Phase 4 | Pending |
+| AUTH-01 | Phase 4 | Complete |
+| AUTH-02 | Phase 4 | Complete |
+| EM-01 | Phase 4 | Complete |
+| EM-02 | Phase 4 | Complete |
+| EM-03 | Phase 4 | Complete |
+| EM-04 | Phase 4 | Complete |
+| EM-05 | Phase 4 | Complete |
+| CL-01 | Phase 4 | Complete |
 | WX-01 | Phase 5 | Pending |
 | WX-02 | Phase 5 | Pending |
 | QL-01 | Phase 5 | Pending |
