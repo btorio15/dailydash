@@ -1,0 +1,46 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-06-17T20:21:33.976Z",
+  "phase": "04",
+  "phase_name": "google-oauth-email-calendar",
+  "phase_dir": ".planning/phases/04-google-oauth-email-calendar",
+  "plan": null,
+  "task": null,
+  "total_tasks": null,
+  "status": "paused",
+  "milestone": "v1.0 (4/5 phases complete; Phase 5 — Weather, Quick Links + Polish — not started)",
+  "branch": "worktree-gsd-new-project",
+  "head": "0ae1beb",
+  "tests": "249 passing (24 files); server typecheck clean; production build clean",
+  "completed_tasks": [
+    {"id": "quick-260617-hsd", "name": "Fix email triage (server cache bust on modify) + panel width blowout (grid min-width:0)", "status": "done", "commit": "5be89d5"},
+    {"id": "quick-260617-hzu", "name": "UI-REVIEW polish — badge→header + connect copy committed; remainder folded into reworks; capped-caption later removed (SUPERSEDED)", "status": "partial_superseded", "commit": "9bf63df"},
+    {"id": "quick-260617-ie4", "name": "Email rework — unread within max(24h,last-open) window, local-DB pinning (pinned_emails) persisting until unpinned, wrap, exclude spam, windowed badge", "status": "done", "commit": "b0f33f6", "verification": "7/7 must-haves verified (human_needed: live-OAuth items)"},
+    {"id": "quick-260617-if3", "name": "Calendar rework — today + soonest ~10 upcoming (≤14d) grouped by day, redefined empty state, row hover (built in parallel worktree, merged)", "status": "done", "commit": "6eb2f31"},
+    {"id": "fast-1", "name": "Email wrap fix (Radix scroll-area viewport → block) + subject/snippet 2-line clamp so ~4 rows fit", "status": "done", "commit": "aa853bc"},
+    {"id": "fast-2", "name": "Hide scrollbar (initially global) + float action buttons as absolute overlay (zero reserved row height)", "status": "done", "commit": "e065da8"},
+    {"id": "fast-3", "name": "Scope scrollbar-hide to EMAIL panel via additive ScrollArea hideScrollbar prop; drop dead global rule", "status": "done", "commit": "ba8b908"},
+    {"id": "fast-4", "name": "Fix scroll regression — keep ScrollBar mounted (Radix gates viewport overflow on it), hide via opacity instead of unmounting", "status": "done", "commit": "71a66c4"}
+  ],
+  "remaining_tasks": [
+    {"id": "oauth-verify", "name": "Live in-browser Google OAuth verification", "status": "not_started", "detail": "npm run dev, open http://localhost:5173, Connect Google, confirm Email + Calendar populate; exercises the 4 human_needed items: window filtering across the boundary, pin persistence across server restart, spam exclusion, and the wrap/density/scrollbar/overlay UI in a real browser"},
+    {"id": "ui-visual-confirm", "name": "User visual confirmation of email-panel tweaks in the running app", "status": "not_started", "detail": "wrap (no right-clip), ~4 rows fit, scrollbar hidden but trackpad scroll works, action overlay not obscuring text"},
+    {"id": "calendar-verify", "name": "Optional gsd-verifier pass on calendar rework (if3) for parity with email", "status": "not_started"},
+    {"id": "phase-5", "name": "Phase 5 — Weather, Quick Links + Polish (WX-01, WX-02, QL-01)", "status": "not_started", "detail": "Has no CONTEXT.md yet; discuss-phase 5 before plan-phase 5"}
+  ],
+  "blockers": [],
+  "human_actions_pending": [
+    {"action": "Complete the live Google OAuth consent in a browser", "context": "Cannot be automated/mocked — needs a real Google account + browser; required to verify email/calendar against real data and to confirm the UI tweaks visually", "blocking": false},
+    {"action": "Visually confirm the email-panel UI tweaks in the running app", "context": "Wrap/clamp/scrollbar/overlay changes are visual and were validated by tests+build only; jsdom does no layout", "blocking": false}
+  ],
+  "decisions": [
+    {"decision": "Email shows unread within windowStart = min(now−24h, lastOpenedAt) (longer lookback)", "rationale": "Replaces the 25-cap + archive-backfill the user disliked; stable time-bounded set", "phase": "04"},
+    {"decision": "Pins stored in local SQLite pinned_emails table; pinned emails always shown at top, persist even when read or aged out (stay until unpinned)", "rationale": "User chose local-DB over Gmail-star; 'pin = keep visible'", "phase": "04"},
+    {"decision": "Calendar shows today + soonest ~10 upcoming (≤14d) grouped by day", "rationale": "User wanted no empty box on quiet days", "phase": "04"},
+    {"decision": "Scrollbar hidden for email by keeping the Radix ScrollBar MOUNTED but opacity:0 (not unmounting)", "rationale": "Radix gates viewport overflowY on a mounted scrollbar — unmounting it disabled trackpad/wheel scroll", "phase": "04"},
+    {"decision": "Email action buttons rendered as an absolute overlay (center-right, on --accent), revealed on hover/focus", "rationale": "In-flow cluster reserved ~32px per row; overlay reserves zero height so more emails fit", "phase": "04"}
+  ],
+  "uncommitted_files": [],
+  "next_action": "Run `npm run dev`, open http://localhost:5173, click Connect Google, and verify the Email + Calendar panels populate with real data; then eyeball the email-panel UI tweaks (wrap, ~4 rows, hidden scrollbar + working trackpad scroll, action overlay).",
+  "context_notes": "All work committed on worktree-gsd-new-project @ 0ae1beb, 249 tests green, build clean, no lingering agent worktrees. Email+calendar functionality reworks done and verified (email 7/7); the last several commits were fast UI fixes on the email panel driven by live user feedback. Pre-existing untracked stray artifacts in the repo root (dd-*.png, .playwright-mcp/*, 01-mockup.html, .planning/ui-reviews/) are NOT part of this work and were intentionally left untracked. ANTI-PATTERN learned: (1) Radix ScrollArea overflow is gated on a mounted <ScrollBar> (overflowY: scrollbarYEnabled ? 'scroll':'hidden') — never unmount it to hide it; hide via opacity. (2) Radix emits only data-radix-scroll-area-viewport, no scrollbar data-attr — CSS targeting a scrollbar attr matches nothing. (3) The build does NOT typecheck the client (build = tsc -p server && vite build; vite strips types), so client-only TS errors slip past CI/vitest — run client tsc manually when changing shared types (caught isPinned missing in api.test.tsx fixtures this way)."
+}
