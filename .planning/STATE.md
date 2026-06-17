@@ -120,6 +120,7 @@ None yet.
 | 260617-if3 | Calendar rework — today + soonest ~10 upcoming (≤14d) grouped by day (Today/Tomorrow/date), redefined empty state, row hover; built in parallel worktree + merged | 2026-06-17 | 6eb2f31 | [260617-if3-rework-calendar-panel](./quick/260617-if3-rework-calendar-panel/) |
 | fast | Email panel — fix subject/snippet right-edge clipping (Radix scroll-area viewport forced to block in index.css) + clamp subject/snippet to 2 lines so ~4 rows fit | 2026-06-17 | aa853bc | — |
 | fast | Email panel — hide scroll-area scrollbar (global) + float action buttons as absolute overlay so rows reserve zero extra height (tighter, more emails fit) | 2026-06-17 | e065da8 | — |
+| fast | Scope scrollbar-hide to EMAIL panel only via additive ScrollArea hideScrollbar prop (omits custom ScrollBar; Radix still hides native); removed dead global rule that matched nothing | 2026-06-17 | ba8b908 | — |
 
 ## Deferred Items
 
