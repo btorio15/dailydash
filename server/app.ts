@@ -6,6 +6,7 @@ import { statusRoute } from './routes/status.js'
 import { uptimeRoute } from './routes/uptime.js'
 import { agentsRoute } from './routes/agents.js'
 import { notesRoute } from './routes/notes.js'
+import { authRoute } from './auth/routes.js'
 
 export const app = new Hono()
 
@@ -17,5 +18,9 @@ app.route('/api', statusRoute)
 app.route('/api', uptimeRoute)
 app.route('/api', agentsRoute)
 app.route('/api', notesRoute)
+// authRoute owns the /api prefix internally (routes defined as /api/auth/...)
+// so it is mounted at root '/' — this allows direct authRoute.fetch() testing
+// with full URLs and still serves at /api/auth/... in the real app.
+app.route('/', authRoute)
 
 export default app

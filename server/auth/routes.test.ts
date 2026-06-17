@@ -13,35 +13,40 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-// Mock googleapis
+// Mock googleapis — use a regular function (not arrow) so OAuth2 is constructable
+// with `new google.auth.OAuth2(...)` in vitest 4.x.
 vi.mock('googleapis', () => ({
   google: {
     auth: {
-      OAuth2: vi.fn().mockImplementation(() => ({
-        generateAuthUrl: vi.fn().mockReturnValue('https://accounts.google.com/consent'),
-        getToken: vi.fn().mockResolvedValue({
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      OAuth2: vi.fn().mockImplementation(function (this: any) {
+        this.generateAuthUrl = vi.fn().mockReturnValue('https://accounts.google.com/consent')
+        this.getToken = vi.fn().mockResolvedValue({
           tokens: {
             access_token: 'test-access-token',
             refresh_token: 'test-refresh-token',
             expiry_date: 9999999999000,
           },
-        }),
-        setCredentials: vi.fn(),
-        on: vi.fn(),
-      })),
+        })
+        this.setCredentials = vi.fn()
+        this.on = vi.fn()
+      }),
     },
     gmail: vi.fn(),
     calendar: vi.fn(),
   },
 }))
 
-// Mock @napi-rs/keyring
+// Mock @napi-rs/keyring — use a regular function (not an arrow function) so the
+// mock can be called with `new Entry(...)` in vitest 4.x (arrow functions are not
+// constructable and throw "is not a constructor" in vitest's node environment).
 vi.mock('@napi-rs/keyring', () => ({
-  Entry: vi.fn().mockImplementation(() => ({
-    getPassword: vi.fn().mockReturnValue(null),
-    setPassword: vi.fn(),
-    deletePassword: vi.fn(),
-  })),
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  Entry: vi.fn().mockImplementation(function (this: any) {
+    this.getPassword = vi.fn().mockReturnValue(null)
+    this.setPassword = vi.fn()
+    this.deletePassword = vi.fn()
+  }),
 }))
 
 let tempDir: string
