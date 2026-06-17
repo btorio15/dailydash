@@ -28,8 +28,8 @@ function seedEmail(client: QueryClient, overrides?: Partial<EmailPanelResponse['
   const data: EmailPanelResponse = {
     data: {
       emails: [
-        { id: 'm1', from: 'a@x.com', subject: 's1', snippet: '', internalDate: '2', isUnread: true },
-        { id: 'm2', from: 'b@x.com', subject: 's2', snippet: '', internalDate: '1', isUnread: false },
+        { id: 'm1', from: 'a@x.com', subject: 's1', snippet: '', internalDate: '2', isUnread: true, isPinned: false },
+        { id: 'm2', from: 'b@x.com', subject: 's2', snippet: '', internalDate: '1', isUnread: false, isPinned: false },
       ],
       unreadCount: 10,
       authenticated: true,
