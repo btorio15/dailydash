@@ -90,4 +90,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-12 after initialization*
+*Last updated: 2026-06-16 — Phase 2 (Uptime Panel) complete: core value delivered end-to-end (live monitor status + since-last-opened digest).*
