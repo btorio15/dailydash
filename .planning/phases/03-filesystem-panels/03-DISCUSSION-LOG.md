@@ -144,6 +144,10 @@
 - Computing elapsed/last-updated from `createdAt`/`updatedAt` via existing `format.ts`.
 - Grid placement/sizing of the two panels.
 
+## Post-Discussion Addendum (2026-06-16)
+
+- **UAT method = Playwright MCP** (CONTEXT D-14–D-17). User explicitly requested wiring Playwright MCP into the Phase 3 plan as the UAT method after a live MCP demonstration against the running dashboard. Because Phase 3 is fully filesystem-local, all four success criteria are Claude-drivable via MCP with fixtures (temp malformed job for AG-03; configured `projectDirs` fixture with STATE.md + TODO.md for NT-01/NT-02). `@playwright/test` intentionally not added; Vitest remains the unit/component backbone.
+
 ## Deferred Ideas
 
 - **Remote / multi-device access** (Mac mini backend, view from laptop/phone) — raised by user during the "ready for context" check. Architecture (server-side BFF) already permits it; future phase would add LAN binding, configurable CORS (WR-06), auth + secure tunnel, mobile-responsive polish, per-device lastOpenedAt. Out of Phase 3 scope.

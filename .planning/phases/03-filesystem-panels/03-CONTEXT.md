@@ -43,6 +43,18 @@ Each panel follows the established **provider → `/api/*` route → TanStack Qu
 - **D-12:** **No backend cache** — filesystem reads are cheap and have no rate limit, so each request reads fresh from disk. (The Phase 2 60s cache existed only for UptimeRobot rate-limit safety; not needed here.) The `PanelProvider` contract still applies; `getOrFetch` may pass a 0/short max-age or read-through.
 - **D-13:** **Separate endpoints**: `GET /api/agents` and `GET /api/notes`, each backed by its own provider (`AgentsProvider`, `NotesProvider`) and client hook (`useAgents`, `useNotes`). Independent loading/error/refresh per panel — one provider per source, per Phase 2 pattern.
 
+### Verification & UAT — Playwright MCP (locked method)
+- **D-14:** Phase 3 acceptance/UAT is performed via **Playwright MCP browser automation against the running dev dashboard** (`http://localhost:5173`), Claude-driven — NOT manual user runthroughs. Because Phase 3 is fully filesystem-local (no external account/OAuth), every success criterion is exercisable by Claude with fixtures; the human role is final approval only. The plan MUST include a dedicated UAT/verification task (or per-plan verification steps) that uses the MCP browser tools.
+- **D-15:** **UAT mechanics:** navigate to the dashboard, assert panel content via the **accessibility snapshot** (`browser_snapshot`) — not pixel diffing — and capture a **screenshot per panel state** (`browser_take_screenshot`) into `.playwright-mcp/` as evidence. Drive the manual refresh button via `browser_click`. Map each criterion to an explicit MCP assertion:
+  - SC1 (AG-01/AG-02): Agents panel lists jobs with state badge + name + last-updated; pinned-first; running shows elapsed.
+  - SC2 (AG-03): the "unreadable" degradation path renders and the panel survives.
+  - SC3 (NT-01): each configured project shows name + phase/status + last activity.
+  - SC4 (NT-02): first 3 unchecked TODOs render per project.
+- **D-16:** **Test fixtures (set up before UAT, torn down after — never leave junk in real dirs):**
+  - For SC2: create a temporary malformed/partial job under `~/.claude/jobs/<temp-id>/state.json` and assert the "unreadable" indicator, then remove it. Do NOT mutate the user's real jobs.
+  - For SC3/SC4: point `config.json` `projectDirs` at one or two known fixture projects (this very repo qualifies — it has `.planning/STATE.md`; add/seed a `TODO.md` with both checked and unchecked items). Prefer a throwaway fixture dir over depending on live projects so assertions are deterministic; restore `config.json` afterward.
+- **D-17:** Automated **e2e via `@playwright/test` is NOT added** in Phase 3 — Vitest remains the unit/component backbone (server: node, client: jsdom), and Playwright MCP covers interactive UAT. A formal e2e suite in CI is deferred (candidate for Phase 5 polish).
+
 ### Claude's Discretion
 - Exact mapping of `state.json` `state`/related fields to the display model (running / blocked / done / stopped / failed) — researcher to enumerate the actual `state` values present and their semantics.
 - Computing "elapsed" for running jobs and "last-updated" relative times from `createdAt`/`updatedAt` (reuse `client/src/lib/format.ts` `formatLastUpdated` / `formatDuration`).
@@ -84,6 +96,9 @@ Each panel follows the established **provider → `/api/*` route → TanStack Qu
 
 ### Stack
 - `CLAUDE.md` § Recommended Stack — Hono routes, Zod validation, TanStack Query (`refetchInterval`), Lucide icons. **No external API, no node-cron, no SQLite/Drizzle** in this phase (pure filesystem reads).
+
+### Verification tooling (UAT)
+- **Playwright MCP browser tools** are connected and are the locked UAT method (D-14–D-16): `browser_navigate`, `browser_snapshot` (accessibility tree — primary assertion mechanism), `browser_take_screenshot`, `browser_click`, `browser_evaluate`, console capture. Evidence is written to `.playwright-mcp/`. The dev dashboard runs at `http://localhost:5173` (Vite) → `/api/*` proxied to Hono `:4000` (`npm run dev`). `@playwright/test` is intentionally NOT a project dependency (D-17).
 
 </canonical_refs>
 
