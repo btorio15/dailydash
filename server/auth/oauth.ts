@@ -113,7 +113,7 @@ export async function getOAuth2Client(): Promise<OAuth2ClientInstance> {
 
   // Persist auto-refreshed tokens back to storage (AUTH-02).
   // Guard: NEVER overwrite an existing refresh token with null (Pitfall 2).
-  _client.on('tokens', (tokens) => {
+  _client.on('tokens', (tokens: { refresh_token?: string | null; access_token?: string | null; expiry_date?: number | null }) => {
     if (tokens.refresh_token) {
       // Only store when a new refresh_token is actually present
       try {

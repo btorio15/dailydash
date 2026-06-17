@@ -9,7 +9,7 @@
  *   AUTH-01: generateAuthUrl produces correct scopes + access_type=offline
  *   AUTH-02: OAuth2Client.on('tokens') fires → updates SQLite access token
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
