@@ -104,7 +104,7 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 03-01-PLAN.md — AgentsProvider + Wave 0 tests: state.json Zod validation, pinned/state ordering, 24h recency filter, degrade-don't-crash for missing/malformed files (AG-01, AG-02, AG-03)
+- [x] 03-01-PLAN.md — AgentsProvider + Wave 0 tests: state.json Zod validation, pinned/state ordering, 24h recency filter, degrade-don't-crash for missing/malformed files (AG-01, AG-02, AG-03)
 - [ ] 03-02-PLAN.md — NotesProvider + Wave 0 tests: STATE.md frontmatter parse (status/phase/last-activity + milestone sentinel), first-3 unchecked TODO extraction with fallback, per-project degrade (NT-01, NT-02)
 
 **Wave 2** *(blocked on Wave 1)*
@@ -164,6 +164,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Foundation & Design System | 3/3 | Complete   | 2026-06-13 |
 | 2. Uptime Panel | 5/5 | Complete   | 2026-06-16 |
-| 3. Filesystem Panels | 0/5 | Not started | - |
+| 3. Filesystem Panels | 1/5 | In Progress|  |
 | 4. Google OAuth + Email + Calendar | 0/TBD | Not started | - |
 | 5. Weather, Quick Links + Polish | 0/TBD | Not started | - |

@@ -28,9 +28,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Agent Status
 
-- [ ] **AG-01**: User sees each local Claude Code job from `~/.claude/jobs/` with its state (running / blocked / done / stopped / failed), name, and last-updated time
-- [ ] **AG-02**: Pinned jobs (from `pins.json`) are surfaced first, and running jobs show elapsed time
-- [ ] **AG-03**: Job state is read with schema validation so a changed or partial job file degrades gracefully instead of breaking the panel
+- [x] **AG-01**: User sees each local Claude Code job from `~/.claude/jobs/` with its state (running / blocked / done / stopped / failed), name, and last-updated time
+- [x] **AG-02**: Pinned jobs (from `pins.json`) are surfaced first, and running jobs show elapsed time
+- [x] **AG-03**: Job state is read with schema validation so a changed or partial job file degrades gracefully instead of breaking the panel
 
 ### Email
 
@@ -135,9 +135,9 @@ Which phases cover which requirements. Populated during roadmap creation.
 | UX-01 | Phase 2 | Complete |
 | UX-02 | Phase 2 | Complete |
 | UX-03 | Phase 2 | Complete |
-| AG-01 | Phase 3 | Pending |
-| AG-02 | Phase 3 | Pending |
-| AG-03 | Phase 3 | Pending |
+| AG-01 | Phase 3 | Complete |
+| AG-02 | Phase 3 | Complete |
+| AG-03 | Phase 3 | Complete |
 | NT-01 | Phase 3 | Pending |
 | NT-02 | Phase 3 | Pending |
 | AUTH-01 | Phase 4 | Pending |
