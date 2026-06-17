@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed Phase 03 Plan 02 - NotesProvider
-last_updated: "2026-06-17T05:55:41.139Z"
+stopped_at: Completed Phase 03 Plan 04 - ProjectNotesPanel
+last_updated: "2026-06-17T06:09:00.000Z"
 last_activity: 2026-06-17
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 13
-  completed_plans: 11
+  completed_plans: 12
   percent: 40
 ---
 
@@ -26,13 +26,13 @@ See: .planning/PROJECT.md (updated 2026-06-12)
 ## Current Position
 
 Phase: 03 (filesystem-panels) — EXECUTING
-Plan: 4 of 5
+Plan: 5 of 5
 Status: Ready to execute
 Last activity: 2026-06-17
 
 Resume file: None
 
-Progress: [█████████░] 85%
+Progress: [█████████░] 92%
 
 ## Performance Metrics
 
@@ -63,6 +63,7 @@ Progress: [█████████░] 85%
 | Phase 03 P01 | 25 | 2 tasks | 2 files |
 | Phase 03 P02 | 3 | 2 tasks | 2 files |
 | Phase 03-filesystem-panels P03 | 6 | 3 tasks | 7 files |
+| Phase 03-filesystem-panels P04 | 6 | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -87,6 +88,10 @@ Recent decisions affecting current work:
 - [Phase ?]: agents route uses getOrFetch(0)
 - [Phase ?]: useAgents queryKey is static ['agents'] — no lastOpenedAt dependency unlike useUptime
 - [Phase ?]: JobRow name fallback: name → first 40 chars of intent → 8-char monospace id
+- [Phase 03-04]: notes route uses getOrFetch(0) — D-12: no cache, filesystem reads are cheap
+- [Phase 03-04]: useNotes queryKey is static ['notes'] — no dynamic param unlike useUptime
+- [Phase 03-04]: buildStatusLine milestone_name sentinel guard — 'milestone' → omit prefix (server already filters, but UI guards for safety)
+- [Phase 03-04]: statusDot='unknown' always for ProjectNotesPanel — notes have no health semantics per UI-SPEC
 
 ### Pending Todos
 
@@ -105,6 +110,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-06-17T05:54:57.653Z
-Stopped at: Completed Phase 03 Plan 02 - NotesProvider
-Resume file: .planning/phases/02-uptime-panel/02-01-PLAN.md
+Last session: 2026-06-17T06:09:00.000Z
+Stopped at: Completed Phase 03 Plan 04 - ProjectNotesPanel
+Resume file: None
