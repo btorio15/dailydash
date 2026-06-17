@@ -20,7 +20,11 @@ const ScrollArea = React.forwardRef<
     <ScrollAreaPrimitive.Viewport className="h-full w-full rounded-[inherit]">
       {children}
     </ScrollAreaPrimitive.Viewport>
-    {!hideScrollbar && <ScrollBar />}
+    {/* Always render the scrollbar so it stays mounted — Radix gates the viewport's
+        overflow on a mounted Scrollbar (overflowY: scrollbarYEnabled ? 'scroll' : 'hidden').
+        When hideScrollbar, hide it visually (opacity 0) rather than unmounting it, so
+        wheel/trackpad scrolling keeps working. */}
+    <ScrollBar style={hideScrollbar ? { opacity: 0, pointerEvents: "none" } : undefined} />
     <ScrollAreaPrimitive.Corner />
   </ScrollAreaPrimitive.Root>
 ))
