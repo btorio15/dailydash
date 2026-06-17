@@ -702,7 +702,7 @@ entry.deletePassword()
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **`@napi-rs/keyring` prebuild for Node 25**
    - What we know: `@napi-rs/keyring` provides prebuilds for common Node LTS versions. Node 25.8.1 is a current/odd release (not LTS).
