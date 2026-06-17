@@ -109,7 +109,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1)*
 
-- [ ] 03-03-PLAN.md — Agents slice frontend: /api/agents route + app.ts, useAgents hook, AgentsPanel (5 states, job-row anatomy, UNREADABLE row, elapsed) + grid wiring + tests (AG-01, AG-02, AG-03)
+- [x] 03-03-PLAN.md — Agents slice frontend: /api/agents route + app.ts, useAgents hook, AgentsPanel (5 states, job-row anatomy, UNREADABLE row, elapsed) + grid wiring + tests (AG-01, AG-02, AG-03)
 
 **Wave 3** *(blocked on Wave 2 — shares app.ts/api.ts/DashboardGrid)*
 
@@ -164,6 +164,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Foundation & Design System | 3/3 | Complete   | 2026-06-13 |
 | 2. Uptime Panel | 5/5 | Complete   | 2026-06-16 |
-| 3. Filesystem Panels | 2/5 | In Progress|  |
+| 3. Filesystem Panels | 3/5 | In Progress|  |
 | 4. Google OAuth + Email + Calendar | 0/TBD | Not started | - |
 | 5. Weather, Quick Links + Polish | 0/TBD | Not started | - |

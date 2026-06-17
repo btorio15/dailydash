@@ -4,13 +4,13 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Completed Phase 03 Plan 02 - NotesProvider
-last_updated: "2026-06-17T05:45:40.116Z"
+last_updated: "2026-06-17T05:55:41.139Z"
 last_activity: 2026-06-17
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 13
-  completed_plans: 10
+  completed_plans: 11
   percent: 40
 ---
 
@@ -26,13 +26,13 @@ See: .planning/PROJECT.md (updated 2026-06-12)
 ## Current Position
 
 Phase: 03 (filesystem-panels) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready to execute
 Last activity: 2026-06-17
 
 Resume file: None
 
-Progress: [████████░░] 77%
+Progress: [█████████░] 85%
 
 ## Performance Metrics
 
@@ -62,6 +62,7 @@ Progress: [████████░░] 77%
 | Phase 02-uptime-panel P05 | 25 | 3 tasks | 8 files |
 | Phase 03 P01 | 25 | 2 tasks | 2 files |
 | Phase 03 P02 | 3 | 2 tasks | 2 files |
+| Phase 03-filesystem-panels P03 | 6 | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -83,6 +84,9 @@ Recent decisions affecting current work:
 - [Phase ?]: PanelMotionWrapper is the direct CSS grid child — gridRow: span 2 via inline style on motion.div for Uptime/Email (not inner div)
 - [Phase ?]: NotesProvider stateAvailable: true only when STATE.md exists AND parseStateMd returned at least one non-null field
 - [Phase ?]: NotesProvider todosAvailable: true when any TODO file existed at either path regardless of todos array being empty
+- [Phase ?]: agents route uses getOrFetch(0)
+- [Phase ?]: useAgents queryKey is static ['agents'] — no lastOpenedAt dependency unlike useUptime
+- [Phase ?]: JobRow name fallback: name → first 40 chars of intent → 8-char monospace id
 
 ### Pending Todos
 
@@ -101,6 +105,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-06-17T05:45:40.108Z
+Last session: 2026-06-17T05:54:57.653Z
 Stopped at: Completed Phase 03 Plan 02 - NotesProvider
 Resume file: .planning/phases/02-uptime-panel/02-01-PLAN.md
