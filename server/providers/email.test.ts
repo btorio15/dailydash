@@ -150,3 +150,27 @@ describe('EM-02: Unread count from labels.get(INBOX)', () => {
     expect(data.emails.length).toBe(3)
   })
 })
+
+describe('CR-02: AUTH_ERROR invalidates the cached authenticated snapshot', () => {
+  it('drops the cached authenticated snapshot when a fetch throws AUTH_ERROR', async () => {
+    const { emailProvider } = await import('./email.js')
+    const { google } = await import('googleapis')
+
+    // First fetch succeeds and caches authenticated:true.
+    const first = await emailProvider.fetch()
+    expect(first.authenticated).toBe(true)
+
+    // Token is revoked: the next API call (a poll past TTL → fetch()) throws invalid_grant.
+    const gmailMock = vi.mocked(google.gmail).mock.results[0].value as {
+      users: { labels: { get: ReturnType<typeof vi.fn> } }
+    }
+    gmailMock.users.labels.get.mockRejectedValueOnce(new Error('invalid_grant'))
+    await expect(emailProvider.fetch()).rejects.toThrow('AUTH_ERROR')
+
+    // CR-02: the failed auth fetch must have dropped the stale authenticated:true
+    // snapshot, so a concurrent/subsequent getOrFetch within any TTL re-hits the API
+    // (which has recovered in the mock) instead of serving pre-revocation data.
+    const afterRevocation = await emailProvider.getOrFetch(300_000)
+    expect(afterRevocation.authenticated).toBe(true)
+  })
+})

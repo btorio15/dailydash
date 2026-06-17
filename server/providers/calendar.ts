@@ -162,6 +162,14 @@ export class CalendarProvider implements PanelProvider<CalendarData> {
         msg.includes('invalid_grant') ||
         msg.includes('Token has been expired') ||
         (err as { status?: number }).status === 401
+      if (isAuthErr) {
+        // CR-02: A revoked/expired token is authoritative. Drop the stale
+        // authenticated:true snapshot so subsequent (and concurrent) getOrFetch
+        // callers don't keep serving pre-revocation data for the rest of the TTL —
+        // the next poll re-evaluates and the panel reaches the Reconnect state.
+        this.cachedData = null
+        this.lastFetchedAt = null
+      }
       throw new Error(isAuthErr ? 'AUTH_ERROR' : msg)
     }
   }
