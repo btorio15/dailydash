@@ -91,8 +91,13 @@ export class EmailProvider implements PanelProvider<EmailData> {
   readonly id = 'email'
   lastFetchedAt: Date | null = null
   private cachedData: EmailData | null = null
-  /** The windowStart (epoch ms) the cached snapshot was built for. */
-  private cachedWindowStart: number | null = null
+  /**
+   * The lastOpenedAt string the cached snapshot was built for.
+   * Used for window-aware cache invalidation: if a different lastOpenedAt arrives,
+   * re-fetch so the new window is honored.
+   * Stored as a string (not computed epoch ms) so null===null comparisons work.
+   */
+  private cachedLastOpenedAt: string | null | undefined = undefined
 
   /**
    * Fetch fresh email data from Gmail for a given window.
@@ -171,6 +176,7 @@ export class EmailProvider implements PanelProvider<EmailData> {
         .select()
         .from(pinnedEmails)
         .orderBy(pinnedEmails.pinnedAt)
+        .all()
 
       const pinnedGroup: EmailMessage[] = []
       const windowedIdSet = new Set(windowedEmails.map((e) => e.id))
@@ -218,7 +224,7 @@ export class EmailProvider implements PanelProvider<EmailData> {
       const emails = [...pinnedGroup, ...dedupedWindowed]
 
       this.lastFetchedAt = new Date()
-      this.cachedWindowStart = windowStart
+      this.cachedLastOpenedAt = lastOpenedAt
       this.cachedData = { emails, unreadCount: windowedUnreadCount, authenticated: true }
       return this.cachedData
     } catch (err) {
@@ -235,7 +241,7 @@ export class EmailProvider implements PanelProvider<EmailData> {
         // callers don't keep serving pre-revocation data for the rest of the TTL.
         this.cachedData = null
         this.lastFetchedAt = null
-        this.cachedWindowStart = null
+        this.cachedLastOpenedAt = undefined
       }
       throw new Error(isAuthErr ? 'AUTH_ERROR' : msg)
     }
@@ -250,7 +256,7 @@ export class EmailProvider implements PanelProvider<EmailData> {
   invalidate(): void {
     this.cachedData = null
     this.lastFetchedAt = null
-    this.cachedWindowStart = null
+    this.cachedLastOpenedAt = undefined
   }
 
   /**
@@ -263,12 +269,14 @@ export class EmailProvider implements PanelProvider<EmailData> {
    */
   async getOrFetch(maxAgeMs: number, lastOpenedAt: string | null = null): Promise<EmailData> {
     const now = Date.now()
-    const windowStart = computeWindowStart(lastOpenedAt)
+    // Window-aware cache check: compare the lastOpenedAt string (not computed epoch ms),
+    // so null===null and same ISO string hits the cache correctly regardless of when
+    // computeWindowStart is called (avoids sub-millisecond drift false misses).
     if (
       this.cachedData !== null &&
       this.lastFetchedAt !== null &&
       now - this.lastFetchedAt.getTime() < maxAgeMs &&
-      this.cachedWindowStart === windowStart
+      this.cachedLastOpenedAt === lastOpenedAt
     ) {
       return this.cachedData
     }

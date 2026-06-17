@@ -139,8 +139,8 @@ vi.mock('../db/client.js', () => ({
             limit: vi.fn().mockReturnValue({
               get: vi.fn().mockReturnValue(null),
             }),
-            // For pinnedEmails: db.select().from(pinnedEmails).orderBy(...) → rows[]
-            orderBy: vi.fn().mockReturnValue(rows),
+            // For pinnedEmails: db.select().from(pinnedEmails).orderBy(...).all() → rows[]
+            orderBy: vi.fn().mockReturnValue({ all: vi.fn().mockReturnValue(rows) }),
           }
         }),
       }

@@ -285,6 +285,8 @@ export interface EmailMessage {
   snippet: string
   internalDate: string
   isUnread: boolean
+  /** true = this message is in the local pinned_emails table; renders at the top */
+  isPinned: boolean
 }
 
 /**
@@ -461,6 +463,57 @@ export function useMarkEmailRead() {
       return { previous }
     },
     onError: (_err, _messageId, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(['email'], context.previous)
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['email'] })
+    },
+  })
+}
+
+/**
+ * Mutation: toggle a pin on an email — optimistic re-order.
+ *
+ * Mirrors useArchiveEmail's optimistic pattern: cancel → snapshot → setQueryData →
+ * return { previous }; onError: restore; onSettled: invalidate.
+ *
+ * Optimistic update: flips isPinned on the matching row immediately. The full
+ * re-sort (pinned group to top) happens on the next refetch; the optimistic
+ * toggle at least reflects the user's intent immediately.
+ */
+export function usePinEmail() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    // WR-03: throw on non-ok so onError rollback fires.
+    mutationFn: async ({ id, pinned }: { id: string; pinned: boolean }) => {
+      const res = await fetch('/api/email/pin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, pinned }),
+      })
+      if (!res.ok) throw new Error(`Pin failed: ${res.status}`)
+      return res.json()
+    },
+    onMutate: async ({ id, pinned }) => {
+      await queryClient.cancelQueries({ queryKey: ['email'] })
+      const previous = queryClient.getQueryData<EmailPanelResponse>(['email'])
+      queryClient.setQueryData<EmailPanelResponse>(['email'], (old) => {
+        if (!old?.data) return old
+        return {
+          ...old,
+          data: {
+            ...old.data,
+            emails: old.data.emails.map((e) =>
+              e.id === id ? { ...e, isPinned: pinned } : e
+            ),
+          },
+        }
+      })
+      return { previous }
+    },
+    onError: (_err, _vars, context) => {
       if (context?.previous) {
         queryClient.setQueryData(['email'], context.previous)
       }

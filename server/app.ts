@@ -9,6 +9,7 @@ import { notesRoute } from './routes/notes.js'
 import { authRoute } from './auth/routes.js'
 import { emailRoute } from './routes/email.js'
 import { emailModifyRoute } from './routes/email-modify.js'
+import { emailPinRoute } from './routes/email-pin.js'
 import { labelsRoute } from './routes/labels.js'
 import { calendarRoute } from './routes/calendar.js'
 
@@ -27,9 +28,11 @@ app.route('/api', notesRoute)
 // with full URLs and still serves at /api/auth/... in the real app.
 app.route('/', authRoute)
 app.route('/api', emailRoute)
-// emailModifyRoute and labelsRoute define full /api prefix internally (same pattern as authRoute)
-// so they are mounted at root '/' — allows direct route.fetch() tests with full URLs
+// emailModifyRoute, emailPinRoute, and labelsRoute define full /api prefix internally
+// (same pattern as authRoute) so they are mounted at root '/' — allows direct
+// route.fetch() tests with full URLs
 app.route('/', emailModifyRoute)
+app.route('/', emailPinRoute)
 app.route('/api', labelsRoute)
 app.route('/api', calendarRoute)
 
