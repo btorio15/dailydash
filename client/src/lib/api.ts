@@ -12,8 +12,11 @@
  *
  * Contract from Plan 01: GET /api/load → { lastOpenedAt: string | null }
  * Contract from Plan 03: GET /api/uptime → PanelResponse<UptimeData>
+ * Contract from Plan 04: GET /api/email → PanelResponse<EmailData>
+ *   POST /api/email/modify { id, action, labelId? } → { ok: boolean }
+ *   GET /api/labels → { labels: Label[] }
  */
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useUIStore } from '@/store/ui-state'
 
 export interface LoadResponse {
@@ -264,5 +267,217 @@ export function useNotes() {
     queryFn: fetchNotes,
     refetchInterval: 60_000,
     staleTime: 0,
+  })
+}
+
+// ─── Email panel ───────────────────────────────────────────────────────────────
+
+/**
+ * Client-side mirror of server's EmailMessage (server/providers/email.ts).
+ * T-04-17: these fields are untrusted email content — rendered via React text
+ * children only; never via dangerouslySetInnerHTML.
+ */
+export interface EmailMessage {
+  id: string
+  from: string
+  subject: string
+  snippet: string
+  internalDate: string
+  isUnread: boolean
+}
+
+/**
+ * Client-side mirror of server's EmailData (server/providers/email.ts).
+ * authenticated:false → ConnectBlock (D-01).
+ */
+export interface EmailData {
+  emails: EmailMessage[]
+  unreadCount: number
+  authenticated: boolean
+}
+
+/**
+ * Client-side mirror of server PanelResponse<EmailData> envelope.
+ * error may be 'AUTH_ERROR' → ReconnectBlock (D-02).
+ */
+export interface EmailPanelResponse {
+  data: EmailData | null
+  lastFetchedAt: string | null
+  error: string | null
+}
+
+/**
+ * Client-side mirror of a Gmail label entry (server/routes/labels.ts).
+ * T-04-18: label names rendered as text in CommandItem — never as HTML.
+ */
+export interface Label {
+  id: string
+  name: string
+}
+
+/**
+ * Fetch email data from the BFF route.
+ * Throws `Email fetch failed: <status>` when the response is not ok.
+ */
+export async function fetchEmail(): Promise<EmailPanelResponse> {
+  const res = await fetch('/api/email')
+  if (!res.ok) {
+    throw new Error(`Email fetch failed: ${res.status}`)
+  }
+  return res.json() as Promise<EmailPanelResponse>
+}
+
+/**
+ * Fetch available Gmail labels from the BFF route.
+ * Throws `Labels fetch failed: <status>` when the response is not ok.
+ */
+export async function fetchLabels(): Promise<{ labels: Label[] }> {
+  const res = await fetch('/api/labels')
+  if (!res.ok) {
+    throw new Error(`Labels fetch failed: ${res.status}`)
+  }
+  return res.json() as Promise<{ labels: Label[] }>
+}
+
+/**
+ * TanStack Query hook for email panel data.
+ *
+ * - queryKey: static ['email'] — no dynamic params needed
+ * - refetchInterval: 300_000ms / staleTime: 290_000ms — 5-min poll cadence per
+ *   UI-SPEC email poll contract; staleTime just under interval to avoid unnecessary
+ *   duplicate fetches from the backend cache (EM-01 / D-08).
+ * - refetch() exposed for manual refresh button (UX-03)
+ */
+export function useEmail() {
+  return useQuery({
+    queryKey: ['email'],
+    queryFn: fetchEmail,
+    refetchInterval: 300_000,
+    staleTime: 290_000,
+  })
+}
+
+/**
+ * TanStack Query hook for Gmail labels.
+ *
+ * - staleTime: Infinity — labels rarely change; no poll needed
+ * - refetchOnWindowFocus: false — avoid unnecessary label re-fetches on tab switch
+ */
+export function useLabels() {
+  return useQuery({
+    queryKey: ['labels'],
+    queryFn: fetchLabels,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  })
+}
+
+/**
+ * Mutation: archive an email (remove from INBOX) — optimistic D-04.
+ * onMutate: removes row immediately; onError: restores on failure; onSettled: re-fetches.
+ */
+export function useArchiveEmail() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (messageId: string) =>
+      fetch('/api/email/modify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: messageId, action: 'archive' }),
+      }),
+    onMutate: async (messageId) => {
+      await queryClient.cancelQueries({ queryKey: ['email'] })
+      const previous = queryClient.getQueryData<EmailPanelResponse>(['email'])
+      queryClient.setQueryData<EmailPanelResponse>(['email'], (old) => {
+        if (!old?.data) return old
+        return {
+          ...old,
+          data: {
+            ...old.data,
+            emails: old.data.emails.filter((e) => e.id !== messageId),
+          },
+        }
+      })
+      return { previous }
+    },
+    onError: (_err, _messageId, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(['email'], context.previous)
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['email'] })
+    },
+  })
+}
+
+/**
+ * Mutation: mark an email as read (remove UNREAD label) — optimistic D-04.
+ * onMutate: flips isUnread to false + decrements unreadCount; onError: restores.
+ */
+export function useMarkEmailRead() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (messageId: string) =>
+      fetch('/api/email/modify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: messageId, action: 'mark-read' }),
+      }),
+    onMutate: async (messageId) => {
+      await queryClient.cancelQueries({ queryKey: ['email'] })
+      const previous = queryClient.getQueryData<EmailPanelResponse>(['email'])
+      queryClient.setQueryData<EmailPanelResponse>(['email'], (old) => {
+        if (!old?.data) return old
+        return {
+          ...old,
+          data: {
+            ...old.data,
+            unreadCount: Math.max(0, old.data.unreadCount - 1),
+            emails: old.data.emails.map((e) =>
+              e.id === messageId ? { ...e, isUnread: false } : e
+            ),
+          },
+        }
+      })
+      return { previous }
+    },
+    onError: (_err, _messageId, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(['email'], context.previous)
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['email'] })
+    },
+  })
+}
+
+/**
+ * Mutation: apply a Gmail label to an email — optimistic D-04.
+ * No visible row change — just closes the picker; rolls back label data on error.
+ */
+export function useApplyLabel() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ messageId, labelId }: { messageId: string; labelId: string }) =>
+      fetch('/api/email/modify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: messageId, action: 'apply-label', labelId }),
+      }),
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ['email'] })
+      const previous = queryClient.getQueryData<EmailPanelResponse>(['email'])
+      return { previous }
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(['email'], context.previous)
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['email'] })
+    },
   })
 }
