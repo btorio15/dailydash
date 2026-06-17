@@ -4,8 +4,8 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: "Phase 4 COMPLETE (built+verified+code-review-fixed, 226 tests, build green). Pending: in-browser OAuth verification + user-reported bug fixes + optional UI-REVIEW polish (18/24). Milestone v1.0 at 4/5 phases."
-last_updated: "2026-06-17T18:38:48.348Z"
-last_activity: 2026-06-17
+last_updated: "2026-06-17T18:52:00.000Z"
+last_activity: 2026-06-17 - Completed quick task 260617-hsd: email triage + panel width fixes
 progress:
   total_phases: 5
   completed_phases: 4
@@ -110,6 +110,12 @@ None yet.
 - **Phase 4 pre-condition:** Google OAuth consent screen must be published to "In production" in Google Cloud Console before Phase 4 begins. Staying in "Testing" mode causes refresh tokens to expire every 7 days — do not skip this step.
 - **Phase 3 pre-condition:** Claude Code `state.json` schema is internal and undocumented. Zod validation with graceful degradation must be implemented from day one of Phase 3 (schema verified at cliVersion 2.1.175 on 2026-06-12).
 
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 260617-hsd | Fix email-panel triage (server cache busted on modify) + panel width blowout (grid min-width:0) | 2026-06-17 | 5be89d5 | [260617-hsd-fix-email-triage-and-panel-width](./quick/260617-hsd-fix-email-triage-and-panel-width/) |
+
 ## Deferred Items
 
 | Category | Item | Status | Deferred At |
@@ -118,6 +124,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-06-17T18:38:48.334Z
-Stopped at: Phase 4 COMPLETE (built+verified+code-review-fixed, 226 tests, build green). Pending: in-browser OAuth verification + user-reported bug fixes + optional UI-REVIEW polish (18/24). Milestone v1.0 at 4/5 phases.
+Last session: 2026-06-17T18:52:00.000Z
+Stopped at: Quick task 260617-hsd complete (email triage cache-bust + panel width blowout fixed, 228 tests green). Remaining Phase 4 loose ends: UI-REVIEW polish (18/24) then live in-browser OAuth verification. Milestone v1.0 at 4/5 phases.
 Resume file: None
