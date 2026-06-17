@@ -157,8 +157,8 @@ function JobRow({ job }: { job: AgentJob }) {
         backgroundColor: isHovered ? 'var(--accent)' : 'transparent',
         transition: 'background 120ms ease-out',
         borderRadius: 'var(--radius-sm)',
-        paddingLeft: '2px',
-        paddingRight: '2px',
+        paddingLeft: 'var(--space-1)',
+        paddingRight: 'var(--space-1)',
       }}
     >
       {/* Name row — 28px height */}
