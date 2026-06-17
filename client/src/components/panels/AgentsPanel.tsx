@@ -110,11 +110,15 @@ function JobRow({ job }: { job: AgentJob }) {
     ? 'var(--muted-foreground)'
     : 'var(--foreground)'
 
-  // Elapsed time for running jobs
+  // Elapsed time for running jobs.
+  // WR-02: guard against NaN (invalid createdAt) and negative durations (createdAt in
+  // the future via clock skew) — both would render "NaN min" / "-1 min" to the user.
   let elapsed: string | null = null
   if (isRunning && job.createdAt) {
-    const elapsedSec = (Date.now() - new Date(job.createdAt).getTime()) / 1000
-    elapsed = formatDuration(elapsedSec)
+    const ms = Date.now() - new Date(job.createdAt).getTime()
+    if (Number.isFinite(ms) && ms >= 0) {
+      elapsed = formatDuration(ms / 1000)
+    }
   }
 
   // Resolve display name for unreadable (always use id)
