@@ -173,7 +173,20 @@ Plans:
   2. User sees a grid of configurable quick links that open in a new tab, driven entirely by their local config file
   3. All seven panels are visible in one cohesive dashboard layout that is visually polished and pleasant to open every morning
 
-**Plans**: TBD
+**Plans**: 3 plans (MVP vertical slices: Weather end-to-end, Quick Links end-to-end, cross-cutting polish + UAT)
+Plans:
+**Wave 1**
+
+- [ ] 05-01-PLAN.md — Weather slice: WeatherProvider (ip-api→open-meteo, 10-min cache, config location override) + GET /api/weather + useWeather + WeatherPanel (current temp + condition + hi/lo + ~12h strip, WMO→Lucide, error/Retry) + grid dispatch (WX-01, WX-02)
+
+**Wave 2** *(blocked on Wave 1 — shares app.ts/api.ts/DashboardGrid)*
+
+- [ ] 05-02-PLAN.md — Quick Links slice: relax url Zod validator (D-10) + GET /api/config (public fields only) + useConfig + QuickLinksPanel (icon-only tiles, scheme dispatch, favicon/monogram, empty-state hint, D-12 seed) + grid dispatch (QL-01)
+
+**Wave 3** *(blocked on Waves 1-2)*
+
+- [ ] 05-03-PLAN.md — Polish + UAT: cohesion audit/token pass on both new panels (D-14) + Playwright MCP UAT verifying all 7 panels and SC1/SC2/SC3 with blocking human sign-off (WX-01, WX-02, QL-01)
+
 **UI hint**: yes
 
 ## Progress
@@ -187,4 +200,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Uptime Panel | 5/5 | Complete   | 2026-06-16 |
 | 3. Filesystem Panels | 5/5 | Complete   | 2026-06-17 |
 | 4. Google OAuth + Email + Calendar | 6/6 | Complete   | 2026-06-17 |
-| 5. Weather, Quick Links + Polish | 0/TBD | Not started | - |
+| 5. Weather, Quick Links + Polish | 0/3 | Not started | - |
