@@ -302,6 +302,9 @@ export function WeatherPanel() {
                 justifyContent: 'space-between',
                 height: '100%',
                 gap: 'var(--space-2)',
+                // size container so the big clock/temp can grow with the panel
+                // (cqw/cqh) until they meet in the middle or reach the blurb.
+                containerType: 'size',
               }}
             >
                 {/* ── Top row: left (big clock + location) + right (temp + H/L) ── */}
@@ -319,9 +322,9 @@ export function WeatherPanel() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
                     <span
                       style={{
-                        fontSize: '2.9rem',
+                        fontSize: 'clamp(2rem, min(21cqw, 46cqh), 9rem)',
                         fontWeight: 700,
-                        lineHeight: 1.05,
+                        lineHeight: 1,
                         letterSpacing: '-0.02em',
                         color: 'var(--foreground)',
                         whiteSpace: 'nowrap',
@@ -365,7 +368,7 @@ export function WeatherPanel() {
                       textAlign: 'right',
                     }}
                   >
-                    <span style={{ fontSize: '2.1rem', fontWeight: 700, lineHeight: 1, color: 'var(--foreground)' }}>
+                    <span style={{ fontSize: 'clamp(1.5rem, min(16cqw, 42cqh), 7rem)', fontWeight: 700, lineHeight: 1, color: 'var(--foreground)' }}>
                       {Math.round(current.temp)}°
                     </span>
                     {(() => {
