@@ -1,98 +1,45 @@
 /**
- * DashboardGrid bento grid CSS (RESEARCH "Bento grid CSS", UI-SPEC Layout).
+ * DashboardGrid layout — 3 independent flex columns, 100dvh, no page scroll.
  *
- * Desktop (>=1024px):
- *   - 3 columns: repeat(3, 1fr)
- *   - Height: 100dvh — no vertical scroll
- *   - Gap + padding: var(--space-6) (24px)
+ * CSS grid shares row tracks across all columns, so it can't let one column's
+ * panel (Uptime) size to its content while another column keeps equal rows.
+ * Flex columns give each column its own vertical distribution:
+ *   col1 = Uptime (flex 0 0 auto — content height) + Notes (flex 1 — fills rest)
+ *   col2 = Email (flex 2) + Calendar (flex 1)
+ *   col3 = Weather + Agents + QuickLinks (flex 1 each)
  *
- * Column layout (explicit areas):
- *   col1 = Uptime[1×1] over Notes[1×2 — taller]
- *   col2 = Email[1×2] over Calendar[1×1]
- *   col3 = Weather[1×1] over Agents[1×1] over QuickLinks[1×1]
- *
- * Uptime is a single row (few monitors) so Notes gets the extra vertical
- * space below it and shows more projects without scrolling.
+ * Per-panel flex values are set inline in DashboardGrid.tsx.
  */
 
 .grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  grid-template-areas:
-    'uptime email    weather'
-    'notes  email    agents'
-    'notes  calendar quicklinks';
+  display: flex;
+  flex-direction: row;
   gap: var(--space-6);
   padding: var(--space-6);
   height: 100dvh;
   box-sizing: border-box;
 }
 
-.panelUptime {
-  grid-area: uptime;
-  min-height: 0;
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  flex: 1 1 0;
   min-width: 0;
+  min-height: 0;
 }
 
-.panelEmail {
-  grid-area: email;
-  min-height: 0;
-  min-width: 0;
-}
-
-.panelNotes {
-  grid-area: notes;
-  min-height: 0;
-  min-width: 0;
-}
-
-.panelWeather {
-  grid-area: weather;
-  min-height: 0;
-  min-width: 0;
-}
-
-.panelAgents {
-  grid-area: agents;
-  min-height: 0;
-  min-width: 0;
-}
-
-.panelCalendar {
-  grid-area: calendar;
-  min-height: 0;
-  min-width: 0;
-}
-
-.panelQuicklinks {
-  grid-area: quicklinks;
-  min-height: 0;
-  min-width: 0;
-}
-
-/* Responsive: 2 columns at tablet width — fall back to auto-flow (areas reset) */
-@media (max-width: 1023px) {
+/* No column-stacking breakpoint: the 3-column layout stays at 100dvh across all
+   window sizes and the fluid root font-size (index.css) scales all content down
+   to fit on small windows instead of clipping or stacking. Only at extreme narrow
+   widths do we drop the fixed height so the user can scroll rather than crush. */
+@media (max-width: 600px) {
   .grid {
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-areas: none;
-    grid-auto-rows: minmax(0, 1fr);
-  }
-  .panelEmail,
-  .panelNotes {
-    grid-row: span 2;
-  }
-}
-
-/* Responsive: single column at mobile — scroll permitted (not target use case) */
-@media (max-width: 767px) {
-  .grid {
-    grid-template-columns: 1fr;
-    grid-template-areas: none;
+    flex-direction: column;
     height: auto;
+    min-height: 100dvh;
   }
-  .panelEmail,
-  .panelNotes {
-    grid-row: auto;
+  .column {
+    flex: 0 0 auto;
   }
 }

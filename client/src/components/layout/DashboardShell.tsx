@@ -90,10 +90,19 @@ export function PanelMotionWrapper({
   children,
   style,
   className,
+  staggerIndex = 0,
+  panelId,
 }: {
   children: React.ReactNode
   style?: React.CSSProperties
   className?: string
+  /** Panel's position in the entrance stagger (0-based). Drives an explicit
+   *  per-panel delay so the stagger works regardless of DOM nesting (the panels
+   *  are nested inside column wrappers, so parent `staggerChildren` no longer
+   *  reaches them — each wrapper self-animates with its own delay instead). */
+  staggerIndex?: number
+  /** Rendered as data-panel-id on the wrapper (tests + debugging). */
+  panelId?: string
 }) {
   const prefersReducedMotion = useReducedMotion()
 
@@ -107,6 +116,7 @@ export function PanelMotionWrapper({
       y: 0,
       transition: {
         duration: prefersReducedMotion ? 0 : PANEL_DURATION,
+        delay: prefersReducedMotion ? 0 : staggerIndex * STAGGER_DELAY,
         ease: EASE_OUT,
       },
     },
@@ -115,8 +125,11 @@ export function PanelMotionWrapper({
   return (
     <motion.div
       variants={panelVariants}
+      initial="hidden"
+      animate="visible"
       className={className}
       style={{ minHeight: 0, ...style }}
+      data-panel-id={panelId}
     >
       {children}
     </motion.div>

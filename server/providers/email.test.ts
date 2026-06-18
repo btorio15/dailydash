@@ -7,7 +7,7 @@
  *   EM-03/04/05: invalidate() busts the cache
  *   CR-02: AUTH_ERROR invalidates cached authenticated snapshot
  *   WINDOW: windowStart computation (longer of now−24h / lastOpenedAt)
- *   SPAM: Gmail query carries -in:spam and after:<epochSeconds>
+ *   SPAM: Gmail query carries -in:spam, -category:promotions, and after:<epochSeconds>
  *   PINNED: pinned ids merged above windowed list; deduplicated; 404 ids skipped
  *   UNREAD-COUNT: pinned-but-read emails do not increment unreadCount
  */
@@ -214,7 +214,7 @@ describe('EM-02 (updated contract): Windowed unread count, NOT labels.get INBOX 
 })
 
 describe('WINDOW: windowStart computation', () => {
-  it('Gmail list query carries -in:spam and after: when lastOpenedAt is null', async () => {
+  it('Gmail list query carries -in:spam, -category:promotions, and after: when lastOpenedAt is null', async () => {
     const { emailProvider } = await import('./email.js')
     const { google } = await import('googleapis')
     await emailProvider.fetch(null)
@@ -222,7 +222,10 @@ describe('WINDOW: windowStart computation', () => {
       users: { messages: { list: ReturnType<typeof vi.fn> } }
     }
     const listCall = gmailMock.users.messages.list.mock.calls[0][0] as { q?: string }
+    expect(listCall.q).toMatch(/is:unread/)
+    expect(listCall.q).toMatch(/in:inbox/)
     expect(listCall.q).toMatch(/-in:spam/)
+    expect(listCall.q).toMatch(/-category:promotions/)
     expect(listCall.q).toMatch(/after:\d+/)
   })
 

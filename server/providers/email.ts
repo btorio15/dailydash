@@ -7,7 +7,7 @@
  * of the two instants, giving the LONGER lookback. When lastOpenedAt is null
  * (first open), uses now − 24h.
  *
- * Gmail query: `is:unread in:inbox -in:spam after:<epochSeconds>` (T-IE4-04 / R4).
+ * Gmail query: `is:unread in:inbox -in:spam -category:promotions after:<epochSeconds>` (T-IE4-04 / R4).
  * maxResults safety cap: 100 (not 25 — the time window is the primary bound).
  *
  * Pinned merge: reads pinned_emails from local SQLite, fetches METADATA for each
@@ -130,11 +130,11 @@ export class EmailProvider implements PanelProvider<EmailData> {
       const auth = await getOAuth2Client()
       const gmail = google.gmail({ version: 'v1', auth })
 
-      // Window-bound Gmail query — T-IE4-04/R4: -in:spam; T-IE4-05: maxResults cap
+      // Window-bound Gmail query — T-IE4-04/R4: -in:spam -category:promotions; T-IE4-05: maxResults cap
       const epochSeconds = Math.floor(windowStart / 1000)
       const listRes = await gmail.users.messages.list({
         userId: 'me',
-        q: `is:unread in:inbox -in:spam after:${epochSeconds}`,
+        q: `is:unread in:inbox -in:spam -category:promotions after:${epochSeconds}`,
         maxResults: MAX_RESULTS,
       })
       const messageRefs = listRes.data.messages ?? []

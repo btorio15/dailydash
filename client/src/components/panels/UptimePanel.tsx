@@ -21,7 +21,6 @@ import { PanelShell } from './PanelShell'
 import { UptimeSkeleton } from './PanelSkeletons'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 
 // ─── Overall status (caption dot) ────────────────────────────────────────────
@@ -405,36 +404,34 @@ export function UptimePanel() {
                 }}
               />
 
-              {/* MONITORS SECTION — flex: 1, scrollable */}
+              {/* MONITORS SECTION — natural height: the panel grows to fit the
+                  monitor count (no scroll). Column flex (DashboardGrid) gives
+                  Uptime `flex: 0 0 auto` so it sizes to this content and Notes
+                  takes the remaining column height. */}
               <div
                 style={{
-                  flex: '1 1 0',
+                  flex: '0 0 auto',
                   display: 'flex',
                   flexDirection: 'column',
-                  minHeight: 0,
                 }}
               >
                 <SectionLabel text="MONITORS" />
-                <ScrollArea
+                <ul
                   aria-label="Monitor list"
-                  style={{ flex: 1, minHeight: 0 }}
+                  role="list"
+                  style={{
+                    listStyle: 'none',
+                    padding: 0,
+                    margin: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 'var(--space-2)',
+                  }}
                 >
-                  <ul
-                    role="list"
-                    style={{
-                      listStyle: 'none',
-                      padding: 0,
-                      margin: 0,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 'var(--space-2)',
-                    }}
-                  >
-                    {resp.data.monitors.map((monitor) => (
-                      <MonitorRow key={monitor.id} monitor={monitor} />
-                    ))}
-                  </ul>
-                </ScrollArea>
+                  {resp.data.monitors.map((monitor) => (
+                    <MonitorRow key={monitor.id} monitor={monitor} />
+                  ))}
+                </ul>
               </div>
             </>
           )}
