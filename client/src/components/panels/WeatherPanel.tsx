@@ -24,11 +24,8 @@ import {
   CloudRain,
   CloudSnow,
   CloudSun,
-  Droplets,
   MapPin,
   Sun,
-  Umbrella,
-  Wind,
   type LucideIcon,
 } from 'lucide-react'
 import { useState, useEffect } from 'react'
@@ -110,6 +107,86 @@ function formatHour(timeStr: string): string {
   if (hours === 12) return '12 PM'
   if (hours < 12) return `${hours} AM`
   return `${hours - 12} PM`
+}
+
+// ─── Upcoming rain outlook (next ~12h hourly codes) ──────────────────────────
+
+type RainCat = 'storm' | 'rain' | 'snow' | 'light'
+
+// WMO code → precip category (per open-meteo table). Non-precip codes → null.
+const PRECIP_LIGHT = new Set([51, 53, 55, 56, 57, 61, 80]) // drizzle, light rain, light showers
+const PRECIP_RAIN = new Set([63, 65, 66, 67, 81])          // rain, heavy/freezing rain, showers
+const PRECIP_STORM = new Set([82, 95, 96, 99])             // violent showers, thunderstorm
+const PRECIP_SNOW = new Set([71, 73, 75, 77, 85, 86])      // snow / snow showers
+
+function categorizePrecip(code: number): RainCat | null {
+  if (PRECIP_STORM.has(code)) return 'storm'
+  if (PRECIP_RAIN.has(code)) return 'rain'
+  if (PRECIP_SNOW.has(code)) return 'snow'
+  if (PRECIP_LIGHT.has(code)) return 'light'
+  return null
+}
+
+const CAT_RANK: Record<RainCat, number> = { light: 1, snow: 2, rain: 2, storm: 3 }
+const CAT_LABEL: Record<RainCat, string> = {
+  storm: 'Storms',
+  rain: 'Rain',
+  snow: 'Snow',
+  light: 'Light showers',
+}
+const CAT_ICON: Record<RainCat, LucideIcon> = {
+  storm: CloudLightning,
+  rain: CloudRain,
+  snow: CloudSnow,
+  light: CloudDrizzle,
+}
+const CAT_COLOR: Record<RainCat, string> = {
+  storm: 'var(--status-down)',
+  rain: 'var(--primary)',
+  snow: 'var(--primary)',
+  light: 'var(--primary)',
+}
+
+interface Outlook {
+  headline: string
+  detail: string
+  Icon: LucideIcon
+  color: string
+}
+
+/**
+ * Summarize precipitation across the upcoming hourly entries (~12h):
+ *   - none → "Clear weather"
+ *   - some → category (Light showers / Rain / Storms / Snow) by worst severity in
+ *     the first precip block, with start/end times. If it's precipitating now
+ *     (index 0), phrase as "Until {end}".
+ */
+function describeUpcoming(hourly: Array<{ time: string; temp: number; code: number }>): Outlook {
+  const start = hourly.findIndex((h) => categorizePrecip(h.code) !== null)
+  if (start === -1) {
+    return {
+      headline: 'Clear weather',
+      detail: 'No rain in the next 12 hours',
+      Icon: Sun,
+      color: 'var(--status-up)',
+    }
+  }
+  let worst = categorizePrecip(hourly[start].code) as RainCat
+  let end = start
+  while (end < hourly.length && categorizePrecip(hourly[end].code) !== null) {
+    const c = categorizePrecip(hourly[end].code) as RainCat
+    if (CAT_RANK[c] > CAT_RANK[worst]) worst = c
+    end++
+  }
+  const startTime = formatHour(hourly[start].time)
+  const endTime = end < hourly.length ? formatHour(hourly[end].time) : null
+  let detail: string
+  if (start === 0) {
+    detail = endTime ? `Until ${endTime}` : 'Continuing past the next 12 hours'
+  } else {
+    detail = endTime ? `Starting ${startTime} · ending ${endTime}` : `Starting ${startTime}`
+  }
+  return { headline: CAT_LABEL[worst], detail, Icon: CAT_ICON[worst], color: CAT_COLOR[worst] }
 }
 
 // ─── ErrorBlock ───────────────────────────────────────────────────────────────
@@ -214,84 +291,43 @@ export function WeatherPanel() {
             // No data yet — show nothing (initial state before first fetch completes)
             null
           ) : (
-            /* Populated: FitToBox scales the content to always fit the panel —
-               no clipping, no scroll (shrinks even unreadably on tiny windows).
-               The hourly strip (.wx-hourly) is the only element allowed to hide,
-               via a container query at narrow widths. */
+            /* Populated: daily-info panel. Left = big clock + location; right =
+               current temp + condition + H/L; below = rain outlook blurb that
+               fills the space. FitToBox guarantees it fits (no clip/scroll). */
             <FitToBox>
               <div
                 aria-label="Weather forecast"
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 'var(--space-2)',
-                  containerType: 'inline-size',
+                  gap: 'var(--space-3)',
                 }}
               >
-                {/* ── Top row: left (time/location/temp) + right (stats) ── */}
+                {/* ── Top row: left (big clock + location) + right (temp + H/L) ── */}
                 <div
                   style={{
                     display: 'flex',
                     flexDirection: 'row',
                     justifyContent: 'space-between',
                     alignItems: 'flex-start',
-                    gap: 'var(--space-2)',
+                    gap: 'var(--space-3)',
                   }}
                 >
-                {/* LEFT: time, location, big temp, condition */}
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '2px',
-                    minWidth: 0,
-                  }}
-                >
-                  <span style={{ fontSize: 'var(--text-label)', color: 'var(--muted-foreground)' }}>
-                    {timeLabel}
-                  </span>
-                  {location && (
-                    <div
+                  {/* LEFT: big clock + location */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+                    <span
                       style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        color: 'var(--muted-foreground)',
-                        minWidth: 0,
+                        fontSize: '2.5rem',
+                        fontWeight: 700,
+                        lineHeight: 1.05,
+                        letterSpacing: '-0.02em',
+                        color: 'var(--foreground)',
+                        whiteSpace: 'nowrap',
                       }}
                     >
-                      <MapPin style={{ width: '0.7rem', height: '0.7rem', flexShrink: 0 }} aria-hidden="true" />
-                      <span
-                        style={{
-                          fontSize: 'var(--text-label)',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {location}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Big temperature (rem → scales with the fluid root font;
-                      FitToBox shrinks further if the panel is short) */}
-                  <span
-                    style={{
-                      fontSize: '2.75rem',
-                      fontWeight: 700,
-                      lineHeight: 1.05,
-                      color: 'var(--foreground)',
-                      letterSpacing: '-0.02em',
-                    }}
-                  >
-                    {Math.round(current.temp)}°
-                  </span>
-
-                  {/* Condition icon + label */}
-                  {(() => {
-                    const { label, Icon: CondIcon } = getCondition(current.code)
-                    return (
+                      {timeLabel}
+                    </span>
+                    {location && (
                       <div
                         style={{
                           display: 'flex',
@@ -301,7 +337,7 @@ export function WeatherPanel() {
                           minWidth: 0,
                         }}
                       >
-                        <CondIcon style={{ width: '0.85rem', height: '0.85rem', flexShrink: 0 }} aria-hidden="true" />
+                        <MapPin style={{ width: '0.8rem', height: '0.8rem', flexShrink: 0 }} aria-hidden="true" />
                         <span
                           style={{
                             fontSize: 'var(--text-label)',
@@ -310,105 +346,71 @@ export function WeatherPanel() {
                             whiteSpace: 'nowrap',
                           }}
                         >
-                          {label}
+                          {location}
                         </span>
                       </div>
-                    )
-                  })()}
-                </div>
+                    )}
+                  </div>
 
-                {/* RIGHT: stats stack */}
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'flex-end',
-                    gap: '3px',
-                    flexShrink: 0,
-                    fontSize: 'var(--text-label)',
-                    color: 'var(--muted-foreground)',
-                    textAlign: 'right',
-                  }}
-                >
-                  <span style={{ color: 'var(--foreground)', fontWeight: 500 }}>
-                    Feels like {Math.round(current.feelsLike)}°
-                  </span>
-                  {daily && (
-                    <span>H {Math.round(daily.tempMax)}° · L {Math.round(daily.tempMin)}°</span>
-                  )}
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <Droplets style={{ width: '0.8rem', height: '0.8rem', flexShrink: 0 }} aria-hidden="true" />
-                    {Math.round(current.humidity)}%
-                  </span>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <Wind style={{ width: '0.8rem', height: '0.8rem', flexShrink: 0 }} aria-hidden="true" />
-                    {Math.round(current.wind)} mph
-                  </span>
-                  {daily && (
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Umbrella style={{ width: '0.8rem', height: '0.8rem', flexShrink: 0 }} aria-hidden="true" />
-                      {daily.precipProb}%
+                  {/* RIGHT: current temp + condition + high/low */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'flex-end',
+                      gap: '2px',
+                      flexShrink: 0,
+                      textAlign: 'right',
+                    }}
+                  >
+                    <span style={{ fontSize: '1.6rem', fontWeight: 600, lineHeight: 1, color: 'var(--foreground)' }}>
+                      {Math.round(current.temp)}°
                     </span>
-                  )}
+                    {(() => {
+                      const { label, Icon: CondIcon } = getCondition(current.code)
+                      return (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--muted-foreground)' }}>
+                          <CondIcon style={{ width: '0.85rem', height: '0.85rem', flexShrink: 0 }} aria-hidden="true" />
+                          <span style={{ fontSize: 'var(--text-label)', whiteSpace: 'nowrap' }}>{label}</span>
+                        </div>
+                      )
+                    })()}
+                    {daily && (
+                      <span style={{ fontSize: 'var(--text-label)', color: 'var(--muted-foreground)', whiteSpace: 'nowrap' }}>
+                        H {Math.round(daily.tempMax)}° · L {Math.round(daily.tempMin)}°
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              {/* ── Bottom: hourly strip, full width, distributed to fit (no scroll).
-                  Hidden at narrow panel widths via the .wx-hourly container query
-                  (the one element allowed to disappear on small windows). ── */}
-              {hourly.length > 0 && (
-                <div
-                  className="wx-hourly"
-                  aria-label="Hourly forecast"
-                  style={{
-                    display: 'flex',
-                    gap: '2px',
-                    borderTop: '1px solid var(--border)',
-                    paddingTop: 'var(--space-2)',
-                    flexShrink: 0,
-                  }}
-                >
-                  {hourly.map((entry) => {
-                    const { Icon: HourIcon } = getCondition(entry.code)
-                    return (
-                      <div
-                        key={entry.time}
-                        style={{
-                          flex: '1 1 0',
-                          minWidth: 0,
-                          display: 'flex',
-                          flexDirection: 'column',
-                          alignItems: 'center',
-                          gap: '2px',
-                        }}
-                      >
-                        <span
-                          style={{
-                            fontSize: 'var(--text-label)',
-                            color: 'var(--muted-foreground)',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {formatHour(entry.time)}
+                {/* ── Rain outlook blurb (fills the space) ── */}
+                {(() => {
+                  const { headline, detail, Icon: OutIcon, color } = describeUpcoming(hourly)
+                  return (
+                    <div
+                      aria-label="Rain outlook"
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 'var(--space-2)',
+                        padding: 'var(--space-2)',
+                        borderRadius: 'var(--radius)',
+                        background: `color-mix(in oklch, ${color} 12%, var(--card))`,
+                        border: `1px solid color-mix(in oklch, ${color} 28%, transparent)`,
+                      }}
+                    >
+                      <OutIcon style={{ width: '1.6rem', height: '1.6rem', color, flexShrink: 0 }} aria-hidden="true" />
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '1px', minWidth: 0 }}>
+                        <span style={{ fontSize: 'var(--text-body)', fontWeight: 600, color: 'var(--foreground)' }}>
+                          {headline}
                         </span>
-                        <HourIcon
-                          style={{ width: '0.75rem', height: '0.75rem', color: 'var(--muted-foreground)', flexShrink: 0 }}
-                          aria-hidden="true"
-                        />
-                        <span
-                          style={{
-                            fontSize: 'var(--text-label)',
-                            color: 'var(--foreground)',
-                            fontWeight: 500,
-                          }}
-                        >
-                          {Math.round(entry.temp)}°
+                        <span style={{ fontSize: 'var(--text-label)', color: 'var(--muted-foreground)' }}>
+                          {detail}
                         </span>
                       </div>
-                    )
-                  })}
-                </div>
-              )}
+                    </div>
+                  )
+                })()}
               </div>
             </FitToBox>
           )}

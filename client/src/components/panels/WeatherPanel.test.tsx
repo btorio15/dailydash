@@ -110,7 +110,7 @@ describe('WeatherPanel — render states', () => {
     expect(screen.getByText(/54°/)).toBeDefined()
   })
 
-  it('renders "Feels like" when data is populated', async () => {
+  it('renders a live clock time when data is populated', async () => {
     mockUseWeather.mockReturnValue({
       isLoading: false,
       isFetching: false,
@@ -124,11 +124,12 @@ describe('WeatherPanel — render states', () => {
     })
     const { WeatherPanel } = await import('./WeatherPanel')
     render(<WeatherPanel />)
-    // feelsLike 61.0 → Math.round = 61
-    expect(screen.getByText(/Feels like 61°/i)).toBeDefined()
+    // Big clock renders a H:MM time string (e.g. "3:45 PM")
+    expect(screen.getByText(/\d{1,2}:\d{2}/)).toBeDefined()
   })
 
-  it('renders humidity chip when data is populated', async () => {
+  it('shows "Clear weather" outlook when no precipitation in the next 12h', async () => {
+    // MOCK_WEATHER_DATA hourly codes are 1/1/3 (clear/clear/overcast) — no rain
     mockUseWeather.mockReturnValue({
       isLoading: false,
       isFetching: false,
@@ -142,17 +143,26 @@ describe('WeatherPanel — render states', () => {
     })
     const { WeatherPanel } = await import('./WeatherPanel')
     render(<WeatherPanel />)
-    // humidity 72 → "72%"
-    expect(screen.getByText(/72%/)).toBeDefined()
+    expect(screen.getByText(/Clear weather/i)).toBeDefined()
   })
 
-  it('renders wind chip when data is populated', async () => {
+  it('shows a Rain outlook with start/end times when rain is in the next 12h', async () => {
+    const rainy = {
+      ...MOCK_WEATHER_DATA,
+      hourly: [
+        { time: '2026-06-18T13:00', temp: 64, code: 1 },  // clear
+        { time: '2026-06-18T14:00', temp: 63, code: 1 },  // clear
+        { time: '2026-06-18T15:00', temp: 60, code: 63 }, // rain starts (3 PM)
+        { time: '2026-06-18T16:00', temp: 59, code: 65 }, // rain
+        { time: '2026-06-18T17:00', temp: 61, code: 1 },  // dry — ends (5 PM)
+      ],
+    }
     mockUseWeather.mockReturnValue({
       isLoading: false,
       isFetching: false,
       isError: false,
       data: {
-        data: MOCK_WEATHER_DATA,
+        data: rainy,
         lastFetchedAt: new Date().toISOString(),
         error: null,
       },
@@ -160,17 +170,25 @@ describe('WeatherPanel — render states', () => {
     })
     const { WeatherPanel } = await import('./WeatherPanel')
     render(<WeatherPanel />)
-    // wind 8.5 → Math.round = 9, label "9 mph"
-    expect(screen.getByText(/9 mph/i)).toBeDefined()
+    expect(screen.getByText(/^Rain$/i)).toBeDefined()
+    expect(screen.getByText(/Starting 3 PM/i)).toBeDefined()
+    expect(screen.getByText(/ending 5 PM/i)).toBeDefined()
   })
 
-  it('renders precipitation chip when data is populated', async () => {
+  it('labels a thunderstorm outlook as "Storms"', async () => {
+    const stormy = {
+      ...MOCK_WEATHER_DATA,
+      hourly: [
+        { time: '2026-06-18T13:00', temp: 64, code: 1 },
+        { time: '2026-06-18T14:00', temp: 70, code: 95 }, // thunderstorm
+      ],
+    }
     mockUseWeather.mockReturnValue({
       isLoading: false,
       isFetching: false,
       isError: false,
       data: {
-        data: MOCK_WEATHER_DATA,
+        data: stormy,
         lastFetchedAt: new Date().toISOString(),
         error: null,
       },
@@ -178,8 +196,7 @@ describe('WeatherPanel — render states', () => {
     })
     const { WeatherPanel } = await import('./WeatherPanel')
     render(<WeatherPanel />)
-    // precipProb 20 → "20%"
-    expect(screen.getByText(/20%/)).toBeDefined()
+    expect(screen.getByText(/Storms/i)).toBeDefined()
   })
 
   it('renders location label when location is set', async () => {
@@ -214,25 +231,6 @@ describe('WeatherPanel — render states', () => {
     const { WeatherPanel } = await import('./WeatherPanel')
     render(<WeatherPanel />)
     expect(screen.queryByText(/Mountain View/)).toBeNull()
-  })
-
-  it('renders at least one hourly strip entry when data is populated (D-01)', async () => {
-    mockUseWeather.mockReturnValue({
-      isLoading: false,
-      isFetching: false,
-      isError: false,
-      data: {
-        data: MOCK_WEATHER_DATA,
-        lastFetchedAt: new Date().toISOString(),
-        error: null,
-      },
-      refetch: vi.fn(),
-    })
-    const { WeatherPanel } = await import('./WeatherPanel')
-    render(<WeatherPanel />)
-    // Each hourly entry shows temp. At least one entry renders.
-    // The hourly list should have temp values like "63°", "65°", "67°"
-    expect(screen.getAllByText(/°/).length).toBeGreaterThan(1)
   })
 
   it('renders error block with "Could not load WEATHER" heading on isError (D-05)', async () => {

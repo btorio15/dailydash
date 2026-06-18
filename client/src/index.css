@@ -147,15 +147,6 @@
   --radius: var(--radius);
 }
 
-/* Weather hourly strip: hide on narrow weather panels (the one element allowed to
-   disappear on small windows). The weather content sets `container-type: inline-size`,
-   so this fires on the panel's own width, not the viewport. */
-@container (max-width: 280px) {
-  .wx-hourly {
-    display: none !important;
-  }
-}
-
 /* CSS-native shimmer keyframe for skeleton loading states (D-10) */
 @keyframes shimmer {
   0%   { background-position: -200% 0; }
