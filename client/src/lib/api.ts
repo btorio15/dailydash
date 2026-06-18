@@ -635,3 +635,51 @@ export function useCalendar() {
     staleTime: 590_000,
   })
 }
+
+// ─── Weather ──────────────────────────────────────────────────────────────────
+
+/**
+ * Client-side mirror of server WeatherData shape.
+ * Backend returns raw WMO codes; WMO → Lucide icon mapping is client-side only
+ * (presentational transform per Architectural Responsibility Map).
+ */
+export interface WeatherDataClient {
+  current: { temp: number; code: number }
+  daily: { tempMax: number; tempMin: number; code: number }
+  hourly: Array<{ time: string; temp: number; code: number }>
+}
+
+/** Client-side mirror of PanelResponse<WeatherData> */
+export interface WeatherPanelResponse {
+  data: WeatherDataClient | null
+  lastFetchedAt: string | null
+  error: string | null
+}
+
+/**
+ * Fetch weather data from the BFF route.
+ * Throws `Weather fetch failed: <status>` when the response is not ok.
+ */
+export async function fetchWeather(): Promise<WeatherPanelResponse> {
+  const res = await fetch('/api/weather')
+  if (!res.ok) {
+    throw new Error(`Weather fetch failed: ${res.status}`)
+  }
+  return res.json() as Promise<WeatherPanelResponse>
+}
+
+/**
+ * TanStack Query hook for weather panel data.
+ *
+ * - queryKey: static ['weather'] — no dynamic params
+ * - refetchInterval: 600_000ms / staleTime: 590_000ms — 10-min poll cadence (WX-01)
+ * - refetch() exposed for manual Retry button (D-05)
+ */
+export function useWeather() {
+  return useQuery({
+    queryKey: ['weather'],
+    queryFn: fetchWeather,
+    refetchInterval: 600_000,
+    staleTime: 590_000,
+  })
+}
