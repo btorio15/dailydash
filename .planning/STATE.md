@@ -21,7 +21,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-12)
 
 **Core value:** You never miss a site going down — uptime must always work, as live status plus a "since you last opened it" digest.
-**Current focus:** Phase 04 — google-oauth-email-calendar
+**Current focus:** Phase 05 — weather-quick-links-polish (context gathered; ready to plan)
 
 ## Current Position
 
@@ -136,6 +136,6 @@ None outstanding.
 
 ## Session Continuity
 
-Last session: 2026-06-17T20:25:00.000Z
-Stopped at: Live in-browser OAuth verification DONE (already authenticated; replaced a stale :4000 backend with this branch's code, pinned_emails migration applied). Confirmed live: email shows windowed unread (7) with subjects/snippets WRAPPING (no right clip) + 2-line clamp, ~6 rows fit, scrollbar hidden, action overlay (Archive/Mark read/Pin/Label) reveals on hover; calendar shows the upcoming Jun 24 all-day event because today is empty (no empty box). Found 3 cosmetic issues (see Pending Todos: HTML entities in snippets, sender-name quotes, overlay covers text on hover). Triage/Pin click-throughs NOT exercised (avoid mutating the real inbox). Dev server left running (vite :5173, hono :4000). Milestone v1.0 at 4/5 phases; Phase 5 (Weather, Quick Links + Polish) not started.
+Last session: 2026-06-17T20:40:00.000Z
+Stopped at: Phase 5 context gathered (.planning/phases/05-weather-quick-links-polish/05-CONTEXT.md) — ready to plan. Decisions: weather = current+condition+today hi/lo + ~12h hourly strip, °F, IP auto (ip-api) w/ config lat/lng override, error+retry on fail (open-meteo, BFF); quick links = icon-only tiles (label on hover), favicon+monogram (config Lucide wins), supports app deep-links via URL scheme (relax url validation), seed 8 links (Gmail/YouTube/GitHub/Cloudflare web, then Spotify/Steam/Discord/Obsidian apps), helpful empty-state hint; polish = match design system. NEXT: /gsd-plan-phase 5. [Prior: Live in-browser OAuth verification DONE (already authenticated; replaced a stale :4000 backend with this branch's code, pinned_emails migration applied). Confirmed live: email shows windowed unread (7) with subjects/snippets WRAPPING (no right clip) + 2-line clamp, ~6 rows fit, scrollbar hidden, action overlay (Archive/Mark read/Pin/Label) reveals on hover; calendar shows the upcoming Jun 24 all-day event because today is empty (no empty box). Found 3 cosmetic issues (see Pending Todos: HTML entities in snippets, sender-name quotes, overlay covers text on hover). Triage/Pin click-throughs NOT exercised (avoid mutating the real inbox). Dev server left running (vite :5173, hono :4000). Milestone v1.0 at 4/5 phases; Phase 5 (Weather, Quick Links + Polish) not started.
 Resume file: None
