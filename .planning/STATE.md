@@ -103,10 +103,12 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-Found during live OAuth/browser verification (2026-06-17), cosmetic — pre-existing, exposed by the email rework:
-- **HTML entities not decoded in email snippets** — Gmail snippet text is HTML-escaped; raw `&#39;` / `&amp;` render literally (e.g. "You&#39;re getting noticed", "Dick&#39;s"). Decode entities before rendering as text (keep text-only, no dangerouslySetInnerHTML — T-04-17).
-- **Sender display names show surrounding quotes** — quoted From headers render as `"ANA (ALL NIPPON AIRWAYS)"` / `"DICK'S | Clearance"`; `extractSenderName` should strip wrapping double-quotes.
-- **Action overlay covers subject/snippet on hover** — the floating toolbar sits over the row text on hover (design tradeoff). Consider bottom-right placement or a stronger backing if it bothers in use.
+All 3 cosmetic items found during browser verification were fixed in `abcdfa0` (verified live):
+- ~~HTML entities not decoded in snippets~~ → decodeHtmlEntities() applied to subject + snippet (DONE)
+- ~~Sender display names show surrounding quotes~~ → extractSenderName strips wrapping quotes (DONE)
+- ~~Action overlay covers/blends with text~~ → toolbar now solid --popover bg + border + shadow (DONE; still overlays text on hover but reads as a distinct floating control — acceptable)
+
+None outstanding.
 
 ### Blockers/Concerns
 
