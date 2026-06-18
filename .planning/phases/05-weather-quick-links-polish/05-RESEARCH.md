@@ -714,17 +714,19 @@ const isWeb = (url: string) => /^https?:\/\//i.test(url)
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Lucide `CloudSun` export name**
+Both items below are low-risk, executor-time verifications with safe fallbacks already baked into the plan actions — neither blocks planning or execution.
+
+1. **Lucide `CloudSun` export name** — **RESOLVED** (handled by Plan 05-01 Task 3).
    - What we know: WMO code 2 (partly cloudy) best maps to a combined cloud-sun icon.
    - What's unclear: Whether the installed lucide-react version exports `CloudSun` or `CloudSunRain` or something else.
-   - Recommendation: Executor runs `grep -r "CloudSun" client/node_modules/lucide-react/dist/` at implementation time. If absent, use `Cloud` as the code-2 fallback.
+   - Resolution: Plan 05-01 Task 3 action instructs the executor to verify the export via the lucide-react import and use `Cloud` as the WMO code-2 fallback if `CloudSun` is absent (`grep -r "CloudSun" client/node_modules/lucide-react/dist/`). Safe fallback path is in the plan — no architectural unknown remains.
 
-2. **Spotify bare-scheme launch reliability**
+2. **Spotify bare-scheme launch reliability** — **RESOLVED** (verified at UAT by Plan 05-03 Task 2; documented in D-11 / PATTERNS app_scheme_reference).
    - What we know: Community sources say `spotify://` opens the app. Official Spotify dev docs target iOS.
    - What's unclear: Whether macOS Spotify registers `spotify://` or requires a subpath.
-   - Recommendation: Executor tests `spotify://` in the browser before shipping. If it opens a blank tab, update seed to `spotify:` (without slashes, which is the native Spotify URI format).
+   - Resolution: Plan 05-03 Task 2 (human-verify UAT) tests `spotify://` in the browser before shipping. If it opens a blank tab, the seed is updated to `spotify:` (no slashes — the native Spotify URI format). The intent (launch Spotify) and base scheme are locked per D-11; the exact URI is confirmed at implementation.
 
 ---
 
