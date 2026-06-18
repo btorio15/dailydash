@@ -5,7 +5,7 @@ export const AppConfigSchema = z.object({
     .array(
       z.object({
         label: z.string(),
-        url: z.string().url(),
+        url: z.string().min(1),
         icon: z.string().optional(),
       }),
     )
