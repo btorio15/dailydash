@@ -103,7 +103,10 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-None yet.
+Found during live OAuth/browser verification (2026-06-17), cosmetic — pre-existing, exposed by the email rework:
+- **HTML entities not decoded in email snippets** — Gmail snippet text is HTML-escaped; raw `&#39;` / `&amp;` render literally (e.g. "You&#39;re getting noticed", "Dick&#39;s"). Decode entities before rendering as text (keep text-only, no dangerouslySetInnerHTML — T-04-17).
+- **Sender display names show surrounding quotes** — quoted From headers render as `"ANA (ALL NIPPON AIRWAYS)"` / `"DICK'S | Clearance"`; `extractSenderName` should strip wrapping double-quotes.
+- **Action overlay covers subject/snippet on hover** — the floating toolbar sits over the row text on hover (design tradeoff). Consider bottom-right placement or a stronger backing if it bothers in use.
 
 ### Blockers/Concerns
 
@@ -131,6 +134,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-06-17T19:55:00.000Z
-Stopped at: Email + calendar functionality reworks COMPLETE and merged to worktree-gsd-new-project (HEAD dddce8b). Email rework (ie4) verified 7/7 must-haves. 249 tests green, server typecheck + production build clean, calendar worktree merged + cleaned. REMAINING: (1) live in-browser OAuth verification — exercises window filtering, pin persistence across restart, spam exclusion, and wrap layout in a real browser (the 4 human_needed items from ie4 verification + email's original OAuth check); (2) optional calendar gsd-verifier pass for parity with email. Milestone v1.0 still at 4/5 phases (Phase 5 not started).
+Last session: 2026-06-17T20:25:00.000Z
+Stopped at: Live in-browser OAuth verification DONE (already authenticated; replaced a stale :4000 backend with this branch's code, pinned_emails migration applied). Confirmed live: email shows windowed unread (7) with subjects/snippets WRAPPING (no right clip) + 2-line clamp, ~6 rows fit, scrollbar hidden, action overlay (Archive/Mark read/Pin/Label) reveals on hover; calendar shows the upcoming Jun 24 all-day event because today is empty (no empty box). Found 3 cosmetic issues (see Pending Todos: HTML entities in snippets, sender-name quotes, overlay covers text on hover). Triage/Pin click-throughs NOT exercised (avoid mutating the real inbox). Dev server left running (vite :5173, hono :4000). Milestone v1.0 at 4/5 phases; Phase 5 (Weather, Quick Links + Polish) not started.
 Resume file: None
