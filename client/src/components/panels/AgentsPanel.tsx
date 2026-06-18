@@ -401,7 +401,7 @@ export function AgentsPanel() {
             /* State 5: Populated — JOBS list scaled to always fit the panel
                (FitToBox shrinks it if there are many jobs; never scrolls/clips). */
             <FitToBox>
-              <div>
+              <div style={{ flex: '0 0 auto' }}>
                 <SectionLabel text="JOBS" />
                 <ul
                   role="list"

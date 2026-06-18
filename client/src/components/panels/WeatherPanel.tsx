@@ -298,6 +298,7 @@ export function WeatherPanel() {
               <div
                 aria-label="Weather forecast"
                 style={{
+                  flex: '1 0 auto',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 'var(--space-3)',
@@ -306,6 +307,7 @@ export function WeatherPanel() {
                 {/* ── Top row: left (big clock + location) + right (temp + H/L) ── */}
                 <div
                   style={{
+                    flexShrink: 0,
                     display: 'flex',
                     flexDirection: 'row',
                     justifyContent: 'space-between',
@@ -390,12 +392,15 @@ export function WeatherPanel() {
                     <div
                       aria-label="Rain outlook"
                       style={{
+                        flex: '1 0 auto',
                         display: 'flex',
                         alignItems: 'center',
                         gap: 'var(--space-2)',
-                        padding: 'var(--space-2)',
+                        padding: 'var(--space-4)',
                         borderRadius: 'var(--radius)',
-                        background: `color-mix(in oklch, ${color} 12%, var(--card))`,
+                        // Mix with transparent (not var(--card)) — card has hue 0, and
+                        // oklch hue-interpolation would drag a green tint toward pink.
+                        background: `color-mix(in oklch, ${color} 14%, transparent)`,
                         border: `1px solid color-mix(in oklch, ${color} 28%, transparent)`,
                       }}
                     >

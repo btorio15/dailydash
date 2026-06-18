@@ -63,6 +63,12 @@ export function FitToBox({ children }: { children: React.ReactNode }) {
         ref={innerRef}
         style={{
           width: '100%',
+          // minHeight 100% + flex column lets a child with `flex: 1 0 auto` grow to
+          // fill the box when content fits (so panels fill their space), while still
+          // overflowing — and thus triggering scale-down — when content is too tall.
+          minHeight: '100%',
+          display: 'flex',
+          flexDirection: 'column',
           transformOrigin: 'top left',
           transform: scale < 1 ? `scale(${scale})` : undefined,
         }}
