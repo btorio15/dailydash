@@ -88,9 +88,7 @@ function FaviconIcon({ url, label }: { url: string; label: string }) {
       src={faviconSrc}
       alt=""
       aria-hidden={true}
-      width={28}
-      height={28}
-      style={{ flexShrink: 0, borderRadius: 'var(--radius-sm)' }}
+      style={{ height: '55%', width: 'auto', maxHeight: '2rem', maxWidth: '55%', flexShrink: 0, borderRadius: 'var(--radius-sm)' }}
       onError={(e) => {
         // Replace broken img with monogram sibling — hide the img first
         const img = e.currentTarget
@@ -125,11 +123,18 @@ function FaviconIcon({ url, label }: { url: string; label: string }) {
 // ─── Icon resolver (D-07): config Lucide icon > favicon > monogram ────────────
 
 function LinkIcon({ link }: { link: QuickLink }) {
-  // Priority 1: explicit Lucide icon name from config
+  // Priority 1: explicit Lucide icon name from config.
+  // Sized as a fraction of the tile (height: 55%) so the glyph scales with the
+  // panel/tile rather than a fixed px — capped so it stays tidy on large displays.
   if (link.icon) {
     const LucideIcon = resolveLucideIcon(link.icon)
     if (LucideIcon) {
-      return <LucideIcon style={{ width: '32px', height: '32px', flexShrink: 0 }} aria-hidden={true} />
+      return (
+        <LucideIcon
+          style={{ height: '55%', width: 'auto', maxHeight: '2.25rem', maxWidth: '55%', flexShrink: 0 }}
+          aria-hidden={true}
+        />
+      )
     }
   }
 
@@ -161,13 +166,15 @@ function LinkTile({ link }: { link: QuickLink }) {
             alignItems: 'center',
             justifyContent: 'center',
             width: '100%',
-            aspectRatio: '1',
+            height: '100%',
+            minWidth: 0,
+            minHeight: 0,
+            overflow: 'hidden',
             borderRadius: 'var(--radius-sm)',
             textDecoration: 'none',
             background: 'var(--muted)',
             color: 'var(--foreground)',
             transition: 'background 120ms ease-out',
-            flexShrink: 0,
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.background = 'var(--accent)'
@@ -323,15 +330,19 @@ export function QuickLinksPanel() {
           ) : links.length === 0 ? (
             <EmptyBlock />
           ) : (
-            // D-08: compact auto-fill icon grid — small tiles, large glyphs
+            // D-08: 4-column grid that fills the panel — rows divide the available
+            // height (grid-auto-rows: 1fr) so all tiles always fit with no scroll,
+            // scaling with the panel size.
             <TooltipProvider delayDuration={150}>
               <div
                 role="list"
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(56px, 1fr))',
+                  gridTemplateColumns: 'repeat(4, 1fr)',
+                  gridAutoRows: '1fr',
                   gap: 'var(--space-2)',
-                  alignContent: 'start',
+                  flex: 1,
+                  minHeight: 0,
                 }}
               >
                 {links.map((link) => (
