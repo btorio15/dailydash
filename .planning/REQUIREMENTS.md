@@ -56,7 +56,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Quick Links
 
-- [ ] **QL-01**: User sees a grid of configurable quick links that open in a new tab
+- [x] **QL-01**: User sees a grid of configurable quick links that open in a new tab
 
 ### Dashboard UX
 
@@ -150,7 +150,7 @@ Which phases cover which requirements. Populated during roadmap creation.
 | CL-01 | Phase 4 | Complete |
 | WX-01 | Phase 5 | Complete |
 | WX-02 | Phase 5 | Complete |
-| QL-01 | Phase 5 | Pending |
+| QL-01 | Phase 5 | Complete |
 
 **Coverage:**
 - v1 requirements: 30 total

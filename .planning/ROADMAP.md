@@ -181,7 +181,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 — shares app.ts/api.ts/DashboardGrid)*
 
-- [ ] 05-02-PLAN.md — Quick Links slice: relax url Zod validator (D-10) + GET /api/config (public fields only) + useConfig + QuickLinksPanel (icon-only tiles, scheme dispatch, favicon/monogram, empty-state hint, D-12 seed) + grid dispatch (QL-01)
+- [x] 05-02-PLAN.md — Quick Links slice: relax url Zod validator (D-10) + GET /api/config (public fields only) + useConfig + QuickLinksPanel (icon-only tiles, scheme dispatch, favicon/monogram, empty-state hint, D-12 seed) + grid dispatch (QL-01)
 
 **Wave 3** *(blocked on Waves 1-2)*
 
@@ -200,4 +200,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Uptime Panel | 5/5 | Complete   | 2026-06-16 |
 | 3. Filesystem Panels | 5/5 | Complete   | 2026-06-17 |
 | 4. Google OAuth + Email + Calendar | 6/6 | Complete   | 2026-06-17 |
-| 5. Weather, Quick Links + Polish | 1/3 | In Progress|  |
+| 5. Weather, Quick Links + Polish | 2/3 | In Progress|  |
