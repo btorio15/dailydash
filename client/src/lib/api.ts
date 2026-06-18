@@ -683,3 +683,50 @@ export function useWeather() {
     staleTime: 590_000,
   })
 }
+
+// ─── Config / Quick Links ─────────────────────────────────────────────────────
+
+/** A single quick link entry from config.json */
+export interface QuickLink {
+  label: string
+  url: string
+  icon?: string
+}
+
+/**
+ * Client-side mirror of the GET /api/config response.
+ * Only public config fields are returned by the server (T-05-05).
+ */
+export interface ConfigResponse {
+  quickLinks: QuickLink[]
+  location?: { lat?: number; lng?: number }
+}
+
+/**
+ * Fetch the public config fields from the BFF route.
+ * Throws `Config fetch failed: <status>` when the response is not ok.
+ */
+export async function fetchConfig(): Promise<ConfigResponse> {
+  const res = await fetch('/api/config')
+  if (!res.ok) {
+    throw new Error(`Config fetch failed: ${res.status}`)
+  }
+  return res.json() as Promise<ConfigResponse>
+}
+
+/**
+ * TanStack Query hook for the quick-links config.
+ *
+ * - queryKey: static ['config'] — config.json doesn't change at runtime
+ * - staleTime: Infinity — no polling; the file is only read once per session
+ * - refetchOnWindowFocus: false — mirrors useLabels static-stale pattern
+ * - refetch() exposed for the manual Refresh button in QuickLinksPanel
+ */
+export function useConfig() {
+  return useQuery({
+    queryKey: ['config'],
+    queryFn: fetchConfig,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  })
+}

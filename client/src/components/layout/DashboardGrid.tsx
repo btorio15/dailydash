@@ -28,6 +28,7 @@ import { ProjectNotesPanel } from '@/components/panels/ProjectNotesPanel'
 import { EmailPanel } from '@/components/panels/EmailPanel'
 import { CalendarPanel } from '@/components/panels/CalendarPanel'
 import { WeatherPanel } from '@/components/panels/WeatherPanel'
+import { QuickLinksPanel } from '@/components/panels/QuickLinksPanel'
 import { PanelMotionWrapper } from './DashboardShell'
 import styles from './DashboardGrid.module.css'
 
@@ -119,6 +120,9 @@ export function DashboardGrid({ isLoading = false }: DashboardGridProps) {
             ) : panel.id === 'weather' ? (
               // WeatherPanel manages its own PanelShell with live props — same pattern.
               <WeatherPanel />
+            ) : panel.id === 'quicklinks' ? (
+              // QuickLinksPanel manages its own PanelShell with live props — same pattern.
+              <QuickLinksPanel />
             ) : (
               <PanelShell
                 name={panel.label}
