@@ -102,6 +102,51 @@ describe('QuickLinksPanel', () => {
       expect(anchor).toHaveAttribute('href', 'spotify://')
     })
 
+    it('renders standalone without an external TooltipProvider (panel is self-sufficient)', () => {
+      // Regression: the live app crashed with "Tooltip must be used within
+      // TooltipProvider" because the panel relied on an ancestor provider that
+      // did not exist outside the test harness. Render with PLAIN render (no
+      // renderWithTooltip wrapper) — the panel must provide its own context.
+      mockUseConfig.mockReturnValue({
+        data: {
+          quickLinks: [
+            { label: 'GitHub', url: 'https://github.com' },
+            { label: 'Spotify', url: 'spotify://', icon: 'Music' },
+          ],
+        },
+        isLoading: false,
+        isError: false,
+        refetch: refetchSpy,
+      })
+
+      expect(() => render(<QuickLinksPanel />)).not.toThrow()
+      expect(screen.getByRole('link', { name: 'GitHub' })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Spotify' })).toBeInTheDocument()
+    })
+
+    it('renders the configured Lucide icon as an <svg> (D-07 priority 1, not a monogram)', () => {
+      // Regression: Lucide icons are forwardRef components (typeof "object"),
+      // so a `typeof === "function"` guard rejected every config icon and fell
+      // through to the letter monogram. A config icon must render a real glyph.
+      mockUseConfig.mockReturnValue({
+        data: {
+          quickLinks: [
+            { label: 'Spotify', url: 'spotify://', icon: 'Music' },
+          ],
+        },
+        isLoading: false,
+        isError: false,
+        refetch: refetchSpy,
+      })
+
+      renderWithTooltip(<QuickLinksPanel />)
+
+      const anchor = screen.getByRole('link', { name: 'Spotify' })
+      expect(anchor.querySelector('svg')).not.toBeNull()
+      // Monogram fallback would render the letter "S" instead of an icon
+      expect(anchor.textContent).not.toContain('S')
+    })
+
     it('each tile has aria-label with the link label (D-06)', () => {
       mockUseConfig.mockReturnValue({
         data: {

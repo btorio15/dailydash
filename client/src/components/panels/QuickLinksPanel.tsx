@@ -19,7 +19,7 @@ import type { QuickLink } from '@/lib/api'
 import { PanelShell } from './PanelShell'
 import { QuickLinksSkeleton } from './PanelSkeletons'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
 // ─── URL scheme helper ────────────────────────────────────────────────────────
 
@@ -31,7 +31,13 @@ const isWebUrl = (url: string): boolean => /^https?:\/\//i.test(url)
 /** Resolve a config icon name string to a Lucide component, if valid. */
 function resolveLucideIcon(iconName: string): React.FC<{ style?: React.CSSProperties; 'aria-hidden'?: boolean }> | null {
   const component = (LucideIcons as Record<string, unknown>)[iconName]
-  if (typeof component === 'function') {
+  // Lucide icons are forwardRef components — `typeof` is "object" (with a
+  // react.forward_ref `$$typeof`), not "function". Accept either form so config
+  // icon names like "Music"/"Gamepad2" resolve instead of falling to monogram (D-07).
+  const isRenderable =
+    typeof component === 'function' ||
+    (typeof component === 'object' && component !== null && '$$typeof' in component)
+  if (isRenderable) {
     return component as React.FC<{ style?: React.CSSProperties; 'aria-hidden'?: boolean }>
   }
   return null
@@ -318,18 +324,20 @@ export function QuickLinksPanel() {
             <EmptyBlock />
           ) : (
             // D-08: 4-column icon grid
-            <div
-              role="list"
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(4, 1fr)',
-                gap: 'var(--space-2)',
-              }}
-            >
-              {links.map((link) => (
-                <LinkTile key={link.url} link={link} />
-              ))}
-            </div>
+            <TooltipProvider delayDuration={150}>
+              <div
+                role="list"
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(4, 1fr)',
+                  gap: 'var(--space-2)',
+                }}
+              >
+                {links.map((link) => (
+                  <LinkTile key={link.url} link={link} />
+                ))}
+              </div>
+            </TooltipProvider>
           )}
         </div>
       )}
