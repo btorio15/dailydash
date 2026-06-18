@@ -279,10 +279,15 @@ function EmptyBlock() {
  *   4. Populated — 4-column LinkTile grid (D-08)
  */
 export function QuickLinksPanel() {
-  const { data: config, isLoading, isError, refetch } = useConfig()
+  const { data: config, isLoading, isFetching, isError, refetch } = useConfig()
 
   const links = config?.quickLinks ?? []
   const statusDot: 'primary' | 'unknown' = links.length > 0 ? 'primary' : 'unknown'
+
+  // Mirror the content-fade pattern from Calendar/Agents/Weather panels:
+  // fade content to 60% during manual refresh (isFetching while data is present).
+  const hasData = !isLoading && config != null
+  const contentOpacity = isFetching && hasData ? 0.6 : 1
 
   return (
     <PanelShell
@@ -290,6 +295,7 @@ export function QuickLinksPanel() {
       Icon={Link}
       refreshLabel="Refresh QUICK LINKS"
       isLoading={isLoading}
+      isFetching={isFetching}
       onRefresh={() => void refetch()}
       lastFetchedAt={null}
       statusDot={statusDot}
@@ -297,7 +303,15 @@ export function QuickLinksPanel() {
       {isLoading ? (
         <QuickLinksSkeleton />
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            height: '100%',
+            transition: 'opacity 150ms ease-out',
+            opacity: contentOpacity,
+          }}
+        >
           {isError || !config ? (
             <ErrorBlock onRetry={() => void refetch()} />
           ) : links.length === 0 ? (
