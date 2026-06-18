@@ -36,6 +36,7 @@ import { useWeather } from '@/lib/api'
 import { PanelShell } from './PanelShell'
 import { WeatherSkeleton } from './PanelSkeletons'
 import { Button } from '@/components/ui/button'
+import { FitToBox } from '@/components/layout/FitToBox'
 
 // ─── WMO code → icon + label mapping ─────────────────────────────────────────
 // Source: open-meteo.com/en/docs WMO table (VERIFIED)
@@ -213,33 +214,30 @@ export function WeatherPanel() {
             // No data yet — show nothing (initial state before first fetch completes)
             null
           ) : (
-            /* Populated: fills the panel height, no scroll.
-               Top row = left (time/location/temp) + right (stats); hourly below. */
-            <div
-              aria-label="Weather forecast"
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                height: '100%',
-                gap: 'var(--space-2)',
-                minHeight: 0,
-              }}
-            >
-              {/* ── Top row: left (time/location/temp) + right (stats) ──
-                  overflow:hidden so a short panel never lets this row bleed over
-                  the hourly strip below (it clips cleanly instead of overlapping). */}
+            /* Populated: FitToBox scales the content to always fit the panel —
+               no clipping, no scroll (shrinks even unreadably on tiny windows).
+               The hourly strip (.wx-hourly) is the only element allowed to hide,
+               via a container query at narrow widths. */
+            <FitToBox>
               <div
+                aria-label="Weather forecast"
                 style={{
-                  flex: '1 1 0',
-                  minHeight: 0,
-                  overflow: 'hidden',
                   display: 'flex',
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'flex-start',
+                  flexDirection: 'column',
                   gap: 'var(--space-2)',
+                  containerType: 'inline-size',
                 }}
               >
+                {/* ── Top row: left (time/location/temp) + right (stats) ── */}
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                    gap: 'var(--space-2)',
+                  }}
+                >
                 {/* LEFT: time, location, big temp, condition */}
                 <div
                   style={{
@@ -276,10 +274,11 @@ export function WeatherPanel() {
                     </div>
                   )}
 
-                  {/* Big temperature (rem → scales with the fluid root font) */}
+                  {/* Big temperature (rem → scales with the fluid root font;
+                      FitToBox shrinks further if the panel is short) */}
                   <span
                     style={{
-                      fontSize: '2.4rem',
+                      fontSize: '2.75rem',
                       fontWeight: 700,
                       lineHeight: 1.05,
                       color: 'var(--foreground)',
@@ -354,9 +353,12 @@ export function WeatherPanel() {
                 </div>
               </div>
 
-              {/* ── Bottom: hourly strip, full width, distributed to fit (no scroll) ── */}
+              {/* ── Bottom: hourly strip, full width, distributed to fit (no scroll).
+                  Hidden at narrow panel widths via the .wx-hourly container query
+                  (the one element allowed to disappear on small windows). ── */}
               {hourly.length > 0 && (
                 <div
+                  className="wx-hourly"
                   aria-label="Hourly forecast"
                   style={{
                     display: 'flex',
@@ -407,7 +409,8 @@ export function WeatherPanel() {
                   })}
                 </div>
               )}
-            </div>
+              </div>
+            </FitToBox>
           )}
         </div>
       )}

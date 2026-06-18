@@ -23,7 +23,7 @@ import { PanelShell } from './PanelShell'
 import { AgentsSkeleton } from './PanelSkeletons'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { ScrollArea } from '@/components/ui/scroll-area'
+import { FitToBox } from '@/components/layout/FitToBox'
 
 // ─── Agent state → caption-dot token mapping (UI-SPEC § Caption Dot Logic) ────
 
@@ -398,15 +398,14 @@ export function AgentsPanel() {
           jobs.length === 0 ? (
             <EmptyBlock />
           ) : (
-            /* State 5: Populated — JOBS section label + scrollable list */
-            <>
-              <SectionLabel text="JOBS" />
-              <ScrollArea
-                aria-label="Agent job list"
-                style={{ flex: 1, minHeight: 0 }}
-              >
+            /* State 5: Populated — JOBS list scaled to always fit the panel
+               (FitToBox shrinks it if there are many jobs; never scrolls/clips). */
+            <FitToBox>
+              <div>
+                <SectionLabel text="JOBS" />
                 <ul
                   role="list"
+                  aria-label="Agent job list"
                   style={{
                     listStyle: 'none',
                     padding: 0,
@@ -420,8 +419,8 @@ export function AgentsPanel() {
                     <JobRow key={job.id} job={job} />
                   ))}
                 </ul>
-              </ScrollArea>
-            </>
+              </div>
+            </FitToBox>
           )}
         </div>
       )}

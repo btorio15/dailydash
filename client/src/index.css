@@ -108,7 +108,7 @@
      100dvh layout) so content scales down on small windows instead of clipping,
      and scales up on large displays. Clamped to a sane range. */
   html {
-    font-size: clamp(10px, 0.55vw + 0.95vh, 19px);
+    font-size: clamp(7px, 0.5vw + 1vh, 19px);
   }
 
   body {
@@ -145,6 +145,15 @@
   --color-status-unknown: var(--status-unknown);
   --font-sans: var(--font-sans);
   --radius: var(--radius);
+}
+
+/* Weather hourly strip: hide on narrow weather panels (the one element allowed to
+   disappear on small windows). The weather content sets `container-type: inline-size`,
+   so this fires on the panel's own width, not the viewport. */
+@container (max-width: 280px) {
+  .wx-hourly {
+    display: none !important;
+  }
 }
 
 /* CSS-native shimmer keyframe for skeleton loading states (D-10) */
