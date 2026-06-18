@@ -12,6 +12,7 @@ import { emailModifyRoute } from './routes/email-modify.js'
 import { emailPinRoute } from './routes/email-pin.js'
 import { labelsRoute } from './routes/labels.js'
 import { calendarRoute } from './routes/calendar.js'
+import { weatherRoute } from './routes/weather.js'
 
 export const app = new Hono()
 
@@ -35,5 +36,6 @@ app.route('/', emailModifyRoute)
 app.route('/', emailPinRoute)
 app.route('/api', labelsRoute)
 app.route('/api', calendarRoute)
+app.route('/api', weatherRoute)
 
 export default app
