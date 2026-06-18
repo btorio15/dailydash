@@ -55,12 +55,12 @@ function Monogram({ label }: { label: string }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        width: '20px',
-        height: '20px',
+        width: '32px',
+        height: '32px',
         borderRadius: 'var(--radius-sm)',
         background: 'var(--muted)',
         color: 'var(--muted-foreground)',
-        fontSize: 'var(--text-label)',
+        fontSize: 'var(--text-body)',
         fontWeight: 600,
         lineHeight: 1,
         flexShrink: 0,
@@ -88,9 +88,9 @@ function FaviconIcon({ url, label }: { url: string; label: string }) {
       src={faviconSrc}
       alt=""
       aria-hidden={true}
-      width={20}
-      height={20}
-      style={{ flexShrink: 0 }}
+      width={28}
+      height={28}
+      style={{ flexShrink: 0, borderRadius: 'var(--radius-sm)' }}
       onError={(e) => {
         // Replace broken img with monogram sibling — hide the img first
         const img = e.currentTarget
@@ -105,12 +105,12 @@ function FaviconIcon({ url, label }: { url: string; label: string }) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: '20px',
-            height: '20px',
+            width: '28px',
+            height: '28px',
             borderRadius: 'var(--radius-sm)',
             background: 'var(--muted)',
             color: 'var(--muted-foreground)',
-            fontSize: 'var(--text-label)',
+            fontSize: 'var(--text-body)',
             fontWeight: '600',
             lineHeight: '1',
             flexShrink: '0',
@@ -129,7 +129,7 @@ function LinkIcon({ link }: { link: QuickLink }) {
   if (link.icon) {
     const LucideIcon = resolveLucideIcon(link.icon)
     if (LucideIcon) {
-      return <LucideIcon style={{ width: '20px', height: '20px', flexShrink: 0 }} aria-hidden={true} />
+      return <LucideIcon style={{ width: '32px', height: '32px', flexShrink: 0 }} aria-hidden={true} />
     }
   }
 
@@ -323,14 +323,15 @@ export function QuickLinksPanel() {
           ) : links.length === 0 ? (
             <EmptyBlock />
           ) : (
-            // D-08: 4-column icon grid
+            // D-08: compact auto-fill icon grid — small tiles, large glyphs
             <TooltipProvider delayDuration={150}>
               <div
                 role="list"
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(4, 1fr)',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(56px, 1fr))',
                   gap: 'var(--space-2)',
+                  alignContent: 'start',
                 }}
               >
                 {links.map((link) => (

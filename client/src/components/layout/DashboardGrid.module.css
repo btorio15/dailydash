@@ -6,49 +6,81 @@
  *   - Height: 100dvh — no vertical scroll
  *   - Gap + padding: var(--space-6) (24px)
  *
- * Column layout (UI-SPEC):
- *   col1 = Uptime[1×2] over Agents[1×1]
- *   col2 = Email[1×2] over Notes[1×1]
- *   col3 = Weather[1×1] over Calendar[1×1] over QuickLinks[1×1]
+ * Column layout (explicit areas):
+ *   col1 = Uptime[1×1] over Notes[1×2 — taller]
+ *   col2 = Email[1×2] over Calendar[1×1]
+ *   col3 = Weather[1×1] over Agents[1×1] over QuickLinks[1×1]
+ *
+ * Uptime is a single row (few monitors) so Notes gets the extra vertical
+ * space below it and shows more projects without scrolling.
  */
 
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  grid-auto-rows: minmax(0, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    'uptime email    weather'
+    'notes  email    agents'
+    'notes  calendar quicklinks';
   gap: var(--space-6);
   padding: var(--space-6);
   height: 100dvh;
   box-sizing: border-box;
 }
 
-/* Tall panels: span 2 rows (Uptime in col1, Email in col2) */
 .panelUptime {
-  grid-row: span 2;
+  grid-area: uptime;
   min-height: 0;
   min-width: 0;
 }
 
 .panelEmail {
-  grid-row: span 2;
+  grid-area: email;
   min-height: 0;
   min-width: 0;
 }
 
-/* Standard single-row panels */
-.panelWeather,
-.panelAgents,
-.panelNotes,
-.panelCalendar,
+.panelNotes {
+  grid-area: notes;
+  min-height: 0;
+  min-width: 0;
+}
+
+.panelWeather {
+  grid-area: weather;
+  min-height: 0;
+  min-width: 0;
+}
+
+.panelAgents {
+  grid-area: agents;
+  min-height: 0;
+  min-width: 0;
+}
+
+.panelCalendar {
+  grid-area: calendar;
+  min-height: 0;
+  min-width: 0;
+}
+
 .panelQuicklinks {
+  grid-area: quicklinks;
   min-height: 0;
   min-width: 0;
 }
 
-/* Responsive: 2 columns at tablet width */
+/* Responsive: 2 columns at tablet width — fall back to auto-flow (areas reset) */
 @media (max-width: 1023px) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
+    grid-template-areas: none;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  .panelEmail,
+  .panelNotes {
+    grid-row: span 2;
   }
 }
 
@@ -56,6 +88,11 @@
 @media (max-width: 767px) {
   .grid {
     grid-template-columns: 1fr;
+    grid-template-areas: none;
     height: auto;
+  }
+  .panelEmail,
+  .panelNotes {
+    grid-row: auto;
   }
 }

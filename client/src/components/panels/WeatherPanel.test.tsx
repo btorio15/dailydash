@@ -22,15 +22,16 @@ import { useWeather } from '@/lib/api'
 
 const mockUseWeather = useWeather as ReturnType<typeof vi.fn>
 
-/** Minimal WeatherData for populated state */
+/** Minimal WeatherData for populated state — includes new fields */
 const MOCK_WEATHER_DATA = {
-  current: { temp: 63.2, code: 1 },
-  daily: { tempMax: 72.4, tempMin: 54.2, code: 1 },
+  current: { temp: 63.2, code: 1, feelsLike: 61.0, humidity: 72, wind: 8.5 },
+  daily: { tempMax: 72.4, tempMin: 54.2, code: 1, precipProb: 20 },
   hourly: [
     { time: '2026-06-17T10:00', temp: 63.0, code: 1 },
     { time: '2026-06-17T11:00', temp: 65.0, code: 1 },
     { time: '2026-06-17T12:00', temp: 67.0, code: 3 },
   ],
+  location: 'Mountain View, California',
 }
 
 beforeEach(() => {
@@ -107,6 +108,112 @@ describe('WeatherPanel — render states', () => {
     // High and low should appear (72° and 54°)
     expect(screen.getByText(/72°/)).toBeDefined()
     expect(screen.getByText(/54°/)).toBeDefined()
+  })
+
+  it('renders "Feels like" when data is populated', async () => {
+    mockUseWeather.mockReturnValue({
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      data: {
+        data: MOCK_WEATHER_DATA,
+        lastFetchedAt: new Date().toISOString(),
+        error: null,
+      },
+      refetch: vi.fn(),
+    })
+    const { WeatherPanel } = await import('./WeatherPanel')
+    render(<WeatherPanel />)
+    // feelsLike 61.0 → Math.round = 61
+    expect(screen.getByText(/Feels like 61°/i)).toBeDefined()
+  })
+
+  it('renders humidity chip when data is populated', async () => {
+    mockUseWeather.mockReturnValue({
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      data: {
+        data: MOCK_WEATHER_DATA,
+        lastFetchedAt: new Date().toISOString(),
+        error: null,
+      },
+      refetch: vi.fn(),
+    })
+    const { WeatherPanel } = await import('./WeatherPanel')
+    render(<WeatherPanel />)
+    // humidity 72 → "72%"
+    expect(screen.getByText(/72%/)).toBeDefined()
+  })
+
+  it('renders wind chip when data is populated', async () => {
+    mockUseWeather.mockReturnValue({
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      data: {
+        data: MOCK_WEATHER_DATA,
+        lastFetchedAt: new Date().toISOString(),
+        error: null,
+      },
+      refetch: vi.fn(),
+    })
+    const { WeatherPanel } = await import('./WeatherPanel')
+    render(<WeatherPanel />)
+    // wind 8.5 → Math.round = 9, label "9 mph"
+    expect(screen.getByText(/9 mph/i)).toBeDefined()
+  })
+
+  it('renders precipitation chip when data is populated', async () => {
+    mockUseWeather.mockReturnValue({
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      data: {
+        data: MOCK_WEATHER_DATA,
+        lastFetchedAt: new Date().toISOString(),
+        error: null,
+      },
+      refetch: vi.fn(),
+    })
+    const { WeatherPanel } = await import('./WeatherPanel')
+    render(<WeatherPanel />)
+    // precipProb 20 → "20%"
+    expect(screen.getByText(/20%/)).toBeDefined()
+  })
+
+  it('renders location label when location is set', async () => {
+    mockUseWeather.mockReturnValue({
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      data: {
+        data: MOCK_WEATHER_DATA,
+        lastFetchedAt: new Date().toISOString(),
+        error: null,
+      },
+      refetch: vi.fn(),
+    })
+    const { WeatherPanel } = await import('./WeatherPanel')
+    render(<WeatherPanel />)
+    expect(screen.getByText(/Mountain View, California/i)).toBeDefined()
+  })
+
+  it('omits location label when location is null', async () => {
+    mockUseWeather.mockReturnValue({
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      data: {
+        data: { ...MOCK_WEATHER_DATA, location: null },
+        lastFetchedAt: new Date().toISOString(),
+        error: null,
+      },
+      refetch: vi.fn(),
+    })
+    const { WeatherPanel } = await import('./WeatherPanel')
+    render(<WeatherPanel />)
+    expect(screen.queryByText(/Mountain View/)).toBeNull()
   })
 
   it('renders at least one hourly strip entry when data is populated (D-01)', async () => {

@@ -19,12 +19,13 @@ type WeatherBody = PanelResponse<WeatherData>
 
 /** Minimal WeatherData for success responses */
 const MOCK_WEATHER_DATA: WeatherData = {
-  current: { temp: 63.2, code: 1 },
-  daily: { tempMax: 72.4, tempMin: 54.2, code: 1 },
+  current: { temp: 63.2, code: 1, feelsLike: 61.0, humidity: 72, wind: 8.5 },
+  daily: { tempMax: 72.4, tempMin: 54.2, code: 1, precipProb: 20 },
   hourly: [
     { time: '2026-06-17T10:00', temp: 63.0, code: 1 },
     { time: '2026-06-17T11:00', temp: 65.0, code: 1 },
   ],
+  location: 'Mountain View, California',
 }
 
 let tempDir: string

@@ -1,8 +1,5 @@
 /**
- * server/providers/weather.test.ts — RED stubs for WX-01, WX-02.
- *
- * These tests will FAIL with "Cannot find module './weather.js'" until Plan 05-01
- * implements server/providers/weather.ts.
+ * server/providers/weather.test.ts — Tests for WX-01, WX-02 + extended fields.
  *
  * Covers:
  *   WX-01: WeatherProvider fetches from ip-api.com then open-meteo (no config override)
@@ -10,6 +7,8 @@
  *   WX-01+02: getOrFetch returns cached data within TTL (fetch called once)
  *   WX-01: Geo-IP failure throws (no hardcoded-city fallback, D-05)
  *   WX-02: hourly array ≤ 12 entries starting at/after current.time (Pitfall 2)
+ *   NEW: feelsLike, humidity, wind in current; precipProb in daily; location label
+ *   NEW: open-meteo URL includes new params
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -18,12 +17,14 @@ import { join } from 'node:path'
 
 // ─── Mock data ────────────────────────────────────────────────────────────────
 
-/** Minimal ip-api.com success response */
+/** Minimal ip-api.com success response — includes city/regionName for location label */
 const GEO_RESPONSE = {
   status: 'success',
   lat: 37.42,
   lon: -122.06,
   timezone: 'America/Los_Angeles',
+  city: 'Mountain View',
+  regionName: 'California',
 }
 
 /** Minimal open-meteo success response with hourly data starting at midnight */
@@ -47,6 +48,9 @@ function makeOpenMeteoResponse(currentTime = '2026-06-17T10:00') {
       time: currentTime,
       temperature_2m: 63.2,
       weather_code: 1,
+      apparent_temperature: 61.0,
+      relative_humidity_2m: 72,
+      wind_speed_10m: 8.5,
     },
     hourly: {
       time: times,
@@ -58,6 +62,7 @@ function makeOpenMeteoResponse(currentTime = '2026-06-17T10:00') {
       temperature_2m_max: [72.4, 68.1],
       temperature_2m_min: [54.2, 52.8],
       weather_code: [1, 3],
+      precipitation_probability_max: [20, 45],
     },
   }
 }
@@ -87,7 +92,7 @@ beforeEach(async () => {
   vi.resetModules()
   // Reset the loadConfig mock to no-location default before each test
   const { loadConfig } = await import('../config/loader.js')
-  vi.mocked(loadConfig).mockReturnValue({ quickLinks: [], location: undefined } as ReturnType<typeof loadConfig>)
+  vi.mocked(loadConfig).mockReturnValue({ quickLinks: [], location: undefined } as unknown as ReturnType<typeof loadConfig>)
 })
 
 afterEach(() => {
@@ -113,12 +118,20 @@ describe('WeatherProvider — ip-api → open-meteo flow (no config override)', 
     expect(String(firstCall[0])).toContain('ip-api.com')
     expect(String(secondCall[0])).toContain('open-meteo.com')
 
-    // WeatherData shape
+    // WeatherData shape — existing fields
     expect(data.current.temp).toBeCloseTo(63.2, 1)
     expect(data.current.code).toBe(1)
     expect(data.daily.tempMax).toBeCloseTo(72.4, 1)
     expect(data.daily.tempMin).toBeCloseTo(54.2, 1)
     expect(Array.isArray(data.hourly)).toBe(true)
+    // New fields: feelsLike, humidity, wind
+    expect(data.current.feelsLike).toBeCloseTo(61.0, 1)
+    expect(data.current.humidity).toBe(72)
+    expect(data.current.wind).toBeCloseTo(8.5, 1)
+    // New field: precipProb
+    expect(data.daily.precipProb).toBe(20)
+    // Location label from ip-api city + regionName
+    expect(data.location).toBe('Mountain View, California')
   })
 })
 
@@ -128,7 +141,7 @@ describe('WeatherProvider — config location override (D-04)', () => {
     vi.mocked(loadConfig).mockReturnValue({
       quickLinks: [],
       location: { lat: 40.71, lng: -74.01 },
-    } as ReturnType<typeof loadConfig>)
+    } as unknown as ReturnType<typeof loadConfig>)
 
     const fetchSpy = vi.spyOn(global, 'fetch')
       .mockResolvedValueOnce(mockResponse(makeOpenMeteoResponse())) // open-meteo only
@@ -139,6 +152,22 @@ describe('WeatherProvider — config location override (D-04)', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1)
     expect(String(fetchSpy.mock.calls[0][0])).toContain('open-meteo.com')
     expect(String(fetchSpy.mock.calls[0][0])).not.toContain('ip-api.com')
+  })
+
+  it('sets location to null when config.location.lat/lng are set (no ip-api call)', async () => {
+    const { loadConfig } = await import('../config/loader.js')
+    vi.mocked(loadConfig).mockReturnValue({
+      quickLinks: [],
+      location: { lat: 40.71, lng: -74.01 },
+    } as unknown as ReturnType<typeof loadConfig>)
+
+    vi.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(mockResponse(makeOpenMeteoResponse()))
+
+    const { weatherProvider } = await import('./weather.js')
+    const data = await weatherProvider.fetch()
+
+    expect(data.location).toBeNull()
   })
 })
 
@@ -173,6 +202,85 @@ describe('WeatherProvider — Geo-IP failure (D-05)', () => {
 
     const { weatherProvider } = await import('./weather.js')
     await expect(weatherProvider.fetch()).rejects.toThrow('Geo-IP lookup failed')
+  })
+})
+
+describe('WeatherProvider — open-meteo URL params', () => {
+  it('includes new current params (apparent_temperature, relative_humidity_2m, wind_speed_10m) in URL', async () => {
+    const fetchSpy = vi.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(mockResponse(GEO_RESPONSE))
+      .mockResolvedValueOnce(mockResponse(makeOpenMeteoResponse()))
+
+    const { weatherProvider } = await import('./weather.js')
+    await weatherProvider.fetch()
+
+    const openMeteoUrl = String(fetchSpy.mock.calls[1][0])
+    expect(openMeteoUrl).toContain('apparent_temperature')
+    expect(openMeteoUrl).toContain('relative_humidity_2m')
+    expect(openMeteoUrl).toContain('wind_speed_10m')
+  })
+
+  it('includes precipitation_probability_max in daily param', async () => {
+    const fetchSpy = vi.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(mockResponse(GEO_RESPONSE))
+      .mockResolvedValueOnce(mockResponse(makeOpenMeteoResponse()))
+
+    const { weatherProvider } = await import('./weather.js')
+    await weatherProvider.fetch()
+
+    const openMeteoUrl = String(fetchSpy.mock.calls[1][0])
+    expect(openMeteoUrl).toContain('precipitation_probability_max')
+  })
+
+  it('includes wind_speed_unit=mph in URL', async () => {
+    const fetchSpy = vi.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(mockResponse(GEO_RESPONSE))
+      .mockResolvedValueOnce(mockResponse(makeOpenMeteoResponse()))
+
+    const { weatherProvider } = await import('./weather.js')
+    await weatherProvider.fetch()
+
+    const openMeteoUrl = String(fetchSpy.mock.calls[1][0])
+    expect(openMeteoUrl).toContain('wind_speed_unit=mph')
+  })
+})
+
+describe('WeatherProvider — ip-api URL includes city/regionName fields', () => {
+  it('requests city and regionName from ip-api', async () => {
+    const fetchSpy = vi.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(mockResponse(GEO_RESPONSE))
+      .mockResolvedValueOnce(mockResponse(makeOpenMeteoResponse()))
+
+    const { weatherProvider } = await import('./weather.js')
+    await weatherProvider.fetch()
+
+    const ipApiUrl = String(fetchSpy.mock.calls[0][0])
+    expect(ipApiUrl).toContain('city')
+    expect(ipApiUrl).toContain('regionName')
+  })
+})
+
+describe('WeatherProvider — null precipProb coercion', () => {
+  it('coerces null precipitation_probability_max to 0', async () => {
+    const wxWithNullPrecip = {
+      ...makeOpenMeteoResponse(),
+      daily: {
+        time: ['2026-06-17', '2026-06-18'],
+        temperature_2m_max: [72.4, 68.1],
+        temperature_2m_min: [54.2, 52.8],
+        weather_code: [1, 3],
+        precipitation_probability_max: [null, 45],
+      },
+    }
+
+    vi.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(mockResponse(GEO_RESPONSE))
+      .mockResolvedValueOnce(mockResponse(wxWithNullPrecip))
+
+    const { weatherProvider } = await import('./weather.js')
+    const data = await weatherProvider.fetch()
+
+    expect(data.daily.precipProb).toBe(0)
   })
 })
 

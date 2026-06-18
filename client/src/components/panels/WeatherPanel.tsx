@@ -7,6 +7,12 @@
  *
  * States: loading → WeatherSkeleton | error → ErrorBlock + Retry | populated → forecast
  * Error: "Could not load WEATHER" + "Retry Connection" (D-05 — no hardcoded-city fallback)
+ *
+ * Layout (populated state): flex column with space-between so panel fills height top→bottom:
+ *   1. Location label (muted, omitted when null)
+ *   2. Current block: big temp + condition icon/label + "Feels like" + H/L
+ *   3. Detail row: Humidity · Wind · Precip chips
+ *   4. Hourly strip (12h, horizontal scroll)
  */
 import {
   AlertCircle,
@@ -18,7 +24,11 @@ import {
   CloudRain,
   CloudSnow,
   CloudSun,
+  Droplets,
+  MapPin,
   Sun,
+  Umbrella,
+  Wind,
   type LucideIcon,
 } from 'lucide-react'
 import { useWeather } from '@/lib/api'
@@ -155,6 +165,7 @@ export function WeatherPanel() {
   const current = resp?.data?.current ?? null
   const daily = resp?.data?.daily ?? null
   const hourly = resp?.data?.hourly ?? []
+  const location = resp?.data?.location ?? null
   const lastFetchedAt = resp?.lastFetchedAt ?? null
   const responseError = resp?.error ?? null
 
@@ -194,18 +205,45 @@ export function WeatherPanel() {
             // No data yet — show nothing (initial state before first fetch completes)
             null
           ) : (
-            <ScrollArea aria-label="Weather forecast" style={{ flex: 1, minHeight: 0 }}>
-              {/* Current conditions: big temp + condition icon + label */}
+            /* Populated: flex column filling full panel height, space-between so no dead space */
+            <div
+              aria-label="Weather forecast"
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                height: '100%',
+                gap: 'var(--space-3)',
+              }}
+            >
+              {/* ── Top: location + current conditions ── */}
               <div
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   gap: 'var(--space-1)',
-                  paddingBottom: 'var(--space-3)',
                   paddingTop: 'var(--space-2)',
                 }}
               >
+                {/* Location label — omit when null (config lat/lng path) */}
+                {location && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      color: 'var(--muted-foreground)',
+                    }}
+                  >
+                    <MapPin
+                      style={{ width: '11px', height: '11px', flexShrink: 0 }}
+                      aria-hidden="true"
+                    />
+                    <span style={{ fontSize: 'var(--text-label)' }}>{location}</span>
+                  </div>
+                )}
+
                 {/* Big temperature */}
                 <span
                   style={{
@@ -240,7 +278,15 @@ export function WeatherPanel() {
                   )
                 })()}
 
-                {/* Today high and low (WX-02) */}
+                {/* Feels like + Today high/low (WX-02) */}
+                <span
+                  style={{
+                    fontSize: 'var(--text-label)',
+                    color: 'var(--muted-foreground)',
+                  }}
+                >
+                  Feels like {Math.round(current.feelsLike)}°
+                </span>
                 {daily && (
                   <span
                     style={{
@@ -253,60 +299,121 @@ export function WeatherPanel() {
                 )}
               </div>
 
-              {/* ~12h hourly strip */}
-              {hourly.length > 0 && (
+              {/* ── Middle: detail chips row ── */}
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  gap: 'var(--space-3)',
+                  flexWrap: 'wrap',
+                }}
+              >
+                {/* Humidity */}
                 <div
                   style={{
                     display: 'flex',
-                    gap: 'var(--space-2)',
-                    overflowX: 'auto',
-                    paddingBottom: 'var(--space-1)',
-                    borderTop: '1px solid var(--border)',
-                    paddingTop: 'var(--space-2)',
+                    alignItems: 'center',
+                    gap: '4px',
+                    color: 'var(--muted-foreground)',
                   }}
                 >
-                  {hourly.map((entry) => {
-                    const { Icon: HourIcon } = getCondition(entry.code)
-                    return (
-                      <div
-                        key={entry.time}
-                        style={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          alignItems: 'center',
-                          gap: '2px',
-                          flexShrink: 0,
-                          minWidth: '36px',
-                        }}
-                      >
-                        <span
-                          style={{
-                            fontSize: 'var(--text-label)',
-                            color: 'var(--muted-foreground)',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {formatHour(entry.time)}
-                        </span>
-                        <HourIcon
-                          style={{ width: '12px', height: '12px', color: 'var(--muted-foreground)', flexShrink: 0 }}
-                          aria-hidden="true"
-                        />
-                        <span
-                          style={{
-                            fontSize: 'var(--text-label)',
-                            color: 'var(--foreground)',
-                            fontWeight: 500,
-                          }}
-                        >
-                          {Math.round(entry.temp)}°
-                        </span>
-                      </div>
-                    )
-                  })}
+                  <Droplets
+                    style={{ width: '12px', height: '12px', flexShrink: 0 }}
+                    aria-hidden="true"
+                  />
+                  <span style={{ fontSize: 'var(--text-label)' }}>{Math.round(current.humidity)}%</span>
                 </div>
+
+                {/* Wind */}
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    color: 'var(--muted-foreground)',
+                  }}
+                >
+                  <Wind
+                    style={{ width: '12px', height: '12px', flexShrink: 0 }}
+                    aria-hidden="true"
+                  />
+                  <span style={{ fontSize: 'var(--text-label)' }}>{Math.round(current.wind)} mph</span>
+                </div>
+
+                {/* Precipitation probability */}
+                {daily && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      color: 'var(--muted-foreground)',
+                    }}
+                  >
+                    <Umbrella
+                      style={{ width: '12px', height: '12px', flexShrink: 0 }}
+                      aria-hidden="true"
+                    />
+                    <span style={{ fontSize: 'var(--text-label)' }}>{daily.precipProb}%</span>
+                  </div>
+                )}
+              </div>
+
+              {/* ── Bottom: ~12h hourly strip ── */}
+              {hourly.length > 0 && (
+                <ScrollArea orientation="horizontal" aria-label="Hourly forecast">
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: 'var(--space-2)',
+                      paddingBottom: 'var(--space-1)',
+                      borderTop: '1px solid var(--border)',
+                      paddingTop: 'var(--space-2)',
+                    }}
+                  >
+                    {hourly.map((entry) => {
+                      const { Icon: HourIcon } = getCondition(entry.code)
+                      return (
+                        <div
+                          key={entry.time}
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            gap: '2px',
+                            flexShrink: 0,
+                            minWidth: '36px',
+                          }}
+                        >
+                          <span
+                            style={{
+                              fontSize: 'var(--text-label)',
+                              color: 'var(--muted-foreground)',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {formatHour(entry.time)}
+                          </span>
+                          <HourIcon
+                            style={{ width: '12px', height: '12px', color: 'var(--muted-foreground)', flexShrink: 0 }}
+                            aria-hidden="true"
+                          />
+                          <span
+                            style={{
+                              fontSize: 'var(--text-label)',
+                              color: 'var(--foreground)',
+                              fontWeight: 500,
+                            }}
+                          >
+                            {Math.round(entry.temp)}°
+                          </span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </ScrollArea>
               )}
-            </ScrollArea>
+            </div>
           )}
         </div>
       )}

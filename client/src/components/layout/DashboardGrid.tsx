@@ -94,7 +94,8 @@ export function DashboardGrid({ isLoading = false }: DashboardGridProps) {
             key={panel.id}
             className={panelClass}
             style={{
-              gridRow: panel.rowSpan === 2 ? 'span 2' : undefined,
+              // Placement (row/col spans) is owned by DashboardGrid.module.css
+              // grid-template-areas — see .panelUptime/.panelNotes etc.
               height: '100%',
             }}
             // data-panel-id accessible for tests and debugging

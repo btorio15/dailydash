@@ -644,9 +644,22 @@ export function useCalendar() {
  * (presentational transform per Architectural Responsibility Map).
  */
 export interface WeatherDataClient {
-  current: { temp: number; code: number }
-  daily: { tempMax: number; tempMin: number; code: number }
+  current: {
+    temp: number
+    code: number
+    feelsLike: number
+    humidity: number
+    wind: number
+  }
+  daily: {
+    tempMax: number
+    tempMin: number
+    code: number
+    precipProb: number
+  }
   hourly: Array<{ time: string; temp: number; code: number }>
+  /** Display-only location label or null when config lat/lng is used */
+  location: string | null
 }
 
 /** Client-side mirror of PanelResponse<WeatherData> */
