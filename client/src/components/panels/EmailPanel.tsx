@@ -300,8 +300,22 @@ function formatEmailTime(internalDate: string): string {
  */
 function extractSenderName(from: string): string {
   const match = from.match(/^([^<]+)</)
-  if (match) return match[1].trim()
-  return from.split('@')[0]?.trim() ?? from
+  const raw = match ? match[1].trim() : (from.split('@')[0]?.trim() ?? from)
+  // Strip a single pair of wrapping quotes from quoted display names
+  // (e.g. "ANA (ALL NIPPON AIRWAYS)") while preserving inner apostrophes (DICK'S).
+  return raw.replace(/^["'](.*)["']$/, '$1').trim()
+}
+
+/**
+ * Decode HTML entities in untrusted Gmail text (snippets are HTML-escaped, so raw
+ * `&#39;`/`&amp;` would otherwise render literally). Safe: the value is read as text
+ * from a detached <textarea> and never injected into the live DOM (keeps T-04-17).
+ */
+function decodeHtmlEntities(s: string): string {
+  if (!s) return s
+  const el = document.createElement('textarea')
+  el.innerHTML = s
+  return el.value
 }
 
 // ─── Email row ───────────────────────────────────────────────────────────────
@@ -425,7 +439,7 @@ function EmailRow({ email, onArchive, onMarkRead, onApplyLabel, onPin, onUnpin, 
               overflowWrap: 'anywhere',
             }}
           >
-            {email.subject}
+            {decodeHtmlEntities(email.subject)}
           </span>
           {/* Snippet — wraps below subject, clamped to 2 lines for density. R3 */}
           {email.snippet && (
@@ -442,7 +456,7 @@ function EmailRow({ email, onArchive, onMarkRead, onApplyLabel, onPin, onUnpin, 
                 overflowWrap: 'anywhere',
               }}
             >
-              {email.snippet}
+              {decodeHtmlEntities(email.snippet)}
             </span>
           )}
         </div>
@@ -463,7 +477,9 @@ function EmailRow({ email, onArchive, onMarkRead, onApplyLabel, onPin, onUnpin, 
             gap: 'var(--space-1)',
             padding: 'var(--space-1)',
             borderRadius: 'var(--radius-sm)',
-            background: 'var(--accent)',
+            background: 'var(--popover)',
+            border: '1px solid var(--border)',
+            boxShadow: 'var(--shadow-panel)',
             opacity: showActions ? 1 : 0,
             pointerEvents: showActions ? 'auto' : 'none',
             transition: 'opacity 120ms ease-out',
