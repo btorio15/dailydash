@@ -47,8 +47,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Weather
 
-- [ ] **WX-01**: User sees current temperature and conditions for their auto-detected location
-- [ ] **WX-02**: User sees today's high and low
+- [x] **WX-01**: User sees current temperature and conditions for their auto-detected location
+- [x] **WX-02**: User sees today's high and low
 
 ### Calendar
 
@@ -148,8 +148,8 @@ Which phases cover which requirements. Populated during roadmap creation.
 | EM-04 | Phase 4 | Complete |
 | EM-05 | Phase 4 | Complete |
 | CL-01 | Phase 4 | Complete |
-| WX-01 | Phase 5 | Pending |
-| WX-02 | Phase 5 | Pending |
+| WX-01 | Phase 5 | Complete |
+| WX-02 | Phase 5 | Complete |
 | QL-01 | Phase 5 | Pending |
 
 **Coverage:**

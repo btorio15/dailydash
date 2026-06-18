@@ -177,7 +177,7 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 05-01-PLAN.md — Weather slice: WeatherProvider (ip-api→open-meteo, 10-min cache, config location override) + GET /api/weather + useWeather + WeatherPanel (current temp + condition + hi/lo + ~12h strip, WMO→Lucide, error/Retry) + grid dispatch (WX-01, WX-02)
+- [x] 05-01-PLAN.md — Weather slice: WeatherProvider (ip-api→open-meteo, 10-min cache, config location override) + GET /api/weather + useWeather + WeatherPanel (current temp + condition + hi/lo + ~12h strip, WMO→Lucide, error/Retry) + grid dispatch (WX-01, WX-02)
 
 **Wave 2** *(blocked on Wave 1 — shares app.ts/api.ts/DashboardGrid)*
 
@@ -200,4 +200,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Uptime Panel | 5/5 | Complete   | 2026-06-16 |
 | 3. Filesystem Panels | 5/5 | Complete   | 2026-06-17 |
 | 4. Google OAuth + Email + Calendar | 6/6 | Complete   | 2026-06-17 |
-| 5. Weather, Quick Links + Polish | 0/3 | Not started | - |
+| 5. Weather, Quick Links + Polish | 1/3 | In Progress|  |
