@@ -33,7 +33,6 @@ import { useWeather } from '@/lib/api'
 import { PanelShell } from './PanelShell'
 import { WeatherSkeleton } from './PanelSkeletons'
 import { Button } from '@/components/ui/button'
-import { FitToBox } from '@/components/layout/FitToBox'
 
 // ─── WMO code → icon + label mapping ─────────────────────────────────────────
 // Source: open-meteo.com/en/docs WMO table (VERIFIED)
@@ -291,19 +290,20 @@ export function WeatherPanel() {
             // No data yet — show nothing (initial state before first fetch completes)
             null
           ) : (
-            /* Populated: daily-info panel. Left = big clock + location; right =
-               current temp + condition + H/L; below = rain outlook blurb that
-               fills the space. FitToBox guarantees it fits (no clip/scroll). */
-            <FitToBox>
-              <div
-                aria-label="Weather forecast"
-                style={{
-                  flex: '1 0 auto',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 'var(--space-3)',
-                }}
-              >
+            /* Populated: daily-info panel as 3 divisions — time+location pinned
+               top-left, temp details pinned top-right, rain blurb pinned to the
+               bottom. justify-content: space-between fills the middle. Full-height
+               flex (no transform) so width always fills — no right-side gap. */
+            <div
+              aria-label="Weather forecast"
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                height: '100%',
+                gap: 'var(--space-2)',
+              }}
+            >
                 {/* ── Top row: left (big clock + location) + right (temp + H/L) ── */}
                 <div
                   style={{
@@ -319,7 +319,7 @@ export function WeatherPanel() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
                     <span
                       style={{
-                        fontSize: '2.5rem',
+                        fontSize: '2.9rem',
                         fontWeight: 700,
                         lineHeight: 1.05,
                         letterSpacing: '-0.02em',
@@ -365,7 +365,7 @@ export function WeatherPanel() {
                       textAlign: 'right',
                     }}
                   >
-                    <span style={{ fontSize: '1.6rem', fontWeight: 600, lineHeight: 1, color: 'var(--foreground)' }}>
+                    <span style={{ fontSize: '2.1rem', fontWeight: 700, lineHeight: 1, color: 'var(--foreground)' }}>
                       {Math.round(current.temp)}°
                     </span>
                     {(() => {
@@ -392,11 +392,11 @@ export function WeatherPanel() {
                     <div
                       aria-label="Rain outlook"
                       style={{
-                        flex: '1 0 auto',
+                        flexShrink: 0,
                         display: 'flex',
                         alignItems: 'center',
                         gap: 'var(--space-2)',
-                        padding: 'var(--space-4)',
+                        padding: 'var(--space-3)',
                         borderRadius: 'var(--radius)',
                         // Mix with transparent (not var(--card)) — card has hue 0, and
                         // oklch hue-interpolation would drag a green tint toward pink.
@@ -404,7 +404,7 @@ export function WeatherPanel() {
                         border: `1px solid color-mix(in oklch, ${color} 28%, transparent)`,
                       }}
                     >
-                      <OutIcon style={{ width: '1.6rem', height: '1.6rem', color, flexShrink: 0 }} aria-hidden="true" />
+                      <OutIcon style={{ width: '1.4rem', height: '1.4rem', color, flexShrink: 0 }} aria-hidden="true" />
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '1px', minWidth: 0 }}>
                         <span style={{ fontSize: 'var(--text-body)', fontWeight: 600, color: 'var(--foreground)' }}>
                           {headline}
@@ -416,8 +416,7 @@ export function WeatherPanel() {
                     </div>
                   )
                 })()}
-              </div>
-            </FitToBox>
+            </div>
           )}
         </div>
       )}
