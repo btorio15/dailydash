@@ -19,7 +19,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Uptime Panel** - Core value delivered end-to-end: live monitor status + "since last opened" digest (completed 2026-06-16)
 - [x] **Phase 3: Filesystem Panels** - Agents and Project Notes panels using only the local filesystem (completed 2026-06-17)
 - [x] **Phase 4: Google OAuth + Email + Calendar** - Highest-risk phase: OAuth flow, Gmail triage, Calendar events (completed 2026-06-17)
-- [ ] **Phase 5: Weather, Quick Links + Polish** - Remaining panels and full dashboard layout polish
+- [x] **Phase 5: Weather, Quick Links + Polish** - Remaining panels and full dashboard layout polish (completed 2026-06-19)
 
 ## Phase Details
 
@@ -185,7 +185,7 @@ Plans:
 
 **Wave 3** *(blocked on Waves 1-2)*
 
-- [ ] 05-03-PLAN.md — Polish + UAT: cohesion audit/token pass on both new panels (D-14) + Playwright MCP UAT verifying all 7 panels and SC1/SC2/SC3 with blocking human sign-off (WX-01, WX-02, QL-01)
+- [x] 05-03-PLAN.md — Polish + UAT: cohesion audit/token pass on both new panels (D-14) + Playwright MCP UAT verifying all 7 panels and SC1/SC2/SC3 with blocking human sign-off (WX-01, WX-02, QL-01)
 
 **UI hint**: yes
 
@@ -200,4 +200,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Uptime Panel | 5/5 | Complete   | 2026-06-16 |
 | 3. Filesystem Panels | 5/5 | Complete   | 2026-06-17 |
 | 4. Google OAuth + Email + Calendar | 6/6 | Complete   | 2026-06-17 |
-| 5. Weather, Quick Links + Polish | 2/3 | In Progress|  |
+| 5. Weather, Quick Links + Polish | 3/3 | Complete   | 2026-06-19 |
