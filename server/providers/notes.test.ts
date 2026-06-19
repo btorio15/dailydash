@@ -580,3 +580,44 @@ describe('NT-02 — GSD pending captures (.planning/todos/pending)', () => {
     expect(project.todosAvailable).toBe(false)
   })
 })
+
+// ─── Ordering: projects without usable STATE.md sort to the bottom ─────────────
+
+describe('ordering — projects with no usable STATE.md sort to the bottom', () => {
+  it('places all stateAvailable=true projects before any stateAvailable=false project', async () => {
+    // Interleave has-state / no-state in config order: B has none, A has state,
+    // D has none, C has state.
+    const b = writeFixtureProject(projectsDir, 'b-no-state', {})
+    const a = writeFixtureProject(projectsDir, 'a-has-state', { stateContent: SAMPLE_STATE_MD })
+    const d = writeFixtureProject(projectsDir, 'd-no-state', {})
+    const c = writeFixtureProject(projectsDir, 'c-has-state', { stateContent: SAMPLE_STATE_MD })
+    writeConfig([b, a, d, c])
+
+    const { notesProvider } = await import('./notes.js')
+    const data = await notesProvider.fetch()
+
+    // No stateAvailable=false project appears before a stateAvailable=true one.
+    const firstUnavailable = data.projects.findIndex((p) => !p.stateAvailable)
+    const lastAvailable = data.projects.map((p) => p.stateAvailable).lastIndexOf(true)
+    expect(firstUnavailable).toBeGreaterThan(lastAvailable)
+  })
+
+  it('preserves config order within each group (stable sort)', async () => {
+    const b = writeFixtureProject(projectsDir, 'b-no-state', {})
+    const a = writeFixtureProject(projectsDir, 'a-has-state', { stateContent: SAMPLE_STATE_MD })
+    const d = writeFixtureProject(projectsDir, 'd-no-state', {})
+    const c = writeFixtureProject(projectsDir, 'c-has-state', { stateContent: SAMPLE_STATE_MD })
+    writeConfig([b, a, d, c])
+
+    const { notesProvider } = await import('./notes.js')
+    const data = await notesProvider.fetch()
+
+    // has-state group keeps config order (a before c); no-state group keeps config order (b before d)
+    expect(data.projects.map((p) => p.name)).toEqual([
+      'a-has-state',
+      'c-has-state',
+      'b-no-state',
+      'd-no-state',
+    ])
+  })
+})

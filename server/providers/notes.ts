@@ -306,6 +306,12 @@ export class NotesProvider implements PanelProvider<NotesData> {
       }
     }
 
+    // Sort projects with no usable STATE.md (the panel's "No status" degrade) to the
+    // bottom, keeping projects that have a readable STATE.md on top. Array.prototype.sort
+    // is stable in Node, so the original config (projectDirs) order is preserved within
+    // each group.
+    projects.sort((a, b) => Number(b.stateAvailable) - Number(a.stateAvailable))
+
     this.lastFetchedAt = new Date()
     return { projects }
   }
