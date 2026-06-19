@@ -8,8 +8,9 @@
 #   - on file change to config.json + each project's .planning dir (WatchPaths)
 # RunAtLoad is false so install does NOT trigger an immediate sync.
 #
-# The hash-gate inside todo-sync.ts ensures WatchPaths storms don't spam the
-# Claude API — Claude is only called when a project's inputs actually changed.
+# The hash-gate inside todo-sync.ts ensures WatchPaths storms don't trigger
+# repeated synthesis — Claude is only called when a project's inputs changed.
+# Default synthesizer is claude-code (Max OAuth, no API billing).
 #
 # Re-running this script regenerates and reloads the plist (idempotent).
 set -euo pipefail
@@ -56,6 +57,18 @@ if [[ -z "$TSX_BIN" ]]; then
   exit 1
 fi
 
+# ─── Resolve absolute claude binary (default synthesizer is claude-code) ───────
+# The headless tool runs `claude -p` via DAILYDASH_CLAUDE_BIN. launchd has a
+# minimal PATH, so resolve the absolute path here. The claude-code path uses the
+# Max subscription via OAuth in ~/.claude — NO Anthropic API billing — so the
+# plist carries the binary path but never sets the Anthropic API-key env var
+# (setting it would silently route to API billing — T-rhp-01).
+CLAUDE_BIN="$(command -v claude || true)"
+if [[ -z "$CLAUDE_BIN" ]]; then
+  echo "error: 'claude' not found on PATH — install/login to Claude Code first" >&2
+  exit 1
+fi
+
 # ─── Read projectDirs from config.json with a JSON-aware reader ────────────────
 # Use node (always present here) to parse — never hand-parse JSON with grep.
 PROJECT_DIRS=()
@@ -84,18 +97,23 @@ for dir in "${PROJECT_DIRS[@]}"; do
   WATCH_ENTRIES+="    <string>${dir}/.planning</string>"$'\n'
 done
 
-# ─── EnvironmentVariables (only carry the override if it was set) ──────────────
-ENV_BLOCK=""
+# ─── EnvironmentVariables ─────────────────────────────────────────────────────
+# Always emit the dict: DAILYDASH_CLAUDE_BIN is always resolved at this point.
+# Conditionally include DAILYDASH_CONFIG_DIR only when it was set in the env.
+# The Anthropic API-key env var is never set here — the default claude-code path
+# uses Max OAuth, and setting it would silently route to API billing (T-rhp-01).
+CONFIG_DIR_ENTRY=""
 if [[ -n "${DAILYDASH_CONFIG_DIR:-}" ]]; then
-  ENV_BLOCK=$(cat <<ENVEOF
+  CONFIG_DIR_ENTRY=$'\n'"    <key>DAILYDASH_CONFIG_DIR</key>"$'\n'"    <string>${DAILYDASH_CONFIG_DIR}</string>"
+fi
+ENV_BLOCK=$(cat <<ENVEOF
   <key>EnvironmentVariables</key>
   <dict>
-    <key>DAILYDASH_CONFIG_DIR</key>
-    <string>${DAILYDASH_CONFIG_DIR}</string>
+    <key>DAILYDASH_CLAUDE_BIN</key>
+    <string>${CLAUDE_BIN}</string>${CONFIG_DIR_ENTRY}
   </dict>
 ENVEOF
 )
-fi
 
 # ─── Write the plist ──────────────────────────────────────────────────────────
 cat > "$PLIST" <<PLISTEOF
@@ -145,6 +163,7 @@ launchctl unload "$PLIST" 2>/dev/null || true
 launchctl load "$PLIST"
 
 echo "Installed LaunchAgent: ${PLIST}"
+echo "  synthesizer: claude-code (default) — claude bin: ${CLAUDE_BIN}"
 echo "  schedule:  07:00 and 13:00 daily, plus on-change of watched paths"
 echo "  watching:  ${CONFIG_JSON}"
 for dir in "${PROJECT_DIRS[@]}"; do
