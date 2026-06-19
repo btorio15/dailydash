@@ -1,11 +1,28 @@
 # todo-sync
 
 Auto-maintains each configured project's `.planning/TODO.md` from its planning
-docs via Claude (Haiku) synthesis, so the dashboard's **Project Notes** panel
-always shows a fresh, prioritized next-actions list without manual upkeep.
+docs via Claude synthesis, so the dashboard's **Project Notes** panel always shows
+a fresh, prioritized next-actions list without manual upkeep.
 
 The Project Notes panel reads the first 3 unchecked `- [ ]` items from each
 project's `.planning/TODO.md` — todo-sync keeps that file current.
+
+## Synthesizer (default: Claude Code — no API billing)
+
+todo-sync supports two synthesizers, selected via `config.json` → `todoSync.synthesizer`:
+
+- **`claude-code`** — **the DEFAULT.** Runs headless `claude -p --model haiku`,
+  which authenticates with your **Claude Max subscription via OAuth** (the creds in
+  `~/.claude`). This means **NO Anthropic API billing** — but it **consumes your Max
+  usage limits**. Requirement: you must be **logged into Claude Code on that machine**
+  (`claude` on `PATH`, authenticated). On the default path the Anthropic API key is
+  **never read**.
+- **`api`** — opt-in. Routes synthesis through the existing `@anthropic-ai/sdk` path
+  (model `claude-haiku-4-5`), which **does** bill your Anthropic API account. Requires
+  `secrets.json` → `anthropicApiKey`.
+
+The model alias is configurable via `todoSync.model` (default `"haiku"` for the
+claude-code path).
 
 ## What it does
 
@@ -16,8 +33,9 @@ For each `projectDir` in your `config.json`:
    - optional `<projectDir>/.planning/ROADMAP.md`
    - optional current-phase `<projectDir>/.planning/phases/<latest>/*-PLAN.md`
 2. Computes a sha256 hash of the combined inputs (the **hash-gate**, below).
-3. If the inputs changed since the last successful run, asks Claude
-   (`claude-haiku-4-5`) for a short, prioritized markdown checklist and writes it.
+3. If the inputs changed since the last successful run, asks the configured
+   synthesizer (default: Claude Code `claude -p --model haiku`) for a short,
+   prioritized markdown checklist and writes it.
 
 ## Output location & non-destructive behavior
 
@@ -39,9 +57,10 @@ todo-sync persists a per-project sha256 of the combined inputs in
 `<configDir>/todo-sync-state.json`. **Claude is only called when a project's
 inputs actually changed** since the last successful write. This is the cost guard:
 the launchd `WatchPaths` trigger can fire many times during a burst of edits, but
-unchanged projects are skipped (`skipped-unchanged`) with **no API call**, so a
-file-change storm can't spam the Anthropic API. The stored hash is updated only
-**after** a successful write, so a failed run retries next time.
+unchanged projects are skipped (`skipped-unchanged`) with **no synthesis call**, so
+a file-change storm can't trigger repeated synthesis (and, on the `api` path, can't
+spam the Anthropic API). The stored hash is updated only **after** a successful
+write, so a failed run retries next time.
 
 ## Configuration
 
@@ -49,8 +68,32 @@ All paths honor the `DAILYDASH_CONFIG_DIR` override (defaults to
 `~/.config/dailydash`):
 
 - `config.json` → `projectDirs: string[]` (absolute project paths to sync)
-- `secrets.json` → `anthropicApiKey: string` (your Anthropic API key)
+- `config.json` → `todoSync.synthesizer`: `"claude-code"` | `"api"`
+  (**default `"claude-code"`**) — which synthesizer to use (see
+  [Synthesizer](#synthesizer-default-claude-code--no-api-billing) above).
+- `config.json` → `todoSync.model`: model alias (**default `"haiku"`**) passed to
+  `claude -p --model <model>` on the claude-code path.
+- `secrets.json` → `anthropicApiKey: string` — **only used when**
+  `todoSync.synthesizer: "api"`. Not read on the default claude-code path.
 - `DAILYDASH_CONFIG_DIR` (env) → override the config dir (used for testing)
+- `DAILYDASH_CLAUDE_BIN` (env) → absolute path to the `claude` binary for the
+  claude-code path. The installer resolves and sets this in the LaunchAgent plist;
+  defaults to `"claude"` (resolved from `PATH`) when unset. The plist **never** sets
+  the Anthropic API-key env var.
+
+### Opt into the Anthropic API path
+
+To bill the Anthropic API instead of using your Max subscription:
+
+```jsonc
+// config.json
+{ "projectDirs": ["/abs/project"], "todoSync": { "synthesizer": "api" } }
+// secrets.json
+{ "anthropicApiKey": "sk-ant-..." }
+```
+
+With `synthesizer: "api"` and no `anthropicApiKey`, todo-sync logs `skipped-no-key`
+and writes nothing (exit 0).
 
 ## Manual run
 
@@ -68,10 +111,11 @@ useful. Graceful-skip outcomes are **logged, not errors** (the tool still exits 
 | Outcome             | Meaning                                                       |
 | ------------------- | ------------------------------------------------------------ |
 | `no projects configured` | `projectDirs` is empty — nothing to do.                 |
-| `skipped-no-key`    | `anthropicApiKey` missing — nothing written, exits 0.        |
+| `skipped-no-claude` | claude-code path only: the `claude` binary is missing — nothing written, exits 0 (no crash, no API fallback). |
+| `skipped-no-key`    | **`synthesizer:"api"` only:** `anthropicApiKey` missing — nothing written, exits 0. (Never logged on the default claude-code path.) |
 | `skipped-no-state`  | Project has no `.planning/STATE.md` — skipped, others continue. |
-| `skipped-unchanged` | Inputs unchanged since last run — no Claude call.            |
-| `synthesized`       | Inputs changed — Claude called, `.planning/TODO.md` written. |
+| `skipped-unchanged` | Inputs unchanged since last run — no synthesis call.         |
+| `synthesized`       | Inputs changed — synthesizer called, `.planning/TODO.md` written. |
 | `error`             | This project failed; others still run; its hash is not updated. |
 
 ## Install / uninstall (macOS launchd)
