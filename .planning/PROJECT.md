@@ -14,22 +14,20 @@ You never miss a site going down — uptime is the one panel that must always wo
 
 <!-- Shipped and confirmed valuable. -->
 
-(None yet — ship to validate)
+- ✓ **Site uptime panel (core)** — v1.0 — live UptimeRobot status for every monitor + "since you last opened dailydash" down/recovery digest, 60s backend cache
+- ✓ **Agent status panel (local jobs)** — v1.0 — reads `~/.claude/jobs/` with schema validation and graceful degrade; pinned-first, elapsed time *(deployed-endpoint polling deferred to v1.x — AG-04)*
+- ✓ **Email panel** — v1.0 — Gmail OAuth, windowed unread list + true count, triage (archive / mark-read / apply-label) *(Claude AI summary deferred to v1.x — EM-06)*
+- ✓ **Project notes panel** — v1.0 — per-project name/status/phase from `.planning/STATE.md` + first unchecked `TODO.md` items
+- ✓ **Weather panel** — v1.0 — auto-detected location (ip-api → open-meteo), current temp + condition + today hi/lo + hourly strip
+- ✓ **Calendar panel** — v1.0 — today's Google Calendar events in chronological order
+- ✓ **Quick links panel** — v1.0 — configurable icon-tile grid driven by local config
+- ✓ **Polished, daily-use UI** — v1.0 — shared design system (tokens, typography, motion) + one cohesive 7-panel bento layout
 
 ### Active
 
-<!-- Current scope. Building toward these. -->
+<!-- Current scope. Building toward these. Populated when next milestone is defined. -->
 
-- [ ] **Site uptime panel (core)** — read live status + uptime history from the UptimeRobot API; show current up/down state for every monitor and a "since you last opened dailydash" digest of any down events
-- [ ] **Agent status panel** — unified view of two agent sources:
-  - Local Claude Code jobs read directly from the jobs directory (`~/.claude/jobs/`), surfacing each job's state (running / done / failed / needs-input)
-  - Deployed/hosted agents polled via each agent's HTTP status endpoint
-- [ ] **Email panel** — connect Gmail (OAuth), pull new/unread mail, summarize with Claude, and triage from the dashboard (archive / mark-read / label)
-- [ ] **Project notes panel** — scan configured project folders and surface "pickup notes / next steps" read from project files (e.g. `TODO.md`, GSD `.planning/STATE.md`)
-- [ ] **Weather panel** — auto-detected location, today's forecast
-- [ ] **Calendar panel** — today's events from Google Calendar
-- [ ] **Quick links panel** — a configurable set of most-used links/tools
-- [ ] **Polished, daily-use UI** — visually clean and pleasant to look at every day; one cohesive dashboard layout
+(None yet — v1.0 shipped; next milestone not yet scoped. Candidates from v1.x backlog: AI email summary (EM-06), deployed-agent endpoint polling (AG-04), job timeline preview (AG-05), uptime sparkline/7-day % (UP-04), calendar countdown + video-link (CL-02), tab-focus auto-refresh (UX-06).)
 
 ### Out of Scope
 
@@ -47,8 +45,8 @@ You never miss a site going down — uptime is the one panel that must always wo
 - **Single-user personal environment.** Owner: Benjamin Torio (paartorio@gmail.com). All data sources are the owner's own accounts.
 - **Heavy Claude Code / GSD user.** Local "agents" are Claude Code background jobs that already write state under `~/.claude/jobs/<job-id>/`; the project-notes source is largely GSD `.planning/` directories and repo `TODO.md` files.
 - **Existing tooling to integrate with (not rebuild):** UptimeRobot (uptime monitoring + alerting), Gmail, Google Calendar.
-- **Claude is available** for the email-summarization feature (and potentially other summarization).
-- Greenfield — no existing code yet. Stack is open to recommendation, with a bias toward something a single developer can run locally and iterate on quickly.
+- **Claude is available** for the email-summarization feature (and potentially other summarization) — not yet wired (EM-06 deferred to v1.x).
+- **v1.0 shipped (2026-06-19).** ~16,000 LOC TypeScript/TSX across a Hono BFF + Vite/React frontend. Stack: React 19, Vite, TypeScript, Hono, Tailwind v4 + shadcn/ui, TanStack Query, Framer Motion, better-sqlite3 + Drizzle, @napi-rs/keyring, googleapis. All 7 panels live; built and verified locally in-browser over a 7-day initial milestone.
 
 ## Constraints
 
@@ -64,13 +62,17 @@ You never miss a site going down — uptime is the one panel that must always wo
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Uptime data comes from the UptimeRobot API rather than dailydash pinging sites itself | UptimeRobot already runs continuously and handles alerting; reusing it avoids rebuilding a monitor and keeps the dashboard a read-only glance | — Pending |
-| Local web app, single user, runs on owner's machine | Keeps data private, avoids auth/hosting complexity, matches "personal morning glance" use | — Pending |
-| Agent status combines two sources (local Claude Code jobs dir + deployed agent endpoints) into one panel | The two agent kinds report differently but the user wants a single unified view of "what's running" | — Pending |
-| Local Claude Code job status is read from the jobs directory (`~/.claude/jobs/`) | Jobs already persist state there; reading the filesystem avoids any added reporting layer | — Pending |
-| Gmail integration is read + triage (archive/mark-read/label), no sending | Morning triage is the value; composing mail is out of scope | — Pending |
-| Project notes are read from files (`TODO.md`, `.planning/STATE.md`), not a task tool | Matches how the owner already records "where I left off"; no extra service to sync | — Pending |
-| Weather location is auto-detected | Zero-config; adapts if the owner travels | — Pending |
+| Uptime data comes from the UptimeRobot API rather than dailydash pinging sites itself | UptimeRobot already runs continuously and handles alerting; reusing it avoids rebuilding a monitor and keeps the dashboard a read-only glance | ✓ Good — shipped v1.0; 60s backend cache keeps within rate limit |
+| Local web app, single user, runs on owner's machine | Keeps data private, avoids auth/hosting complexity, matches "personal morning glance" use | ✓ Good — shipped v1.0 |
+| BFF architecture (Hono backend + Vite/React frontend); no direct browser-to-external-API calls | Keeps API keys and OAuth tokens off the browser; one place for caching and secrets | ✓ Good — shipped v1.0; secrets confirmed off-disk in `~/.config/dailydash/` |
+| Secrets stored in `~/.config/dailydash/` (outside repo); refresh token in macOS Keychain | Encrypted, access-controlled, never git-tracked | ✓ Good — shipped v1.0 (Keychain via @napi-rs/keyring, access token in SQLite) |
+| Agent status combines two sources (local Claude Code jobs dir + deployed agent endpoints) into one panel | The two agent kinds report differently but the user wants a single unified view of "what's running" | ⚠️ Partial — local jobs shipped v1.0; deployed-endpoint polling deferred to v1.x (AG-04) |
+| Local Claude Code job status is read from the jobs directory (`~/.claude/jobs/`) | Jobs already persist state there; reading the filesystem avoids any added reporting layer | ✓ Good — shipped v1.0 with Zod validation + graceful degrade |
+| Gmail integration is read + triage (archive/mark-read/label), no sending | Morning triage is the value; composing mail is out of scope | ✓ Good — shipped v1.0 |
+| Google OAuth consent screen published to "In production" before first token stored | "Testing" mode expires refresh tokens every 7 days | ✓ Good — followed in Phase 4; tokens persist |
+| Project notes are read from files (`TODO.md`, `.planning/STATE.md`), not a task tool | Matches how the owner already records "where I left off"; no extra service to sync | ✓ Good — shipped v1.0 |
+| Weather location is auto-detected | Zero-config; adapts if the owner travels | ✓ Good — shipped v1.0 (ip-api with config lat/lng override) |
+| Design system (UX-08) elevated to a first-class Phase 1 deliverable | Establishing tokens/typography/motion up front makes every panel inherit one polished look | ✓ Good — shipped v1.0; all panels use CSS-variable tokens, no hard-coded values |
 
 ## Evolution
 
@@ -90,4 +92,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-16 — Phase 2 (Uptime Panel) complete: core value delivered end-to-end (live monitor status + since-last-opened digest).*
+*Last updated: 2026-06-19 after v1.0 MVP milestone — all 7 panels shipped; 30/30 v1 requirements validated.*

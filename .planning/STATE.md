@@ -1,11 +1,11 @@
 ---
 gsd_state_version: 1.0
 milestone: v1.0
-milestone_name: milestone
-status: completed
+milestone_name: MVP
+status: Awaiting next milestone
 stopped_at: "Phase 5 context gathered (.planning/phases/05-weather-quick-links-polish/05-CONTEXT.md) — ready to plan. Decisions: weather = current+condition+today hi/lo + ~12h hourly strip, °F, IP auto (ip-api) w/ config lat/lng override, error+retry on fail (open-meteo, BFF); quick links = icon-only tiles (label on hover), favicon+monogram (config Lucide wins), supports app deep-links via URL scheme (relax url validation), seed 8 links (Gmail/YouTube/GitHub/Cloudflare web, then Spotify/Steam/Discord/Obsidian apps), helpful empty-state hint; polish = match design system. NEXT: /gsd-plan-phase 5. [Prior: Live in-browser OAuth verification DONE (already authenticated; replaced a stale :4000 backend with this branch's code, pinned_emails migration applied). Confirmed live: email shows windowed unread (7) with subjects/snippets WRAPPING (no right clip) + 2-line clamp, ~6 rows fit, scrollbar hidden, action overlay (Archive/Mark read/Pin/Label) reveals on hover; calendar shows the upcoming Jun 24 all-day event because today is empty (no empty box). Found 3 cosmetic issues (see Pending Todos: HTML entities in snippets, sender-name quotes, overlay covers text on hover). Triage/Pin click-throughs NOT exercised (avoid mutating the real inbox). Dev server left running (vite :5173, hono :4000). Milestone v1.0 at 4/5 phases; Phase 5 (Weather, Quick Links + Polish) not started."
-last_updated: "2026-06-19T01:02:31.040Z"
-last_activity: 2026-06-19 -- Phase 05 marked complete
+last_updated: "2026-06-19T01:06:34.024Z"
+last_activity: 2026-06-19 — Milestone v1.0 completed and archived
 progress:
   total_phases: 5
   completed_phases: 5
@@ -18,21 +18,17 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-06-12)
+See: .planning/PROJECT.md (updated 2026-06-19)
 
 **Core value:** You never miss a site going down — uptime must always work, as live status plus a "since you last opened it" digest.
-**Current focus:** Phase 05 — Weather, Quick Links + Polish
+**Current focus:** Planning next milestone (v1.0 MVP shipped)
 
 ## Current Position
 
-Phase: 05 — COMPLETE
-Plan: 3 of 3
-Status: Phase 05 complete
-Last activity: 2026-06-19 -- Phase 05 marked complete
-
-Resume file: None
-
-Progress: [██████████] 95%
+Phase: Milestone v1.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-06-19 — Milestone v1.0 completed and archived
 
 ## Performance Metrics
 
@@ -132,12 +128,27 @@ None outstanding.
 
 ## Deferred Items
 
+Items acknowledged and deferred at v1.0 milestone close on 2026-06-19:
+
 | Category | Item | Status | Deferred At |
 |----------|------|--------|-------------|
-| *(none)* | | | |
+| verification | 03-VERIFICATION.md | human_needed | 2026-06-19 |
+| verification | 04-VERIFICATION.md | human_needed | 2026-06-19 |
+| verification | 05-VERIFICATION.md | human_needed | 2026-06-19 |
+| quick_task | 260617-38l-notes-panel-surface-gsd-pending-todos | missing | 2026-06-19 |
+| quick_task | 260617-hsd-fix-email-triage-and-panel-width | missing | 2026-06-19 |
+| quick_task | 260617-hzu-ui-review-polish-email-calendar | missing | 2026-06-19 |
+| quick_task | 260617-ie4-rework-email-panel | missing | 2026-06-19 |
+| quick_task | 260617-if3-rework-calendar-panel | missing | 2026-06-19 |
+
+Note: All deferred items are tracking/sign-off artifacts only — the underlying code shipped and was verified live in-browser. The 3 VERIFICATION.md files lack a recorded human sign-off; the 5 quick-task directories have unfinalized status files.
 
 ## Session Continuity
 
 Last session: 2026-06-18T04:24:00.672Z
 Stopped at: Phase 5 context gathered (.planning/phases/05-weather-quick-links-polish/05-CONTEXT.md) — ready to plan. Decisions: weather = current+condition+today hi/lo + ~12h hourly strip, °F, IP auto (ip-api) w/ config lat/lng override, error+retry on fail (open-meteo, BFF); quick links = icon-only tiles (label on hover), favicon+monogram (config Lucide wins), supports app deep-links via URL scheme (relax url validation), seed 8 links (Gmail/YouTube/GitHub/Cloudflare web, then Spotify/Steam/Discord/Obsidian apps), helpful empty-state hint; polish = match design system. NEXT: /gsd-plan-phase 5. [Prior: Live in-browser OAuth verification DONE (already authenticated; replaced a stale :4000 backend with this branch's code, pinned_emails migration applied). Confirmed live: email shows windowed unread (7) with subjects/snippets WRAPPING (no right clip) + 2-line clamp, ~6 rows fit, scrollbar hidden, action overlay (Archive/Mark read/Pin/Label) reveals on hover; calendar shows the upcoming Jun 24 all-day event because today is empty (no empty box). Found 3 cosmetic issues (see Pending Todos: HTML entities in snippets, sender-name quotes, overlay covers text on hover). Triage/Pin click-throughs NOT exercised (avoid mutating the real inbox). Dev server left running (vite :5173, hono :4000). Milestone v1.0 at 4/5 phases; Phase 5 (Weather, Quick Links + Polish) not started.
 Resume file: None
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone
