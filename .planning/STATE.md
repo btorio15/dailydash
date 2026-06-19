@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-06-19)
 Phase: Milestone v1.0 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-06-19 — Milestone v1.0 completed and archived
+Last activity: 2026-06-19 — Completed quick task 260618-qws: todo-sync tool
 
 ## Performance Metrics
 
@@ -121,6 +121,7 @@ None outstanding.
 | 260617-hzu | UI-REVIEW polish — badge→header + capped caption (1,4) and connect copy/CTA (2) committed; remaining items folded into the email/calendar reworks; capped-caption logic later removed by ie4 (SUPERSEDED) | 2026-06-17 | 9bf63df | [260617-hzu-ui-review-polish-email-calendar](./quick/260617-hzu-ui-review-polish-email-calendar/) |
 | 260617-ie4 | Email rework — unread within max(24h, last-open) window, local-DB pinning (pinned_emails table) persisting until unpinned, wrap subject/snippet, exclude spam, windowed badge count | 2026-06-17 | b0f33f6 | [260617-ie4-rework-email-panel](./quick/260617-ie4-rework-email-panel/) |
 | 260617-if3 | Calendar rework — today + soonest ~10 upcoming (≤14d) grouped by day (Today/Tomorrow/date), redefined empty state, row hover; built in parallel worktree + merged | 2026-06-17 | 6eb2f31 | [260617-if3-rework-calendar-panel](./quick/260617-if3-rework-calendar-panel/) |
+| 260618-qws | todo-sync tool — headless CLI auto-maintains each project's `.planning/TODO.md` from planning docs via Claude `claude-haiku-4-5` synthesis (sha256 hash-gate skips unchanged projects); standalone launchd LaunchAgent (07:00/13:00 + WatchPaths); non-destructive (writes only `.planning/TODO.md`, never root `TODO.md`) | 2026-06-19 | f614ba3 | [260618-qws-build-dailydash-todo-sync-tool-auto-main](./quick/260618-qws-build-dailydash-todo-sync-tool-auto-main/) |
 | fast | Email panel — fix subject/snippet right-edge clipping (Radix scroll-area viewport forced to block in index.css) + clamp subject/snippet to 2 lines so ~4 rows fit | 2026-06-17 | aa853bc | — |
 | fast | Email panel — hide scroll-area scrollbar (global) + float action buttons as absolute overlay so rows reserve zero extra height (tighter, more emails fit) | 2026-06-17 | e065da8 | — |
 | fast | Scope scrollbar-hide to EMAIL panel only via additive ScrollArea hideScrollbar prop (omits custom ScrollBar; Radix still hides native); removed dead global rule that matched nothing | 2026-06-17 | ba8b908 | — |
