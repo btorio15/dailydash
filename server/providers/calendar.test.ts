@@ -103,9 +103,14 @@ beforeEach(() => {
   tempDir = mkdtempSync(join(tmpdir(), 'dailydash-calendar-test-'))
   process.env.DAILYDASH_CONFIG_DIR = tempDir
   vi.resetModules()
+  // Pin "now" to the day the MOCK_EVENTS are scheduled (2026-06-17). fetch() uses
+  // the real clock to partition today-vs-upcoming, so without this the fixtures
+  // become "past" once the real date rolls past 2026-06-17 and get dropped.
+  vi.setSystemTime(new Date('2026-06-17T12:00:00-07:00'))
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   delete process.env.DAILYDASH_CONFIG_DIR
   try {
     rmSync(tempDir, { recursive: true, force: true })

@@ -318,13 +318,25 @@ export class CalendarProvider implements PanelProvider<CalendarData> {
       const remainingCap = Math.max(0, UPCOMING_CAP - upcomingTimedEvents.length)
       const cappedUpcomingAllDay = upcomingAllDayEvents.slice(0, remainingCap)
 
-      // Reconstruct in the original global ordering: all-day first, then timed
-      const finalAllDay = [...todayAllDayEvents, ...cappedUpcomingAllDay]
-      const finalTimed = [...todayTimedEvents, ...upcomingTimedEvents]
+      // Merge everything and sort strictly chronologically so the nearest upcoming
+      // event is first (D-09 revised per UAT). An all-day event sorts at the start
+      // of its own day (so it still leads that day's timed events), but a later
+      // day's all-day event no longer jumps ahead of an earlier day's timed events.
+      const startMs = (e: CalendarEvent): number => {
+        if (e.isAllDay && e.startDate) return new Date(`${e.startDate}T00:00:00`).getTime()
+        if (e.startDateTime) return new Date(e.startDateTime).getTime()
+        return 0
+      }
+      const merged = [
+        ...todayAllDayEvents,
+        ...cappedUpcomingAllDay,
+        ...todayTimedEvents,
+        ...upcomingTimedEvents,
+      ].sort((a, b) => startMs(a) - startMs(b))
 
       this.lastFetchedAt = new Date()
       this.cachedData = {
-        events: [...finalAllDay, ...finalTimed],
+        events: merged,
         authenticated: true,
       }
 
