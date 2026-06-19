@@ -77,3 +77,33 @@ describe('AppConfigSchema — quickLinks url validator (D-10)', () => {
     expect(result.agentEndpoints[0]).toBe('http://localhost:9000')
   })
 })
+
+describe('AppConfigSchema — todoSync synthesizer config (260618-rhp)', () => {
+  it('defaults todoSync to claude-code + haiku when absent (D-01)', () => {
+    const result = AppConfigSchema.parse({})
+    expect(result.todoSync).toEqual({ synthesizer: 'claude-code', model: 'haiku' })
+  })
+
+  it('accepts synthesizer:"api" opt-in', () => {
+    const result = AppConfigSchema.parse({ todoSync: { synthesizer: 'api' } })
+    expect(result.todoSync.synthesizer).toBe('api')
+    // model still defaults
+    expect(result.todoSync.model).toBe('haiku')
+  })
+
+  it('accepts a custom model override', () => {
+    const result = AppConfigSchema.parse({ todoSync: { model: 'sonnet' } })
+    expect(result.todoSync.synthesizer).toBe('claude-code')
+    expect(result.todoSync.model).toBe('sonnet')
+  })
+
+  it('rejects an unknown synthesizer value', () => {
+    expect(() =>
+      AppConfigSchema.parse({ todoSync: { synthesizer: 'openai' } }),
+    ).toThrow()
+  })
+
+  it('rejects an empty model string', () => {
+    expect(() => AppConfigSchema.parse({ todoSync: { model: '' } })).toThrow()
+  })
+})

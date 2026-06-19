@@ -28,6 +28,27 @@ export const AppConfigSchema = z.object({
       lng: z.number().optional(),
     })
     .optional(),
+  /**
+   * 260618-rhp: todo-sync synthesizer selection.
+   *
+   * `synthesizer` selects how TODO.md checklists are generated:
+   *   - "claude-code" (DEFAULT, D-01): headless `claude -p` using the user's Max
+   *     subscription via OAuth — NO Anthropic API billing, never reads the API key.
+   *   - "api": the existing @anthropic-ai/sdk path (requires secrets.anthropicApiKey).
+   * `model` is the Claude model alias passed to `claude -p --model <model>`
+   * (default "haiku"). The whole object defaults so an absent `todoSync` key yields
+   * `{ synthesizer: "claude-code", model: "haiku" }`.
+   */
+  todoSync: z
+    .object({
+      synthesizer: z.enum(['claude-code', 'api']).default('claude-code'),
+      model: z.string().min(1).default('haiku'),
+    })
+    // Zod v4: `.prefault({})` feeds `{}` through the object parse when the key is
+    // absent, so the inner `.default(...)` values apply → an absent `todoSync` key
+    // yields `{ synthesizer: "claude-code", model: "haiku" }` (D-01). Plain
+    // `.default({})` would short-circuit the inner field defaults.
+    .prefault({}),
 })
 
 export const SecretsConfigSchema = z.object({
