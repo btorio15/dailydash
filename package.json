@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "concurrently \"tsx --watch server/index.ts\" \"vite --config client/vite.config.ts\"",
     "build": "tsc -p server/tsconfig.json && vite build --config client/vite.config.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "todo-sync": "tsx server/tools/todo-sync.ts"
   },
   "dependencies": {
     "@radix-ui/react-scroll-area": "^1.2.12",
