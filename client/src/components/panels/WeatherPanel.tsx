@@ -259,7 +259,10 @@ export function WeatherPanel() {
     const id = setInterval(() => setNow(new Date()), 30_000)
     return () => clearInterval(id)
   }, [])
-  const timeLabel = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  const h24 = now.getHours()
+  const meridiem = h24 < 12 ? 'AM' : 'PM'
+  const hour12 = h24 % 12 === 0 ? 12 : h24 % 12
+  const timeMain = `${hour12}:${String(now.getMinutes()).padStart(2, '0')}`
 
   return (
     <PanelShell
@@ -322,7 +325,7 @@ export function WeatherPanel() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
                     <span
                       style={{
-                        fontSize: 'clamp(2rem, min(21cqw, 46cqh), 9rem)',
+                        fontSize: 'clamp(2rem, min(26cqw, 52cqh), 12rem)',
                         fontWeight: 700,
                         lineHeight: 1,
                         letterSpacing: '-0.02em',
@@ -330,7 +333,18 @@ export function WeatherPanel() {
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      {timeLabel}
+                      {timeMain}
+                      <span
+                        style={{
+                          fontSize: '0.42em',
+                          fontWeight: 600,
+                          marginLeft: '0.18em',
+                          letterSpacing: 0,
+                          color: 'var(--muted-foreground)',
+                        }}
+                      >
+                        {meridiem}
+                      </span>
                     </span>
                     {location && (
                       <div
@@ -368,7 +382,7 @@ export function WeatherPanel() {
                       textAlign: 'right',
                     }}
                   >
-                    <span style={{ fontSize: 'clamp(1.5rem, min(16cqw, 42cqh), 7rem)', fontWeight: 700, lineHeight: 1, color: 'var(--foreground)' }}>
+                    <span style={{ fontSize: 'clamp(1.5rem, min(19cqw, 48cqh), 10rem)', fontWeight: 700, lineHeight: 1, color: 'var(--foreground)' }}>
                       {Math.round(current.temp)}°
                     </span>
                     {(() => {
