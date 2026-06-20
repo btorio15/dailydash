@@ -743,3 +743,55 @@ export function useConfig() {
     refetchOnWindowFocus: false,
   })
 }
+
+// ─── Destination panel ────────────────────────────────────────────────────────
+
+/**
+ * Client-side mirror of server's DestinationData (server/providers/destination.ts).
+ * Do NOT import across the server/client boundary — mirror the shape here.
+ */
+export interface DestinationData {
+  city: string
+  country: string
+  hook: string
+  imageAvailable: boolean
+  slug: string
+}
+
+/**
+ * Client-side mirror of server PanelResponse<DestinationData> envelope.
+ */
+export interface DestinationPanelResponse {
+  data: DestinationData | null
+  lastFetchedAt: string | null
+  error: string | null
+}
+
+/**
+ * Fetch destination data from the BFF route.
+ * Throws `Destination fetch failed: <status>` when the response is not ok.
+ */
+export async function fetchDestination(): Promise<DestinationPanelResponse> {
+  const res = await fetch('/api/destination')
+  if (!res.ok) {
+    throw new Error(`Destination fetch failed: ${res.status}`)
+  }
+  return res.json() as Promise<DestinationPanelResponse>
+}
+
+/**
+ * TanStack Query hook for destination panel data.
+ *
+ * - queryKey: static ['destination'] — no dynamic param (CONTEXT D-05)
+ * - refetchInterval: 60_000ms — 60s poll cadence (UI-SPEC § API Shape)
+ * - staleTime: 0 — no cache, filesystem reads are cheap (matches useNotes/useAgents)
+ * - refetch() exposed for manual refresh button
+ */
+export function useDestination() {
+  return useQuery({
+    queryKey: ['destination'],
+    queryFn: fetchDestination,
+    refetchInterval: 60_000,
+    staleTime: 0,
+  })
+}
