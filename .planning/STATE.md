@@ -2,9 +2,10 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Travel Destination Panel
-status: planning
-last_updated: "2026-06-20T00:00:00.000Z"
-last_activity: 2026-06-20
+status: completed
+stopped_at: Phase 6 context gathered — full-bleed postcard, tall 1x2, always-newest freshness (mockup approved)
+last_updated: "2026-06-20T19:18:51.946Z"
+last_activity: 2026-06-20 — Milestone v1.1 roadmap created (Phase 6 defined)
 progress:
   total_phases: 1
   completed_phases: 0
@@ -156,9 +157,9 @@ Note: All deferred items are tracking/sign-off artifacts only — the underlying
 
 ## Session Continuity
 
-Last session: 2026-06-20
-Stopped at: Roadmap created for v1.1 (Phase 6 — Today's Destination Panel). Ready to plan.
-Resume file: None
+Last session: 2026-06-20T19:18:51.933Z
+Stopped at: Phase 6 context gathered — full-bleed postcard, tall 1x2, always-newest freshness (mockup approved)
+Resume file: .planning/phases/06-today-s-destination-panel/06-CONTEXT.md
 
 ## Operator Next Steps
 
