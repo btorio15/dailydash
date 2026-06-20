@@ -25,6 +25,11 @@ Requirements archived in [`milestones/v1.0-REQUIREMENTS.md`](./milestones/v1.0-R
 
 - [ ] **Phase 6: Today's Destination Panel** — Full-stack travel panel: BFF route resolves today's pick from the Obsidian vault, serves the hero image, React card renders city/country/hook with graceful empty/error states
 
+Plans:
+- [ ] 06-01-PLAN.md — Backend slice: vaultPath config + provider (parsers/slug/degrade) + JSON & guarded image routes (test-first)
+- [ ] 06-02-PLAN.md — Frontend slice: useDestination hook + TodaysDestinationPanel (6 states, full-bleed postcard)
+- [ ] 06-03-PLAN.md — Layout wiring: register panel + place tall hero in col 3, move Agents to col 1, resequence stagger
+
 ## Phase Details
 
 ### Phase 6: Today's Destination Panel
@@ -39,7 +44,7 @@ Requirements archived in [`milestones/v1.0-REQUIREMENTS.md`](./milestones/v1.0-R
   3. Opening the dashboard on a new day always shows that day's pick — the panel refreshes on the normal polling cycle and never shows yesterday's destination after midnight.
   4. When the vault is unreachable, the agent has not run yet, or the destination note is missing, the panel shows a clear, non-breaking empty/error state that does not affect any other panel.
   5. The vault path (`/Users/bentorio/Documents/ObsidianVault`) is read from local config — changing the config value immediately reroutes the BFF without a code change.
-**Plans**: TBD
+**Plans**: 3 plans
 **UI hint**: yes
 
 ## Progress
@@ -51,4 +56,4 @@ Requirements archived in [`milestones/v1.0-REQUIREMENTS.md`](./milestones/v1.0-R
 | 3. Filesystem Panels | v1.0 | 5/5 | Complete | 2026-06-17 |
 | 4. Google OAuth + Email + Calendar | v1.0 | 6/6 | Complete | 2026-06-17 |
 | 5. Weather, Quick Links + Polish | v1.0 | 3/3 | Complete | 2026-06-19 |
-| 6. Today's Destination Panel | v1.1 | 0/? | Not started | - |
+| 6. Today's Destination Panel | v1.1 | 0/3 | Not started | - |
