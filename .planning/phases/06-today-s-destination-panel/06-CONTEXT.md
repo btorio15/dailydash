@@ -19,8 +19,12 @@ In scope: TRV-01…TRV-05 (see REQUIREMENTS.md). Out of scope: writing to the va
 - **D-02:** Overlaid text styling: city in white bold (~18px) with `, Country` in a lighter weight; hook in ~12.5px light over the scrim, clamped to ~3 lines. All other styling via existing CSS tokens (no hard-coded colors except the white-on-image text + scrim gradients).
 
 ### Panel size & placement
-- **D-03:** The panel is a **tall (1×2)** tile — the same footprint as the Uptime and Email panels — so the photo gets a real hero area. (Precedent: `PanelMotionWrapper` sets `gridRow: span 2` via inline style for tall panels.)
-- **D-04:** Exact column placement within the 3-column bento layout is **Claude's discretion** at plan/UI-spec time — place it to keep the overall grid balanced. It becomes the 8th panel (staggerIndex after the existing 7).
+- **D-03:** The panel is a **tall hero** tile. NOTE: `DashboardGrid.tsx` is NOT a row-span CSS grid — it is **three independent flex columns**, each filling 100dvh, where panels size by `flex` weight. "Tall 1×2" is therefore implemented as a **higher flex weight** (e.g. `flex: '2 1 0'`) sharing its column with one or two lighter panels — exactly how Email (`2 1 0`) is the tall anchor of column 2.
+- **D-04:** **LOCKED placement** (user-directed). The Destination panel is the **top anchor of column 3** at `flex: '2 1 0'`, and **Agents moves to column 1**:
+  - **Col 1:** Uptime (`0 0 auto`) → Notes (`1 1 0`) → **Agents (`1 1 0`)** *(moved from col 3)*
+  - **Col 2:** Email (`2 1 0`) → Calendar (`1 1 0`) — unchanged
+  - **Col 3:** **Destination (`2 1 0`, hero)** → Weather (`1 1 0`) → QuickLinks (`1 1 0`)
+  - This gives Destination ~half of column 3 (real hero height) with no other reshuffling. Edit the `COLUMNS` array in `client/src/components/layout/DashboardGrid.tsx`. Destination is the 8th panel (staggerIndex after the existing 7; renumber stagger so the entrance order still flows column-by-column).
 
 ### Freshness policy
 - **D-05:** **Always show the newest available pick** in the vault — resolve it from `_meta/run-status.md` (`destination:` field) and fall back to the top line of `Maps/Daily Picks.md` if run-status is missing/unreadable. **No date/staleness badge** — keep it simple. (The overnight agent means "newest" is effectively "today's" on a normal morning.)
@@ -60,7 +64,7 @@ In scope: TRV-01…TRV-05 (see REQUIREMENTS.md). Out of scope: writing to the va
 - `client/src/components/panels/PanelShell.tsx` — shared panel wrapper (header/caption/refresh/loading/error).
 - `client/src/components/panels/ProjectNotesPanel.tsx` — simple panel component model.
 - `client/src/components/panels/panel-registry.ts` — register the new panel (id, label, icon `MapPin`, grid span, stagger index).
-- `client/src/components/layout/DashboardGrid.tsx` — add component to `PANEL_COMPONENTS` + choose column; tall span via the `PanelMotionWrapper` `gridRow: span 2` mechanism.
+- `client/src/components/layout/DashboardGrid.tsx` — add component to `PANEL_COMPONENTS` + edit the `COLUMNS` flex-stack array per D-04 (Destination as col-3 anchor `flex: '2 1 0'`, Agents moved to col 1). NOT a row-span grid — "tall" = flex weight.
 - `client/src/lib/api.ts` — add `fetchDestination()` + `useDestination()` (TanStack Query, refetchInterval 60s, staleTime 0, static query key — no dynamic param).
 - `client/src/index.css` — design tokens (dark/light); the mockup uses these verbatim.
 - `server/routes/notes.test.ts` + `server/providers/agents.test.ts` — vitest harness model (`mkdtempSync` + `DAILYDASH_CONFIG_DIR` + `vi.resetModules()` + dynamic import).
