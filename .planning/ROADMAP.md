@@ -3,8 +3,7 @@
 ## Milestones
 
 - ✅ **v1.0 MVP** — Phases 1-5 (shipped 2026-06-19)
-
-> Next milestone not yet scoped. Run `/gsd:new-milestone` to define v1.x.
+- **v1.1 Travel Destination Panel** — Phase 6 (active)
 
 ## Phases
 
@@ -22,6 +21,27 @@ Requirements archived in [`milestones/v1.0-REQUIREMENTS.md`](./milestones/v1.0-R
 
 </details>
 
+### v1.1 — Travel Destination Panel
+
+- [ ] **Phase 6: Today's Destination Panel** — Full-stack travel panel: BFF route resolves today's pick from the Obsidian vault, serves the hero image, React card renders city/country/hook with graceful empty/error states
+
+## Phase Details
+
+### Phase 6: Today's Destination Panel
+**Goal**: Users can see today's travel destination — city, country, and the agent-written hook — in a polished panel on the dashboard, backed by a vault-reading BFF route and a served hero image.
+**Depends on**: Phase 3 (filesystem-panel pattern established), Phase 5 (full 7-panel layout complete)
+**Milestone**: v1.1
+**Mode**: mvp
+**Requirements**: TRV-01, TRV-02, TRV-03, TRV-04, TRV-05
+**Success Criteria** (what must be TRUE):
+  1. User opens the dashboard and sees a "Today's Destination" card showing the day's city, country, and the one-line hook the upstream agent wrote — resolved live from `_meta/run-status.md` in the Obsidian vault.
+  2. The card displays the destination's hero image (`Attachments/<slug>-1.jpg` served through the BFF); if the image file does not exist yet, the card degrades gracefully to a text-only layout without visual breakage.
+  3. Opening the dashboard on a new day always shows that day's pick — the panel refreshes on the normal polling cycle and never shows yesterday's destination after midnight.
+  4. When the vault is unreachable, the agent has not run yet, or the destination note is missing, the panel shows a clear, non-breaking empty/error state that does not affect any other panel.
+  5. The vault path (`/Users/bentorio/Documents/ObsidianVault`) is read from local config — changing the config value immediately reroutes the BFF without a code change.
+**Plans**: TBD
+**UI hint**: yes
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
@@ -31,3 +51,4 @@ Requirements archived in [`milestones/v1.0-REQUIREMENTS.md`](./milestones/v1.0-R
 | 3. Filesystem Panels | v1.0 | 5/5 | Complete | 2026-06-17 |
 | 4. Google OAuth + Email + Calendar | v1.0 | 6/6 | Complete | 2026-06-17 |
 | 5. Weather, Quick Links + Polish | v1.0 | 3/3 | Complete | 2026-06-19 |
+| 6. Today's Destination Panel | v1.1 | 0/? | Not started | - |

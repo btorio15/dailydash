@@ -37,12 +37,10 @@ Explicit boundaries for this milestone, with reasoning.
 
 ## Traceability
 
-<!-- Filled by roadmap: maps each requirement to its phase. -->
-
-| Requirement | Phase |
-|-------------|-------|
-| TRV-01 | — |
-| TRV-02 | — |
-| TRV-03 | — |
-| TRV-04 | — |
-| TRV-05 | — |
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| TRV-01 | Phase 6 | Pending |
+| TRV-02 | Phase 6 | Pending |
+| TRV-03 | Phase 6 | Pending |
+| TRV-04 | Phase 6 | Pending |
+| TRV-05 | Phase 6 | Pending |

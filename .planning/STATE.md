@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Travel Destination Panel
 status: planning
-last_updated: "2026-06-20T18:45:42.772Z"
+last_updated: "2026-06-20T00:00:00.000Z"
 last_activity: 2026-06-20
 progress:
-  total_phases: 0
+  total_phases: 1
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,17 +17,21 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-06-19)
+See: .planning/PROJECT.md (updated 2026-06-20)
 
 **Core value:** You never miss a site going down — uptime must always work, as live status plus a "since you last opened it" digest.
-**Current focus:** Planning next milestone (v1.0 MVP shipped)
+**Current focus:** v1.1 — Today's Destination Panel (Phase 6); roadmap defined, ready to plan.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 6 — Today's Destination Panel
 Plan: —
-Status: Defining requirements
-Last activity: 2026-06-20 — Milestone v1.1 started
+Status: Roadmap complete; ready for `/gsd:plan-phase 6`
+Last activity: 2026-06-20 — Milestone v1.1 roadmap created (Phase 6 defined)
+
+```
+v1.1 Progress: [░░░░░░░░░░] 0% | Phase 6 of 6 | 0/? plans
+```
 
 ## Performance Metrics
 
@@ -96,6 +100,11 @@ Recent decisions affecting current work:
 - [Phase ?]: Root devDep install of Radix popover/dialog/cmdk + vitest dedupe required for jsdom React singleton
 - [Phase ?]: EmailPanel Connect paragraph uses 'Sign in with Google' not 'Connect Google' to avoid getByText duplicate match in tests
 - [Phase ?]: calendarRoute at /api
+- [Phase 06]: Travel panel reads Obsidian vault read-only via BFF; no LLM (agent writes a one-line hook, re-summarizing adds cost without value)
+- [Phase 06]: Vault path is configurable via local config — no hard-coded path; consistent with other filesystem-panel patterns
+- [Phase 06]: Hero image slug: title lowercased, comma dropped, spaces→hyphens; served through backend at `/api/destination/image`
+- [Phase 06]: `getOrFetch(0)` and static query key `['destination']` — same pattern as agents/notes panels; no cache needed (filesystem reads are cheap)
+- [Phase 06]: If hero image file does not exist, card degrades to text-only (graceful) — the local photo job runs after the agent and the image may not be available at opening time
 
 ### Pending Todos
 
@@ -109,8 +118,8 @@ None outstanding.
 
 ### Blockers/Concerns
 
-- **Phase 4 pre-condition:** Google OAuth consent screen must be published to "In production" in Google Cloud Console before Phase 4 begins. Staying in "Testing" mode causes refresh tokens to expire every 7 days — do not skip this step.
-- **Phase 3 pre-condition:** Claude Code `state.json` schema is internal and undocumented. Zod validation with graceful degradation must be implemented from day one of Phase 3 (schema verified at cliVersion 2.1.175 on 2026-06-12).
+- Phase 6 pre-condition: Obsidian vault must exist at the configured path and `_meta/run-status.md` must be present for the panel to show data. Graceful empty/error state handles the case where neither is true.
+- Phase 6: The local photo job runs on its own schedule and may not have generated `Attachments/<slug>-1.jpg` when the user first opens the dashboard — the panel must render correctly without the image (text-only degrade).
 
 ### Quick Tasks Completed
 
@@ -147,10 +156,10 @@ Note: All deferred items are tracking/sign-off artifacts only — the underlying
 
 ## Session Continuity
 
-Last session: 2026-06-18T04:24:00.672Z
-Stopped at: Phase 5 context gathered (.planning/phases/05-weather-quick-links-polish/05-CONTEXT.md) — ready to plan. Decisions: weather = current+condition+today hi/lo + ~12h hourly strip, °F, IP auto (ip-api) w/ config lat/lng override, error+retry on fail (open-meteo, BFF); quick links = icon-only tiles (label on hover), favicon+monogram (config Lucide wins), supports app deep-links via URL scheme (relax url validation), seed 8 links (Gmail/YouTube/GitHub/Cloudflare web, then Spotify/Steam/Discord/Obsidian apps), helpful empty-state hint; polish = match design system. NEXT: /gsd-plan-phase 5. [Prior: Live in-browser OAuth verification DONE (already authenticated; replaced a stale :4000 backend with this branch's code, pinned_emails migration applied). Confirmed live: email shows windowed unread (7) with subjects/snippets WRAPPING (no right clip) + 2-line clamp, ~6 rows fit, scrollbar hidden, action overlay (Archive/Mark read/Pin/Label) reveals on hover; calendar shows the upcoming Jun 24 all-day event because today is empty (no empty box). Found 3 cosmetic issues (see Pending Todos: HTML entities in snippets, sender-name quotes, overlay covers text on hover). Triage/Pin click-throughs NOT exercised (avoid mutating the real inbox). Dev server left running (vite :5173, hono :4000). Milestone v1.0 at 4/5 phases; Phase 5 (Weather, Quick Links + Polish) not started.
+Last session: 2026-06-20
+Stopped at: Roadmap created for v1.1 (Phase 6 — Today's Destination Panel). Ready to plan.
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Plan Phase 6 with `/gsd:plan-phase 6`
