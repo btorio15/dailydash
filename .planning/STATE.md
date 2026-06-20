@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Travel Destination Panel
 status: completed
-stopped_at: Phase 6 Plan 01 complete — destination provider + routes + tests (TRV-01..TRV-05 green)
-last_updated: "2026-06-20T20:21:00.000Z"
-last_activity: 2026-06-20 — Phase 6 Plan 01 executed (destination backend vertical slice)
+stopped_at: Phase 6 UI-SPEC approved (full-bleed postcard, 3 token sizes / 2 weights, 6/6 dimensions pass)
+last_updated: "2026-06-20T20:28:15Z"
+last_activity: "2026-06-20 — Phase 06-02: TodaysDestinationPanel frontend hook + 6 states + tests"
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 3
   percent: 33
 ---
 
@@ -26,12 +26,12 @@ See: .planning/PROJECT.md (updated 2026-06-20)
 ## Current Position
 
 Phase: 6 — Today's Destination Panel
-Plan: 01 (complete) → 02 next
-Status: Plan 01 complete (backend vertical slice); ready for Plan 02
-Last activity: 2026-06-20 — Phase 06-01: destination provider + routes + tests executed
+Plan: 02 (complete) → 03 next
+Status: Plan 02 complete (frontend hook + 6-state panel component + tests); ready for Plan 03 (grid placement)
+Last activity: 2026-06-20 — Phase 06-02: TodaysDestinationPanel component + useDestination hook + 6 jsdom tests
 
 ```
-v1.1 Progress: [███░░░░░░░] 33% | Phase 6 of 6 | 1/3 plans
+v1.1 Progress: [██████░░░░] 66% | Phase 6 of 6 | 2/3 plans
 ```
 
 ## Performance Metrics
@@ -70,6 +70,7 @@ v1.1 Progress: [███░░░░░░░] 33% | Phase 6 of 6 | 1/3 plans
 | Phase 04-google-oauth-email-calendar P06 | 15 | 2 tasks | 7 files |
 | Phase 05-weather-quick-links-polish P01 | 25 | 3 tasks | 9 files |
 | Phase 06-today-s-destination-panel P01 | 12 | 3 tasks | 6 files |
+| Phase 06-today-s-destination-panel P02 | 10 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -161,10 +162,10 @@ Note: All deferred items are tracking/sign-off artifacts only — the underlying
 
 ## Session Continuity
 
-Last session: 2026-06-20T19:41:39.183Z
-Stopped at: Phase 6 UI-SPEC approved (full-bleed postcard, 3 token sizes / 2 weights, 6/6 dimensions pass)
-Resume file: .planning/phases/06-today-s-destination-panel/06-UI-SPEC.md
+Last session: 2026-06-20T20:28:15Z
+Stopped at: Completed Phase 06-02 — TodaysDestinationPanel frontend (hook + 6 states + tests); 342/342 tests pass
+Resume file: .planning/phases/06-today-s-destination-panel/06-02-SUMMARY.md
 
 ## Operator Next Steps
 
-- Plan Phase 6 with `/gsd:plan-phase 6`
+- Execute Plan 06-03 (grid placement — add destination to DashboardGrid COLUMNS, update panel-registry stagger indices) with `/gsd:execute-phase 6 06-03`

@@ -27,7 +27,7 @@ Requirements archived in [`milestones/v1.0-REQUIREMENTS.md`](./milestones/v1.0-R
 
 Plans:
 - [x] 06-01-PLAN.md — Backend slice: vaultPath config + provider (parsers/slug/degrade) + JSON & guarded image routes (test-first)
-- [ ] 06-02-PLAN.md — Frontend slice: useDestination hook + TodaysDestinationPanel (6 states, full-bleed postcard)
+- [x] 06-02-PLAN.md — Frontend slice: useDestination hook + TodaysDestinationPanel (6 states, full-bleed postcard)
 - [ ] 06-03-PLAN.md — Layout wiring: register panel + place tall hero in col 3, move Agents to col 1, resequence stagger
 
 ## Phase Details
@@ -56,4 +56,4 @@ Plans:
 | 3. Filesystem Panels | v1.0 | 5/5 | Complete | 2026-06-17 |
 | 4. Google OAuth + Email + Calendar | v1.0 | 6/6 | Complete | 2026-06-17 |
 | 5. Weather, Quick Links + Polish | v1.0 | 3/3 | Complete | 2026-06-19 |
-| 6. Today's Destination Panel | v1.1 | 1/3 | In Progress|  |
+| 6. Today's Destination Panel | v1.1 | 2/3 | In Progress|  |
