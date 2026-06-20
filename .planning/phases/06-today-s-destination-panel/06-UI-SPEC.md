@@ -1,7 +1,8 @@
 ---
 phase: 6
 slug: today-s-destination-panel
-status: draft
+status: approved
+reviewed_at: 2026-06-20
 shadcn_initialized: true
 preset: shadcn/ui + Tailwind v4 (Vite, components.json present — detected)
 created: 2026-06-20
