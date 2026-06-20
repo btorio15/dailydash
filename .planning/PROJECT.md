@@ -8,18 +8,6 @@ dailydash is a personal, local-only web-app dashboard that you open each morning
 
 You never miss a site going down — uptime is the one panel that must always work, surfaced both as live status and a "what happened since you last opened it" digest.
 
-## Current Milestone: v1.1 Travel Destination Panel
-
-**Goal:** Surface the daily travel-destination note that an external scheduled agent writes into the owner's Obsidian vault each night as a minimal, polished 8th panel on the dashboard.
-
-**Target features:**
-- "Today's Destination" panel — hero image + city/country + the agent-written one-line hook
-- Backend reads the vault filesystem directly (BFF, same pattern as the v1.0 notes/agents panels); resolves today's pick from `_meta/run-status.md`, parses the destination note's frontmatter + hook
-- Serves the hero image (`Attachments/<slug>-1.jpg`) to the browser through the backend
-- Configurable vault path; graceful empty/error states (no note yet / agent hasn't run / vault missing)
-
-**Key context:** Vault `/Users/bentorio/Documents/ObsidianVault`, read-only. No LLM — the agent already writes a polished hook blockquote that serves as the summary. Reuses the established filesystem-panel pattern (`getOrFetch(0)`, static query key).
-
 ## Requirements
 
 ### Validated
@@ -34,15 +22,15 @@ You never miss a site going down — uptime is the one panel that must always wo
 - ✓ **Calendar panel** — v1.0 — today's Google Calendar events in chronological order
 - ✓ **Quick links panel** — v1.0 — configurable icon-tile grid driven by local config
 - ✓ **Polished, daily-use UI** — v1.0 — shared design system (tokens, typography, motion) + one cohesive 7-panel bento layout
+- ✓ **Travel destination panel** — v1.1 — daily Obsidian-vault travel pick as a full-bleed postcard (hero image + city/country + agent-written hook), read-only via the BFF; configurable vault path, path-traversal-guarded image route, graceful empty/error/text-only states. Brought the layout to 8 panels (col 3: Weather → Destination → Quick Links; Agents moved to col 1).
 
 ### Active
 
 <!-- Current scope. Building toward these. Populated when next milestone is defined. -->
 
-**v1.1 — Travel Destination Panel** (scoped; see REQUIREMENTS.md for REQ-IDs):
-- Today's Destination panel reading the Obsidian travel vault (minimal card: hero image + city/country + hook)
+(None yet — v1.0 + v1.1 shipped; next milestone not yet scoped. Run `/gsd:new-milestone` to define v1.2.)
 
-Other v1.x backlog candidates (not in v1.1): AI email summary (EM-06), deployed-agent endpoint polling (AG-04), job timeline preview (AG-05), uptime sparkline/7-day % (UP-04), calendar countdown + video-link (CL-02), tab-focus auto-refresh (UX-06).
+v1.x backlog candidates: AI email summary (EM-06), deployed-agent endpoint polling (AG-04), job timeline preview (AG-05), uptime sparkline/7-day % (UP-04), calendar countdown + video-link (CL-02), tab-focus auto-refresh (UX-06). Travel-panel follow-ups: `obsidian://` click-through (TRV-F1), destination metadata (TRV-F2), photo gallery (TRV-F3), multi-day history.
 
 ### Out of Scope
 
@@ -62,6 +50,7 @@ Other v1.x backlog candidates (not in v1.1): AI email summary (EM-06), deployed-
 - **Existing tooling to integrate with (not rebuild):** UptimeRobot (uptime monitoring + alerting), Gmail, Google Calendar.
 - **Claude is available** for the email-summarization feature (and potentially other summarization) — not yet wired (EM-06 deferred to v1.x).
 - **v1.0 shipped (2026-06-19).** ~16,000 LOC TypeScript/TSX across a Hono BFF + Vite/React frontend. Stack: React 19, Vite, TypeScript, Hono, Tailwind v4 + shadcn/ui, TanStack Query, Framer Motion, better-sqlite3 + Drizzle, @napi-rs/keyring, googleapis. All 7 panels live; built and verified locally in-browser over a 7-day initial milestone.
+- **v1.1 shipped (2026-06-20).** Added the 8th panel (Today's Destination) reading a read-only Obsidian travel vault via the BFF. Zero new packages. 342/342 tests green. The dashboard is now an 8-panel bento layout.
 
 ## Constraints
 
@@ -88,7 +77,7 @@ Other v1.x backlog candidates (not in v1.1): AI email summary (EM-06), deployed-
 | Project notes are read from files (`TODO.md`, `.planning/STATE.md`), not a task tool | Matches how the owner already records "where I left off"; no extra service to sync | ✓ Good — shipped v1.0 |
 | Weather location is auto-detected | Zero-config; adapts if the owner travels | ✓ Good — shipped v1.0 (ip-api with config lat/lng override) |
 | Design system (UX-08) elevated to a first-class Phase 1 deliverable | Establishing tokens/typography/motion up front makes every panel inherit one polished look | ✓ Good — shipped v1.0; all panels use CSS-variable tokens, no hard-coded values |
-| Travel panel reads the Obsidian vault filesystem read-only via the BFF; no LLM summary (the upstream agent already writes a one-line hook) | Reuses the proven filesystem-panel pattern; the agent's hook is purpose-written, so re-summarizing adds cost without value | ⏳ v1.1 — scoped |
+| Travel panel reads the Obsidian vault filesystem read-only via the BFF; no LLM summary (the upstream agent already writes a one-line hook) | Reuses the proven filesystem-panel pattern; the agent's hook is purpose-written, so re-summarizing adds cost without value | ✓ Good — shipped v1.1; zero new packages, image route guarded, hook renders as-is |
 
 ## Evolution
 
@@ -108,4 +97,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-20 — milestone v1.1 (Travel Destination Panel) scoped. v1.0 MVP: all 7 panels shipped; 30/30 v1 requirements validated.*
+*Last updated: 2026-06-20 — after v1.1 (Travel Destination Panel) shipped. 8 panels live; v1.0 30/30 + v1.1 5/5 requirements validated.*

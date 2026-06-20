@@ -43,6 +43,40 @@
 
 ---
 
+## Milestone: v1.1 — Travel Destination Panel
+
+**Shipped:** 2026-06-20
+**Phases:** 1 | **Plans:** 3 | **Tasks:** 7 | **Scale:** ~600 LOC, 0 new packages, 342/342 tests
+
+### What Was Built
+An 8th dashboard panel surfacing the daily Obsidian-vault travel pick as a full-bleed postcard (hero image + city/country + agent-written hook), read read-only through the BFF with a path-traversal-guarded image route.
+
+### What Worked
+- **Mockup-first discussion.** A real-data HTML mockup of the three card looks (screenshotted) made the design choice instant and handed the UI-SPEC + planner an unambiguous brief — near-zero downstream re-litigation.
+- **Mirror-the-last-panel held.** The v1.0 `PanelProvider` + PanelShell + test-harness contract let the planner cite exact analog files/line numbers; the panel was largely a copy of Notes/Agents.
+- **Parallelized read-only analysis.** Researcher ∥ pattern-mapper (disjoint outputs) overlapped with no contention.
+- **Verification front-loaded.** UI-SPEC checker caught typography drift (5 sizes/4 weights → 3/2) before any code existed.
+
+### What Was Inefficient
+- **Executor stream stall** (Wave 3) after its commits landed — recovered via filesystem/git spot-check, but cost a round-trip.
+- **Tracking-flag drift** — `nyquist_compliant`/`wave_0_complete` stayed `false` despite green Wave 0 tests; SUMMARY frontmatter omitted `requirements-completed`. Corrected at audit. (This is the *same* class of "sign-off lags execution" lesson flagged in v1.0 — recurring.)
+
+### Patterns Established
+- Frontend phase flow: discuss (+ mockup) → ui-phase → plan-phase (research ∥ patterns → validation → plan → check) → execute → verify → audit.
+- For a strictly sequential dependency chain, run executors **on the main tree** (not nested worktrees): nested worktrees lack `node_modules` and break the test/build gates, for zero parallelism gain.
+
+### Key Lessons
+1. **A committed real-data mockup is the cheapest way to lock a visual contract** — repeat for every visual phase.
+2. **Worktree isolation only pays off with genuine parallel plans.** Detect the sequential-chain case and stay on the main tree.
+3. **Tracking-flag/sign-off drift recurred from v1.0** — the flags that prove compliance (`nyquist_compliant`, SUMMARY `requirements-completed`) need to be set in-flow by the executor/checker, not patched at audit.
+
+### Cost Observations
+- Model mix: planner Opus; everything else Sonnet.
+- Sessions: 1 (autonomous chain).
+- Notable: orchestration overhead dwarfed the ~600 LOC of feature code — the value was in rigor, not volume.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -50,13 +84,17 @@
 | Milestone | Phases | Plans | Key Change |
 |-----------|--------|-------|------------|
 | v1.0 | 5 | 22 | Established GSD phase/wave flow; core-value-first + design-system-first sequencing |
+| v1.1 | 1 | 3 | Mockup-first visual lock; full autonomous chain (discuss→audit); main-tree sequential execution |
 
 ### Cumulative Quality
 
 | Milestone | LOC (TS/TSX) | Panels | Zero-Dep Additions |
 |-----------|--------------|--------|--------------------|
 | v1.0 | ~16,000 | 7/7 | open-meteo, ip-api (no-key services) |
+| v1.1 | ~16,600 | 8/8 | Obsidian vault read (no new packages) |
 
 ### Top Lessons (Verified Across Milestones)
 
-1. *(Pending second milestone to cross-validate.)*
+1. **Sign-off / tracking-flag drift recurs** — both milestones left `human_needed` verifications or compliance flags un-flipped despite the work being done. Close these in-flow, not at milestone close. (v1.0 + v1.1)
+2. **Mirror-the-last-panel + stable provider contract** keeps each new panel cheap and predictable. (v1.0 → v1.1 confirmed)
+3. **Front-loaded/visual-first specs prevent rework** — v1.0's dense-panel rework pain and v1.1's mockup-first smoothness are two sides of the same lesson.

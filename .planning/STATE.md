@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Travel Destination Panel
-status: completed
-stopped_at: Phase 6 UI-SPEC approved (full-bleed postcard, 3 token sizes / 2 weights, 6/6 dimensions pass)
-last_updated: "2026-06-20T20:28:15Z"
-last_activity: "2026-06-20 — Phase 06-02: TodaysDestinationPanel frontend hook + 6 states + tests"
+status: Awaiting next milestone
+stopped_at: Completed Phase 06-02 — TodaysDestinationPanel frontend (hook + 6 states + tests); 342/342 tests pass
+last_updated: "2026-06-20T23:38:13.205Z"
+last_activity: 2026-06-20 — Milestone v1.1 completed and archived
 progress:
   total_phases: 1
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
   completed_plans: 3
-  percent: 33
+  percent: 100
 ---
 
 # Project State
@@ -25,14 +25,10 @@ See: .planning/PROJECT.md (updated 2026-06-20)
 
 ## Current Position
 
-Phase: 6 — Today's Destination Panel
-Plan: 02 (complete) → 03 next
-Status: Plan 02 complete (frontend hook + 6-state panel component + tests); ready for Plan 03 (grid placement)
-Last activity: 2026-06-20 — Phase 06-02: TodaysDestinationPanel component + useDestination hook + 6 jsdom tests
-
-```
-v1.1 Progress: [██████░░░░] 66% | Phase 6 of 6 | 2/3 plans
-```
+Phase: Milestone v1.1 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-06-20 — Milestone v1.1 completed and archived
 
 ## Performance Metrics
 
@@ -168,4 +164,4 @@ Resume file: .planning/phases/06-today-s-destination-panel/06-02-SUMMARY.md
 
 ## Operator Next Steps
 
-- Execute Plan 06-03 (grid placement — add destination to DashboardGrid COLUMNS, update panel-registry stagger indices) with `/gsd:execute-phase 6 06-03`
+- Start the next milestone with /gsd-new-milestone

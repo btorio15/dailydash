@@ -1,5 +1,27 @@
 # Milestones
 
+## v1.1 Travel Destination Panel (Shipped: 2026-06-20)
+
+**Phases completed:** 1 phase, 3 plans, 7 tasks
+**Timeline:** 2026-06-20 (single session)
+**Requirements:** 5/5 (TRV-01…TRV-05) shipped
+
+**Delivered:** An 8th dashboard panel — "Today's Destination" — that surfaces the daily travel-destination note an external scheduled agent writes into the owner's Obsidian vault each night, as a full-bleed postcard (hero image + city/country + the agent-written hook) read read-only through the BFF.
+
+**Key accomplishments:**
+
+- **Backend slice (06-01):** `DestinationProvider` reads the vault filesystem (resolves today's pick from `_meta/run-status.md` with a `Maps/Daily Picks.md` fallback, parses the note's frontmatter + `>` hook), plus `GET /api/destination` (PanelResponse envelope) and a path-traversal-guarded `GET /api/destination/image` route — zero new packages, eight degrade-don't-crash paths.
+- **Frontend slice (06-02):** `useDestination` TanStack Query hook (60s poll) + `TodaysDestinationPanel` rendering all six states (full-bleed postcard, text-only fallback, empty "brewing", error, loading, refresh) per the approved UI-SPEC, tokens-only styling.
+- **Layout wiring (06-03):** registered the panel (MapPin, staggerIndex 6) and placed the tall hero in column 3 between Weather and Quick Links, moving Agents to column 1 — the locked D-04 layout.
+- **Security:** two-layer image guard (filename allowlist + resolved-path containment), server-derived filename (no user-controlled path), error messages leak no paths.
+- **Verified:** 5/5 must-haves (goal-backward), 23/23 phase tests, 342/342 full suite, clean production build, and confirmed live in-browser against the real vault (Valletta, Malta).
+
+**Process notes:** Built via `/gsd-autonomous` — research ∥ pattern-map parallelized; 3 sequential waves (genuine import dependency); one executor stalled post-commit (recovered via filesystem/git spot-check).
+
+**Known deferred items at close:** 8 (7 pre-existing v1.0-era quick-task status files + 1 visual `human_needed` verification, satisfied by live screenshot — see STATE.md Deferred Items). Deferred features: TRV-F1 `obsidian://` click-through, TRV-F2 metadata, TRV-F3 gallery, multi-day history.
+
+---
+
 ## v1.0 MVP (Shipped: 2026-06-19)
 
 **Phases completed:** 5 phases, 22 plans, 30 tasks
@@ -18,6 +40,7 @@
 - **Phase 5 — Weather, Quick Links + Polish:** Weather panel (IP-auto-located via ip-api → open-meteo, current temp + condition + today hi/lo + hourly strip, 10-min cache) and icon-tile Quick Links from local config — completing the full 7-panel cohesive layout with a cross-cutting token/polish pass and final UAT.
 
 **Known deferred items at close:** 9 (acknowledged, see STATE.md Deferred Items)
+
 - 3 phase VERIFICATION.md files (03, 04, 05) at `human_needed` — live browser verification was performed, formal sign-off not recorded.
 - 5 quick-task directories (email/calendar reworks) with `missing` status tracking — code shipped and verified, status files not finalized.
 
