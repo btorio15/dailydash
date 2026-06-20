@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Travel Destination Panel
 status: completed
-stopped_at: Phase 6 UI-SPEC approved (full-bleed postcard, 3 token sizes / 2 weights, 6/6 dimensions pass)
-last_updated: "2026-06-20T19:41:39.193Z"
-last_activity: 2026-06-20 — Milestone v1.1 roadmap created (Phase 6 defined)
+stopped_at: Phase 6 Plan 01 complete — destination provider + routes + tests (TRV-01..TRV-05 green)
+last_updated: "2026-06-20T20:21:00.000Z"
+last_activity: 2026-06-20 — Phase 6 Plan 01 executed (destination backend vertical slice)
 progress:
   total_phases: 1
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  total_plans: 3
+  completed_plans: 1
+  percent: 33
 ---
 
 # Project State
@@ -26,12 +26,12 @@ See: .planning/PROJECT.md (updated 2026-06-20)
 ## Current Position
 
 Phase: 6 — Today's Destination Panel
-Plan: —
-Status: Roadmap complete; ready for `/gsd:plan-phase 6`
-Last activity: 2026-06-20 — Milestone v1.1 roadmap created (Phase 6 defined)
+Plan: 01 (complete) → 02 next
+Status: Plan 01 complete (backend vertical slice); ready for Plan 02
+Last activity: 2026-06-20 — Phase 06-01: destination provider + routes + tests executed
 
 ```
-v1.1 Progress: [░░░░░░░░░░] 0% | Phase 6 of 6 | 0/? plans
+v1.1 Progress: [███░░░░░░░] 33% | Phase 6 of 6 | 1/3 plans
 ```
 
 ## Performance Metrics
@@ -69,6 +69,7 @@ v1.1 Progress: [░░░░░░░░░░] 0% | Phase 6 of 6 | 0/? plans
 | Phase 04-google-oauth-email-calendar P05 | 10min | 2 tasks | 10 files |
 | Phase 04-google-oauth-email-calendar P06 | 15 | 2 tasks | 7 files |
 | Phase 05-weather-quick-links-polish P01 | 25 | 3 tasks | 9 files |
+| Phase 06-today-s-destination-panel P01 | 12 | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -106,6 +107,9 @@ Recent decisions affecting current work:
 - [Phase 06]: Hero image slug: title lowercased, comma dropped, spaces→hyphens; served through backend at `/api/destination/image`
 - [Phase 06]: `getOrFetch(0)` and static query key `['destination']` — same pattern as agents/notes panels; no cache needed (filesystem reads are cheap)
 - [Phase 06]: If hero image file does not exist, card degrades to text-only (graceful) — the local photo job runs after the agent and the image may not be available at opening time
+- [Phase 06-P01]: parseRunStatus() uses line-scan (NOT parseStateMd) — run-status.md is flat key:value with no --- frontmatter delimiters
+- [Phase 06-P01]: safeAttachmentPath exported from providers/destination.ts (not route) — enables direct import in both provider and route tests
+- [Phase 06-P01]: image route returns c.notFound() on error (not 500) — image is optional, broken image route should not signal server error
 
 ### Pending Todos
 
