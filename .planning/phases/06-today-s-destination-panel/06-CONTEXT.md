@@ -20,11 +20,11 @@ In scope: TRV-01…TRV-05 (see REQUIREMENTS.md). Out of scope: writing to the va
 
 ### Panel size & placement
 - **D-03:** The panel is a **tall hero** tile. NOTE: `DashboardGrid.tsx` is NOT a row-span CSS grid — it is **three independent flex columns**, each filling 100dvh, where panels size by `flex` weight. "Tall 1×2" is therefore implemented as a **higher flex weight** (e.g. `flex: '2 1 0'`) sharing its column with one or two lighter panels — exactly how Email (`2 1 0`) is the tall anchor of column 2.
-- **D-04:** **LOCKED placement** (user-directed). The Destination panel is the **top anchor of column 3** at `flex: '2 1 0'`, and **Agents moves to column 1**:
+- **D-04:** **LOCKED placement** (user-directed). The Destination panel is a **tall hero in column 3** at `flex: '2 1 0'`, sitting **below Weather**, and **Agents moves to column 1**:
   - **Col 1:** Uptime (`0 0 auto`) → Notes (`1 1 0`) → **Agents (`1 1 0`)** *(moved from col 3)*
   - **Col 2:** Email (`2 1 0`) → Calendar (`1 1 0`) — unchanged
-  - **Col 3:** **Destination (`2 1 0`, hero)** → Weather (`1 1 0`) → QuickLinks (`1 1 0`)
-  - This gives Destination ~half of column 3 (real hero height) with no other reshuffling. Edit the `COLUMNS` array in `client/src/components/layout/DashboardGrid.tsx`. Destination is the 8th panel (staggerIndex after the existing 7; renumber stagger so the entrance order still flows column-by-column).
+  - **Col 3:** Weather (`1 1 0`) → **Destination (`2 1 0`, hero)** → QuickLinks (`1 1 0`)
+  - This gives Destination ~half of column 3 (real hero height) with no other reshuffling. Edit the `COLUMNS` array in `client/src/components/layout/DashboardGrid.tsx`. Destination is the 8th panel (staggerIndex after the existing 7; renumber stagger so the entrance order still flows column-by-column / top-to-bottom).
 
 ### Freshness policy
 - **D-05:** **Always show the newest available pick** in the vault — resolve it from `_meta/run-status.md` (`destination:` field) and fall back to the top line of `Maps/Daily Picks.md` if run-status is missing/unreadable. **No date/staleness badge** — keep it simple. (The overnight agent means "newest" is effectively "today's" on a normal morning.)
