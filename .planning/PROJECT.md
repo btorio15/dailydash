@@ -8,6 +8,18 @@ dailydash is a personal, local-only web-app dashboard that you open each morning
 
 You never miss a site going down — uptime is the one panel that must always work, surfaced both as live status and a "what happened since you last opened it" digest.
 
+## Current Milestone: v1.1 Travel Destination Panel
+
+**Goal:** Surface the daily travel-destination note that an external scheduled agent writes into the owner's Obsidian vault each night as a minimal, polished 8th panel on the dashboard.
+
+**Target features:**
+- "Today's Destination" panel — hero image + city/country + the agent-written one-line hook
+- Backend reads the vault filesystem directly (BFF, same pattern as the v1.0 notes/agents panels); resolves today's pick from `_meta/run-status.md`, parses the destination note's frontmatter + hook
+- Serves the hero image (`Attachments/<slug>-1.jpg`) to the browser through the backend
+- Configurable vault path; graceful empty/error states (no note yet / agent hasn't run / vault missing)
+
+**Key context:** Vault `/Users/bentorio/Documents/ObsidianVault`, read-only. No LLM — the agent already writes a polished hook blockquote that serves as the summary. Reuses the established filesystem-panel pattern (`getOrFetch(0)`, static query key).
+
 ## Requirements
 
 ### Validated
@@ -27,7 +39,10 @@ You never miss a site going down — uptime is the one panel that must always wo
 
 <!-- Current scope. Building toward these. Populated when next milestone is defined. -->
 
-(None yet — v1.0 shipped; next milestone not yet scoped. Candidates from v1.x backlog: AI email summary (EM-06), deployed-agent endpoint polling (AG-04), job timeline preview (AG-05), uptime sparkline/7-day % (UP-04), calendar countdown + video-link (CL-02), tab-focus auto-refresh (UX-06).)
+**v1.1 — Travel Destination Panel** (scoped; see REQUIREMENTS.md for REQ-IDs):
+- Today's Destination panel reading the Obsidian travel vault (minimal card: hero image + city/country + hook)
+
+Other v1.x backlog candidates (not in v1.1): AI email summary (EM-06), deployed-agent endpoint polling (AG-04), job timeline preview (AG-05), uptime sparkline/7-day % (UP-04), calendar countdown + video-link (CL-02), tab-focus auto-refresh (UX-06).
 
 ### Out of Scope
 
@@ -73,6 +88,7 @@ You never miss a site going down — uptime is the one panel that must always wo
 | Project notes are read from files (`TODO.md`, `.planning/STATE.md`), not a task tool | Matches how the owner already records "where I left off"; no extra service to sync | ✓ Good — shipped v1.0 |
 | Weather location is auto-detected | Zero-config; adapts if the owner travels | ✓ Good — shipped v1.0 (ip-api with config lat/lng override) |
 | Design system (UX-08) elevated to a first-class Phase 1 deliverable | Establishing tokens/typography/motion up front makes every panel inherit one polished look | ✓ Good — shipped v1.0; all panels use CSS-variable tokens, no hard-coded values |
+| Travel panel reads the Obsidian vault filesystem read-only via the BFF; no LLM summary (the upstream agent already writes a one-line hook) | Reuses the proven filesystem-panel pattern; the agent's hook is purpose-written, so re-summarizing adds cost without value | ⏳ v1.1 — scoped |
 
 ## Evolution
 
@@ -92,4 +108,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-19 after v1.0 MVP milestone — all 7 panels shipped; 30/30 v1 requirements validated.*
+*Last updated: 2026-06-20 — milestone v1.1 (Travel Destination Panel) scoped. v1.0 MVP: all 7 panels shipped; 30/30 v1 requirements validated.*
