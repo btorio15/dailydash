@@ -27,6 +27,9 @@ Thumbs.db
 # Test output
 coverage
 
+# Playwright MCP throwaway output (console logs, DOM snapshots, screenshots)
+.playwright-mcp/
+
 # Note: ~/.config/dailydash/ (config.json, secrets.json, state.json) is intentionally
 # OUTSIDE the repo tree by construction (D-11/D-03 secrets boundary).
 # These files never appear in the git tree and require no gitignore rule.
