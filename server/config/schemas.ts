@@ -29,6 +29,12 @@ export const AppConfigSchema = z.object({
     })
     .optional(),
   /**
+   * Absolute path to the owner's Obsidian vault root; read-only source for the
+   * destination panel. Defaults to ~/Documents/ObsidianVault.
+   * Set this in ~/.config/dailydash/config.json to override the default.
+   */
+  vaultPath: z.string().min(1).optional(),
+  /**
    * 260618-rhp: todo-sync synthesizer selection.
    *
    * `synthesizer` selects how TODO.md checklists are generated:
