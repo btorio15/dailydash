@@ -188,32 +188,35 @@ it must guarantee text contrast against any real photo regardless of UI mode.
 
 ## Typography
 
-All sizes are in rem (rooted to the fluid `clamp(7px, 0.5vw + 1vh, 19px)` base).
-The right column shows the computed values at the 13px midpoint reference; exact
-pixel values will vary with viewport size, which is the intended behaviour.
+All sizes reference CSS custom properties defined in `client/src/index.css`.
+The right column shows computed values at the 16px root midpoint; exact pixel
+values scale fluidly with the `clamp(7px, 0.5vw + 1vh, 19px)` root.
 
-| Role | CSS Token | Computed ref | Weight | Line Height | Usage |
-|------|-----------|-------------|--------|-------------|-------|
-| Panel header label | `--text-heading` (0.875rem) | ~11px | 600 | 1.3 | "TODAY'S DESTINATION" in PanelShell header |
-| City name | `--text-display` equivalent: `1.125rem` | ~18px | 700 | 1.15 | City part of the city/country line |
-| Country suffix | same element, `font-weight: 500` | ~18px | 500 | 1.15 | `, Country` appended inline |
-| Hook | `0.78125rem` (≈ `--text-body` × 0.96) | ~12.5px | 400 | 1.5 | One-line agent hook, clamped |
-| Caption | `--text-label` (0.6875rem) | ~11px | 400 | 1.4 | PanelShell caption row (unchanged) |
-| Empty state heading | `--text-body` (0.8125rem) | ~13px | 600 | 1.3 | "Today's pick is brewing" |
-| Empty state body | `--text-label` (0.6875rem) | ~11px | 400 | 1.45 | Sub-copy below heading |
+**Self-audit: 4 sizes max — 3 used (`--text-label`, `--text-body`, `--text-display`). 2 weights — 400/700.**
+
+| Role | CSS Token | rem / computed ref | Weight | Line Height | Usage |
+|------|-----------|-------------------|--------|-------------|-------|
+| Panel header label | `--text-label` (0.6875rem) | ~11px | 400 | 1.4 | "TODAY'S DESTINATION" in PanelShell header (subordinated by `text-transform: uppercase` + letter-spacing + `var(--muted-foreground)`) |
+| City name | `--text-display` (1.25rem) | ~20px | 700 | 1.15 | City part of the city/country line — hero element |
+| Country suffix | `--text-display` (1.25rem) | ~20px | 400 | 1.15 | `, Country` appended inline — subordinated by `var(--muted-foreground)` color, not weight |
+| Hook | `--text-body` (0.8125rem) | ~13px | 400 | 1.5 | One-line agent hook, clamped (13px ≈ mockup's 12.5px — imperceptible at fluid scale) |
+| Caption | `--text-label` (0.6875rem) | ~11px | 400 | 1.4 | PanelShell caption row (reuses label token) |
+| Empty state heading | `--text-body` (0.8125rem) | ~13px | 700 | 1.3 | "Today's pick is brewing" |
+| Empty state body | `--text-label` (0.6875rem) | ~11px | 400 | 1.45 | Sub-copy below heading (reuses label token) |
+
+Only weights 400 (regular) and 700 (bold) are used in this panel. Weights 500
+and 600 are explicitly excluded. Hierarchy between city name and country suffix
+is achieved through color (`var(--card-foreground)` vs `var(--muted-foreground)`),
+not weight variation.
 
 **City/country implementation note:** City and country are rendered in a single
 line element:
 ```
 <span class="city">Valletta<span class="country">, Malta</span></span>
 ```
-The outer span carries `font-size: 1.125rem; font-weight: 700; letter-spacing: -0.01em`.
-The inner `.country` span overrides `font-weight: 500`.
-
-**Hook size rationale:** `12.5px` is specified directly in the mockup. At the
-fluid root, the closest token is `--text-body` (0.8125rem ≈ 13px). Use
-`font-size: 0.78125rem` (exact 12.5px at 16px root) rather than the `--text-body`
-token so the hook stays visually subordinate to the city at all viewport sizes.
+The outer span carries `font-size: var(--text-display); font-weight: 700; letter-spacing: -0.01em`.
+The inner `.country` span overrides `font-weight: 400; color: var(--muted-foreground)` (on image:
+`oklch(0.92 0 0 / 0.82)` — see Color section). No weight value other than 400 or 700 is used.
 
 ---
 
@@ -334,7 +337,7 @@ same as fallback):
 | Element | Style |
 |---------|-------|
 | Icon | `MapPin` (Lucide), 30px, `var(--muted-foreground)`, `opacity: 0.55` |
-| Heading | "Today's pick is brewing" — `--text-body`, weight 600, `var(--foreground)` |
+| Heading | "Today's pick is brewing" — `--text-body`, weight 700, `var(--foreground)` |
 | Sub-copy | "The overnight agent hasn't dropped a destination yet. Check back this morning." — `--text-label`, `var(--muted-foreground)`, `line-height: 1.45`, `max-width: 200px` |
 
 PanelShell caption shows `formatLastUpdated(lastFetchedAt)` with `statusDot="unknown"`.
@@ -524,8 +527,8 @@ This component:
 | Empty state copy "Today's pick is brewing" | CONTEXT.md D-08 + mockup empty state |
 | Degrade-don't-crash error state | CONTEXT.md D-09 |
 | Scrim gradient values | mockup `.pc .scrim-top` / `.pc .scrim-bot` CSS |
-| City 18px / weight 700, country weight 500 | mockup `.city` / `.country` CSS |
-| Hook 12.5px / 1.5 line-height / weight 400 | mockup `.hook` CSS |
+| City `--text-display` / weight 700, country weight 400 + muted color | token-hygiene fix — snapped to `client/src/index.css` scale |
+| Hook `--text-body` / 1.5 line-height / weight 400 | token-hygiene fix — snapped to `client/src/index.css` scale |
 | Hook 3-line clamp | mockup `.clamp3` applied to variant A tall |
 | All CSS custom properties (tokens) | `client/src/index.css` (dark + light) |
 | PanelShell anatomy (header, caption, dots) | `client/src/components/panels/PanelShell.tsx` |
