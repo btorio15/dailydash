@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { logger } from 'hono/logger'
+import { serveStatic } from '@hono/node-server/serve-static'
 import { loadRoute } from './routes/load.js'
 import { statusRoute } from './routes/status.js'
 import { uptimeRoute } from './routes/uptime.js'
@@ -41,5 +42,22 @@ app.route('/api', labelsRoute)
 app.route('/api', calendarRoute)
 app.route('/api', weatherRoute)
 app.route('/api', configRoute)
+
+// ── Static client (production / `npm start`) ──────────────────────────────────
+// Serve the built frontend so the single Hono server on :4000 hosts BOTH the API
+// and the UI (no Vite at runtime). Registered AFTER all /api routes, so API
+// handlers always take precedence — for /api/* requests an API handler returns
+// first and these never run. In dev (`npm run dev`) the UI is served by Vite on
+// :5173 and this is simply unused; if client/dist is absent these no-op (next()).
+// Path is relative to cwd (repo root, where the server is launched).
+const CLIENT_DIST = './client/dist'
+// 1. Real static assets (index.html, /assets/*.js, *.css, favicon, …).
+app.use('*', serveStatic({ root: CLIENT_DIST }))
+// 2. SPA fallback: any other non-/api GET → index.html so client-side routes load.
+app.get('*', (c, next) =>
+  c.req.path.startsWith('/api/')
+    ? next()
+    : serveStatic({ root: CLIENT_DIST, path: 'index.html' })(c, next),
+)
 
 export default app

@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "concurrently \"tsx --watch server/index.ts\" \"vite --config client/vite.config.ts\"",
     "build": "tsc -p server/tsconfig.json && vite build --config client/vite.config.ts",
+    "start": "npm run build && tsx server/index.ts",
+    "serve": "tsx server/index.ts",
     "test": "vitest run",
     "todo-sync": "tsx server/tools/todo-sync.ts"
   },
