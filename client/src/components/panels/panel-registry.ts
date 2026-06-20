@@ -1,14 +1,14 @@
 /**
- * Panel registry — drives all 7 dashboard slots.
+ * Panel registry — drives all 8 dashboard slots.
  * Source: 01-PLAN.md interfaces + UI-SPEC layout matrix + RESEARCH Pattern 7.
  *
- * Stagger index order (UI-SPEC): Uptime=0, Email=1, Weather=2, Agents=3,
- * Notes=4, Calendar=5, QuickLinks=6.
+ * Stagger index order (D-04 column-by-column, top-to-bottom):
+ *   Uptime=0, Notes=1, Agents=2, Email=3, Calendar=4, Weather=5, Destination=6, QuickLinks=7.
  *
- * Layout (UI-SPEC):
- *   col1 = Uptime[1x2] over Agents[1x1]
- *   col2 = Email[1x2] over Notes[1x1]
- *   col3 = Weather[1x1] over Calendar[1x1] over QuickLinks[1x1]
+ * Layout (D-04):
+ *   col1 = Uptime (0 0 auto) → Notes (1 1 0) → Agents (1 1 0)
+ *   col2 = Email (2 1 0) → Calendar (1 1 0)
+ *   col3 = Weather (1 1 0) → Destination (2 1 0, tall hero) → QuickLinks (1 1 0)
  */
 
 export const PANEL_REGISTRY = [
@@ -26,7 +26,7 @@ export const PANEL_REGISTRY = [
     icon: 'Mail',
     colSpan: 1,
     rowSpan: 2,
-    staggerIndex: 1,
+    staggerIndex: 3,
   },
   {
     id: 'weather',
@@ -34,7 +34,7 @@ export const PANEL_REGISTRY = [
     icon: 'Cloud',
     colSpan: 1,
     rowSpan: 1,
-    staggerIndex: 2,
+    staggerIndex: 5,
   },
   {
     id: 'agents',
@@ -42,7 +42,7 @@ export const PANEL_REGISTRY = [
     icon: 'Bot',
     colSpan: 1,
     rowSpan: 1,
-    staggerIndex: 3,
+    staggerIndex: 2,
   },
   {
     id: 'notes',
@@ -50,7 +50,7 @@ export const PANEL_REGISTRY = [
     icon: 'FileText',
     colSpan: 1,
     rowSpan: 1,
-    staggerIndex: 4,
+    staggerIndex: 1,
   },
   {
     id: 'calendar',
@@ -58,7 +58,7 @@ export const PANEL_REGISTRY = [
     icon: 'Calendar',
     colSpan: 1,
     rowSpan: 1,
-    staggerIndex: 5,
+    staggerIndex: 4,
   },
   {
     id: 'quicklinks',
@@ -66,6 +66,14 @@ export const PANEL_REGISTRY = [
     icon: 'Link',
     colSpan: 1,
     rowSpan: 1,
+    staggerIndex: 7,
+  },
+  {
+    id: 'destination',
+    label: "TODAY'S DESTINATION",
+    icon: 'MapPin',
+    colSpan: 1,
+    rowSpan: 2,
     staggerIndex: 6,
   },
 ] as const
