@@ -2,10 +2,9 @@
  * DashboardGrid — 3-column bento layout, 100dvh.
  *
  * Each column is an independent flex stack so panels can size to their content:
- *   col1 = Uptime (auto height — grows/shrinks to fit the monitor count) over
- *          Notes (flex:1 — takes the remaining column height, no forced scroll)
- *   col2 = Email (flex:2 — tall) over Calendar (flex:1)
- *   col3 = Weather / Agents / QuickLinks (flex:1 each)
+ *   col1 = Uptime (0 0 auto — auto height) → Notes (1 1 0) → Agents (1 1 0, moved from col3)
+ *   col2 = Email (2 1 0 — tall) → Calendar (1 1 0)
+ *   col3 = Weather (1 1 0) → Destination (2 1 0 — tall hero) → QuickLinks (1 1 0)
  *
  * CSS grid can't size rows independently per column, so the columns are flex
  * stacks. The entrance stagger is preserved via an explicit per-panel delay
@@ -14,6 +13,9 @@
  *
  * All panel wrappers are stable — loading state is passed as a prop, never a
  * conditional unmount (D-09: no entrance replay on refetch).
+ *
+ * Layout: D-04 (locked). Stagger order: Uptime=0, Notes=1, Agents=2, Email=3,
+ * Calendar=4, Weather=5, Destination=6, QuickLinks=7.
  */
 import { PANEL_REGISTRY } from '@/components/panels/panel-registry'
 import type { PanelId } from '@/components/panels/panel-registry'
@@ -24,6 +26,7 @@ import { EmailPanel } from '@/components/panels/EmailPanel'
 import { CalendarPanel } from '@/components/panels/CalendarPanel'
 import { WeatherPanel } from '@/components/panels/WeatherPanel'
 import { QuickLinksPanel } from '@/components/panels/QuickLinksPanel'
+import { TodaysDestinationPanel } from '@/components/panels/TodaysDestinationPanel'
 import { PanelMotionWrapper } from './DashboardShell'
 import styles from './DashboardGrid.module.css'
 
@@ -36,6 +39,7 @@ const PANEL_COMPONENTS: Record<PanelId, React.ReactNode> = {
   notes: <ProjectNotesPanel />,
   calendar: <CalendarPanel />,
   quicklinks: <QuickLinksPanel />,
+  destination: <TodaysDestinationPanel />,
 }
 
 /** staggerIndex per panel id (UI-SPEC entrance order). */
@@ -48,17 +52,21 @@ const STAGGER_INDEX: Record<PanelId, number> = Object.fromEntries(
  * `0 0 auto` = size to content (Uptime); `N 1 0` = grow/shrink with weight N.
  */
 const COLUMNS: Array<Array<{ id: PanelId; flex: string }>> = [
+  // Col 1: Uptime → Notes → Agents (Agents moved from col 3)
   [
     { id: 'uptime', flex: '0 0 auto' },
     { id: 'notes', flex: '1 1 0' },
+    { id: 'agents', flex: '1 1 0' },
   ],
+  // Col 2: Email → Calendar (unchanged)
   [
     { id: 'email', flex: '2 1 0' },
     { id: 'calendar', flex: '1 1 0' },
   ],
+  // Col 3: Weather → Destination (new tall hero) → QuickLinks
   [
     { id: 'weather', flex: '1 1 0' },
-    { id: 'agents', flex: '1 1 0' },
+    { id: 'destination', flex: '2 1 0' },
     { id: 'quicklinks', flex: '1 1 0' },
   ],
 ]
