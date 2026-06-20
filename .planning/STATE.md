@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-06-20)
 Phase: Milestone v1.1 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-06-20 — Milestone v1.1 completed and archived
+Last activity: 2026-06-20 — Completed quick task 260620-ouj: production run path (single-port `npm start`)
 
 ## Performance Metrics
 
@@ -127,6 +127,7 @@ None outstanding.
 
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
+| 260620-ouj | Production run path — Hono serves `client/dist` (API routes keep precedence) + SPA fallback; added `start` (build+run) and `serve` scripts. dailydash now runs as one process on http://localhost:4000 outside `npm run dev`. Zero new packages; 342/342 tests green | 2026-06-20 | 087f8b0 | [260620-ouj-add-production-start-path-hono-serves-cl](./quick/260620-ouj-add-production-start-path-hono-serves-cl/) |
 | 260617-hsd | Fix email-panel triage (server cache busted on modify) + panel width blowout (grid min-width:0) | 2026-06-17 | 5be89d5 | [260617-hsd-fix-email-triage-and-panel-width](./quick/260617-hsd-fix-email-triage-and-panel-width/) |
 | 260617-hzu | UI-REVIEW polish — badge→header + capped caption (1,4) and connect copy/CTA (2) committed; remaining items folded into the email/calendar reworks; capped-caption logic later removed by ie4 (SUPERSEDED) | 2026-06-17 | 9bf63df | [260617-hzu-ui-review-polish-email-calendar](./quick/260617-hzu-ui-review-polish-email-calendar/) |
 | 260617-ie4 | Email rework — unread within max(24h, last-open) window, local-DB pinning (pinned_emails table) persisting until unpinned, wrap subject/snippet, exclude spam, windowed badge count | 2026-06-17 | b0f33f6 | [260617-ie4-rework-email-panel](./quick/260617-ie4-rework-email-panel/) |
