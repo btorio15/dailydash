@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-06-20)
 Phase: Milestone v1.1 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-06-20 — Completed quick task 260620-ouj: production run path (single-port `npm start`)
+Last activity: 2026-06-21 — Completed quick task 260620-p72: destination full-bleed + layout rebalance
 
 ## Performance Metrics
 
@@ -127,6 +127,7 @@ None outstanding.
 
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
+| 260620-p72 | Destination panel true full-bleed (additive PanelShell `bleed` prop — image fills card behind a transparent light-text header overlay, no caption; only the with-image state bleeds) + layout rebalance (Quick Links → col 2 between Email/Calendar, Calendar shorter/Email taller, col 3 = Weather + Destination only). Zero new packages; 342/342 green | 2026-06-21 | 0fa647c | [260620-p72-fix-destination-full-bleed-rebalance-das](./quick/260620-p72-fix-destination-full-bleed-rebalance-das/) |
 | 260620-ouj | Production run path — Hono serves `client/dist` (API routes keep precedence) + SPA fallback; added `start` (build+run) and `serve` scripts. dailydash now runs as one process on http://localhost:4000 outside `npm run dev`. Zero new packages; 342/342 tests green | 2026-06-20 | 087f8b0 | [260620-ouj-add-production-start-path-hono-serves-cl](./quick/260620-ouj-add-production-start-path-hono-serves-cl/) |
 | 260617-hsd | Fix email-panel triage (server cache busted on modify) + panel width blowout (grid min-width:0) | 2026-06-17 | 5be89d5 | [260617-hsd-fix-email-triage-and-panel-width](./quick/260617-hsd-fix-email-triage-and-panel-width/) |
 | 260617-hzu | UI-REVIEW polish — badge→header + capped caption (1,4) and connect copy/CTA (2) committed; remaining items folded into the email/calendar reworks; capped-caption logic later removed by ie4 (SUPERSEDED) | 2026-06-17 | 9bf63df | [260617-hzu-ui-review-polish-email-calendar](./quick/260617-hzu-ui-review-polish-email-calendar/) |
