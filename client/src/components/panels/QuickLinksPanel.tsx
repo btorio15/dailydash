@@ -312,6 +312,7 @@ export function QuickLinksPanel() {
       onRefresh={() => void refetch()}
       lastFetchedAt={null}
       statusDot={statusDot}
+      hideCaption
     >
       {isLoading ? (
         <QuickLinksSkeleton />

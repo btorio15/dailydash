@@ -58,6 +58,12 @@ interface PanelShellProps {
    * leaves all other panels' rendering unchanged.
    */
   bleed?: boolean
+  /**
+   * When true (and not bleed), the bottom caption row is omitted. Used by
+   * QuickLinksPanel, whose data is static config with no meaningful "Updated" time.
+   * Default false — purely additive, no effect on other panels.
+   */
+  hideCaption?: boolean
 }
 
 export function PanelShell({
@@ -72,11 +78,21 @@ export function PanelShell({
   headerBadge,
   captionOverride,
   bleed = false,
+  hideCaption = false,
 }: PanelShellProps) {
   // In bleed mode the chrome sits over the child's dark top scrim, so icon / name /
   // refresh switch to a light constant for legibility regardless of theme. This is an
   // intentional image-layer constant (06-UI-SPEC.md § Color), like the scrims.
   const chromeColor = bleed ? 'oklch(0.97 0 0 / 0.92)' : undefined
+  // Compact chrome for every normal panel; the bleed (destination postcard) header
+  // keeps its original larger dims.
+  const compact = !bleed
+  const headerMinHeight = compact ? '28px' : '36px'
+  const headerPadding = compact ? 'var(--space-1) var(--space-2)' : 'var(--space-2)'
+  const nameFontSize = compact ? 'var(--text-label)' : 'var(--text-heading)'
+  const panelIconSize = compact ? '13px' : '16px'
+  const refreshBtnSize = compact ? '26px' : '36px'
+  const refreshIconSize = compact ? '12px' : '14px'
   // Re-render on an interval so the relative "Updated Nm ago" caption stays live
   // between data fetches. Without this the caption is frozen at its last render and
   // shows a stale age whenever polling pauses (backgrounded tab, transient errors).
@@ -107,11 +123,11 @@ export function PanelShell({
         <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>{children}</div>
       )}
 
-      {/* Header: 36px target height, --space-2 padding */}
+      {/* Header: compact for normal panels, original dims for the bleed postcard */}
       <CardHeader
         style={{
-          padding: 'var(--space-2)',
-          minHeight: '36px',
+          padding: headerPadding,
+          minHeight: headerMinHeight,
           display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
@@ -125,11 +141,11 @@ export function PanelShell({
           zIndex: 2,
         }}
       >
-        {/* 16px panel icon */}
+        {/* Panel icon — 16px in bleed, 13px compact */}
         <Icon
           style={{
-            width: '16px',
-            height: '16px',
+            width: panelIconSize,
+            height: panelIconSize,
             color: chromeColor ?? 'var(--muted-foreground)',
             flexShrink: 0,
           }}
@@ -139,7 +155,7 @@ export function PanelShell({
         {/* Panel name as h2 — ALL CAPS, weight 600, 0.06em tracking (non-negotiable trio) */}
         <h2
           style={{
-            fontSize: 'var(--text-heading)',
+            fontSize: nameFontSize,
             fontWeight: 600,
             letterSpacing: '0.06em',
             color: chromeColor ?? 'var(--card-foreground)',
@@ -163,8 +179,8 @@ export function PanelShell({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            minWidth: '36px',
-            minHeight: '36px',
+            minWidth: refreshBtnSize,
+            minHeight: refreshBtnSize,
             border: 'none',
             background: 'transparent',
             cursor: 'pointer',
@@ -183,8 +199,8 @@ export function PanelShell({
         >
           <RefreshCw
             style={{
-              width: '14px',
-              height: '14px',
+              width: refreshIconSize,
+              height: refreshIconSize,
               animation: isFetching ? 'spin 1s linear infinite' : 'none',
             }}
             aria-hidden="true"
@@ -196,22 +212,23 @@ export function PanelShell({
           children layer (above) fills the rest. No CardContent/caption in bleed. */}
       {bleed && <div style={{ flex: 1 }} />}
 
-      {!bleed && (
-        <>
       {/* Content area: --space-2 padding, flex-grow to fill available space */}
-      <CardContent
-        style={{
-          padding: 'var(--space-2)',
-          flex: 1,
-          overflow: 'hidden',
-          minHeight: 0,
-        }}
-      >
-        {children}
-      </CardContent>
+      {!bleed && (
+        <CardContent
+          style={{
+            padding: 'var(--space-2)',
+            flex: 1,
+            overflow: 'hidden',
+            minHeight: 0,
+          }}
+        >
+          {children}
+        </CardContent>
+      )}
 
-      {/* Caption row: --text-label, --muted-foreground */}
-      <div
+      {/* Caption row: --text-label, --muted-foreground (omitted via hideCaption, e.g. Quick Links) */}
+      {!bleed && !hideCaption && (
+        <div
         style={{
           padding: `0 var(--space-2) var(--space-2) var(--space-2)`,
           display: 'flex',
@@ -249,8 +266,7 @@ export function PanelShell({
             flexShrink: 0,
           }}
         />
-      </div>
-        </>
+        </div>
       )}
     </Card>
   )
