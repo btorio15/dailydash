@@ -172,3 +172,4 @@ Resume file: .planning/phases/06-today-s-destination-panel/06-02-SUMMARY.md
 | 2026-06-20 | fast | Weather big values fill panel + shorter email box | ✅ |
 | 2026-06-20 | fast | Email box half-screen + weather box shorter | ✅ |
 | 2026-06-20 | fast | Weather time/temp fill band between header and blurb (any size) | ✅ |
+| 2026-06-20 | fast | Make weather box bigger | ✅ |
