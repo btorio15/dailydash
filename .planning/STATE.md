@@ -169,3 +169,4 @@ Resume file: .planning/phases/06-today-s-destination-panel/06-02-SUMMARY.md
 ## Operator Next Steps
 
 - Start the next milestone with /gsd-new-milestone
+| 2026-06-20 | fast | Weather big values fill panel + shorter email box | ✅ |
