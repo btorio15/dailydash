@@ -302,22 +302,25 @@ export function WeatherPanel() {
               style={{
                 display: 'flex',
                 flexDirection: 'column',
-                justifyContent: 'center',
                 height: '100%',
-                gap: 'var(--space-4)',
-                // size container so the big clock/temp can grow with the panel
-                // (cqw/cqh) until they meet in the middle or reach the blurb.
-                containerType: 'size',
+                gap: 'var(--space-3)',
               }}
             >
                 {/* ── Top row: left (big clock + location) + right (temp + H/L) ── */}
                 <div
                   style={{
-                    flexShrink: 0,
+                    // Grow to fill the band between the header and the rain blurb.
+                    // containerType:size makes the cqh units on the clock/temp below
+                    // resolve to THIS region's height, so the big values always fit
+                    // it — tall panel or short — instead of capping out and leaving
+                    // dead space.
+                    flex: '1 1 0',
+                    minHeight: 0,
+                    containerType: 'size',
                     display: 'flex',
                     flexDirection: 'row',
                     justifyContent: 'space-between',
-                    alignItems: 'flex-start',
+                    alignItems: 'center',
                     gap: 'var(--space-3)',
                   }}
                 >
@@ -325,7 +328,7 @@ export function WeatherPanel() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
                     <span
                       style={{
-                        fontSize: 'clamp(2rem, min(30cqw, 46cqh), 7.5rem)',
+                        fontSize: 'clamp(1.5rem, min(20cqw, 60cqh), 12rem)',
                         fontWeight: 700,
                         lineHeight: 1,
                         letterSpacing: '-0.02em',
@@ -382,7 +385,7 @@ export function WeatherPanel() {
                       textAlign: 'right',
                     }}
                   >
-                    <span style={{ fontSize: 'clamp(1.6rem, min(24cqw, 42cqh), 6.5rem)', fontWeight: 700, lineHeight: 1, color: 'var(--foreground)' }}>
+                    <span style={{ fontSize: 'clamp(1.4rem, min(18cqw, 52cqh), 11rem)', fontWeight: 700, lineHeight: 1, color: 'var(--foreground)' }}>
                       {Math.round(current.temp)}°
                     </span>
                     {(() => {
