@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-06-20)
 Phase: Milestone v1.1 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-06-21 — Fast task: compact panel headers + hide Quick Links caption
+Last activity: 2026-06-21 — Fast task: weather panel spacing fix (clock/temp scaling + centering)
 
 ## Performance Metrics
 
@@ -127,6 +127,7 @@ None outstanding.
 
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
+| fast | Weather panel spacing fix (follow-up to compact headers) — moderated the clock/temp container-query font scaling (cqh/cqw + max clamp; ~104px→60px) and centered the column cluster (was space-between, leaving a mid-panel void) | 2026-06-21 | a2063a5 | — |
 | fast | Compact panel headers on all panels except the Today's Destination postcard (non-bleed header: 28px min, `--text-label` name, 13px icon, 26px refresh) + new additive PanelShell `hideCaption` prop; Quick Links uses it to drop the meaningless "Updated just now" line | 2026-06-21 | 6f4f02c | — |
 | 260620-p72 | Destination panel true full-bleed (additive PanelShell `bleed` prop — image fills card behind a transparent light-text header overlay, no caption; only the with-image state bleeds) + layout rebalance (Quick Links → col 2 between Email/Calendar, Calendar shorter/Email taller, col 3 = Weather + Destination only). Zero new packages; 342/342 green | 2026-06-21 | 0fa647c | [260620-p72-fix-destination-full-bleed-rebalance-das](./quick/260620-p72-fix-destination-full-bleed-rebalance-das/) |
 | 260620-ouj | Production run path — Hono serves `client/dist` (API routes keep precedence) + SPA fallback; added `start` (build+run) and `serve` scripts. dailydash now runs as one process on http://localhost:4000 outside `npm run dev`. Zero new packages; 342/342 tests green | 2026-06-20 | 087f8b0 | [260620-ouj-add-production-start-path-hono-serves-cl](./quick/260620-ouj-add-production-start-path-hono-serves-cl/) |
