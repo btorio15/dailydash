@@ -2,13 +2,13 @@
  * Panel registry — drives all 8 dashboard slots.
  * Source: 01-PLAN.md interfaces + UI-SPEC layout matrix + RESEARCH Pattern 7.
  *
- * Stagger index order (D-04 column-by-column, top-to-bottom):
- *   Uptime=0, Notes=1, Agents=2, Email=3, Calendar=4, Weather=5, Destination=6, QuickLinks=7.
+ * Stagger index order (column-by-column, top-to-bottom):
+ *   Uptime=0, Notes=1, Agents=2, Email=3, QuickLinks=4, Calendar=5, Weather=6, Destination=7.
  *
- * Layout (D-04):
+ * Layout:
  *   col1 = Uptime (0 0 auto) → Notes (1 1 0) → Agents (1 1 0)
- *   col2 = Email (2 1 0) → Calendar (1 1 0)
- *   col3 = Weather (1 1 0) → Destination (2 1 0, tall hero) → QuickLinks (1 1 0)
+ *   col2 = Email (3 1 0) → QuickLinks (0 0 auto) → Calendar (1 1 0)
+ *   col3 = Weather (2 1 0) → Destination (3 1 0, tall hero)
  */
 
 export const PANEL_REGISTRY = [
@@ -34,7 +34,7 @@ export const PANEL_REGISTRY = [
     icon: 'Cloud',
     colSpan: 1,
     rowSpan: 1,
-    staggerIndex: 5,
+    staggerIndex: 6,
   },
   {
     id: 'agents',
@@ -58,7 +58,7 @@ export const PANEL_REGISTRY = [
     icon: 'Calendar',
     colSpan: 1,
     rowSpan: 1,
-    staggerIndex: 4,
+    staggerIndex: 5,
   },
   {
     id: 'quicklinks',
@@ -66,7 +66,7 @@ export const PANEL_REGISTRY = [
     icon: 'Link',
     colSpan: 1,
     rowSpan: 1,
-    staggerIndex: 7,
+    staggerIndex: 4,
   },
   {
     id: 'destination',
@@ -74,7 +74,7 @@ export const PANEL_REGISTRY = [
     icon: 'MapPin',
     colSpan: 1,
     rowSpan: 2,
-    staggerIndex: 6,
+    staggerIndex: 7,
   },
 ] as const
 

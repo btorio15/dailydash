@@ -50,6 +50,14 @@ interface PanelShellProps {
    * "~25 shown · {N} unread total". Safe no-op when omitted.
    */
   captionOverride?: string
+  /**
+   * Full-bleed mode (TodaysDestinationPanel postcard, 06-UI-SPEC.md variant A).
+   * When true, `children` fill the ENTIRE card behind the chrome: the header
+   * becomes a transparent overlay with light text (legible over the child's own
+   * top scrim) and the caption row is omitted. Default false — purely additive,
+   * leaves all other panels' rendering unchanged.
+   */
+  bleed?: boolean
 }
 
 export function PanelShell({
@@ -63,7 +71,12 @@ export function PanelShell({
   statusDot,
   headerBadge,
   captionOverride,
+  bleed = false,
 }: PanelShellProps) {
+  // In bleed mode the chrome sits over the child's dark top scrim, so icon / name /
+  // refresh switch to a light constant for legibility regardless of theme. This is an
+  // intentional image-layer constant (06-UI-SPEC.md § Color), like the scrims.
+  const chromeColor = bleed ? 'oklch(0.97 0 0 / 0.92)' : undefined
   // Re-render on an interval so the relative "Updated Nm ago" caption stays live
   // between data fetches. Without this the caption is frozen at its last render and
   // shows a stale age whenever polling pauses (backgrounded tab, transient errors).
@@ -86,8 +99,14 @@ export function PanelShell({
         height: '100%',
         overflow: 'hidden',
         minHeight: 0,
+        position: 'relative',
       }}
     >
+      {/* Bleed mode: children fill the ENTIRE card behind the chrome (zIndex 0). */}
+      {bleed && (
+        <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>{children}</div>
+      )}
+
       {/* Header: 36px target height, --space-2 padding */}
       <CardHeader
         style={{
@@ -97,9 +116,13 @@ export function PanelShell({
           flexDirection: 'row',
           alignItems: 'center',
           gap: 'var(--space-2)',
-          borderBottom: '1px solid var(--border)',
-          background: 'color-mix(in oklch, var(--card) 85%, var(--muted) 15%)',
+          borderBottom: bleed ? 'none' : '1px solid var(--border)',
+          background: bleed
+            ? 'transparent'
+            : 'color-mix(in oklch, var(--card) 85%, var(--muted) 15%)',
           flexShrink: 0,
+          position: 'relative',
+          zIndex: 2,
         }}
       >
         {/* 16px panel icon */}
@@ -107,7 +130,7 @@ export function PanelShell({
           style={{
             width: '16px',
             height: '16px',
-            color: 'var(--muted-foreground)',
+            color: chromeColor ?? 'var(--muted-foreground)',
             flexShrink: 0,
           }}
           aria-hidden="true"
@@ -119,7 +142,7 @@ export function PanelShell({
             fontSize: 'var(--text-heading)',
             fontWeight: 600,
             letterSpacing: '0.06em',
-            color: 'var(--card-foreground)',
+            color: chromeColor ?? 'var(--card-foreground)',
             textTransform: 'uppercase',
             margin: 0,
             flex: 1,
@@ -145,7 +168,7 @@ export function PanelShell({
             border: 'none',
             background: 'transparent',
             cursor: 'pointer',
-            color: 'var(--muted-foreground)',
+            color: chromeColor ?? 'var(--muted-foreground)',
             borderRadius: 'var(--radius-sm)',
             padding: 'var(--space-1)',
             transition: 'color 150ms ease-out',
@@ -155,7 +178,7 @@ export function PanelShell({
             e.currentTarget.style.color = 'var(--primary)'
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.color = 'var(--muted-foreground)'
+            e.currentTarget.style.color = chromeColor ?? 'var(--muted-foreground)'
           }}
         >
           <RefreshCw
@@ -169,6 +192,12 @@ export function PanelShell({
         </button>
       </CardHeader>
 
+      {/* Bleed mode: spacer keeps the header pinned to the top; the absolute
+          children layer (above) fills the rest. No CardContent/caption in bleed. */}
+      {bleed && <div style={{ flex: 1 }} />}
+
+      {!bleed && (
+        <>
       {/* Content area: --space-2 padding, flex-grow to fill available space */}
       <CardContent
         style={{
@@ -221,6 +250,8 @@ export function PanelShell({
           }}
         />
       </div>
+        </>
+      )}
     </Card>
   )
 }

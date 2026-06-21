@@ -52,22 +52,22 @@ const STAGGER_INDEX: Record<PanelId, number> = Object.fromEntries(
  * `0 0 auto` = size to content (Uptime); `N 1 0` = grow/shrink with weight N.
  */
 const COLUMNS: Array<Array<{ id: PanelId; flex: string }>> = [
-  // Col 1: Uptime → Notes → Agents (Agents moved from col 3)
+  // Col 1: Uptime → Notes → Agents
   [
     { id: 'uptime', flex: '0 0 auto' },
     { id: 'notes', flex: '1 1 0' },
     { id: 'agents', flex: '1 1 0' },
   ],
-  // Col 2: Email → Calendar (unchanged)
+  // Col 2: Email (tall) → Quick Links (short strip, sized to content) → Calendar (shorter)
   [
-    { id: 'email', flex: '2 1 0' },
+    { id: 'email', flex: '3 1 0' },
+    { id: 'quicklinks', flex: '0 0 auto' },
     { id: 'calendar', flex: '1 1 0' },
   ],
-  // Col 3: Weather → Destination (new tall hero) → QuickLinks
+  // Col 3: Weather → Destination (tall hero) — just these two, Weather no longer compressed
   [
-    { id: 'weather', flex: '1 1 0' },
-    { id: 'destination', flex: '2 1 0' },
-    { id: 'quicklinks', flex: '1 1 0' },
+    { id: 'weather', flex: '2 1 0' },
+    { id: 'destination', flex: '3 1 0' },
   ],
 ]
 

@@ -135,9 +135,9 @@ function EmptyBlock() {
 /**
  * Full-bleed postcard layout.
  *
- * The PanelShell CardContent has padding: var(--space-2) and overflow: hidden.
- * We negate the padding using negative margins so the image bleeds edge-to-edge
- * inside the card border, clipped by CardContent's overflow:hidden.
+ * Rendered inside PanelShell's `bleed` layer (absolute, inset:0, no padding), so
+ * this simply fills its container — the image bleeds edge-to-edge across the whole
+ * card, behind the overlaid header. The top scrim keeps the header legible.
  *
  * Scrim and overlay oklch values are intentional image-layer constants per
  * 06-UI-SPEC.md § Color — NOT theme tokens.
@@ -149,8 +149,8 @@ function HeroImageLayout({ destination }: { destination: DestinationData }) {
     <div
       style={{
         position: 'relative',
-        margin: 'calc(-1 * var(--space-2))',
-        height: 'calc(100% + var(--space-2) * 2)',
+        width: '100%',
+        height: '100%',
         overflow: 'hidden',
       }}
     >
@@ -327,6 +327,9 @@ export function TodaysDestinationPanel() {
   const hasData = !isLoading && destination !== null
   // State 2 (refresh): fade content to 60% opacity during background refetch
   const contentOpacity = isFetching && hasData ? 0.6 : 1
+  // Full-bleed postcard ONLY for the populated-with-image state (State 5).
+  // Loading/error/empty/text-only keep the normal padded shell + caption.
+  const isBleed = hasData && destination?.imageAvailable === true
 
   return (
     <PanelShell
@@ -338,6 +341,7 @@ export function TodaysDestinationPanel() {
       onRefresh={() => refetch()}
       lastFetchedAt={lastFetchedAt}
       statusDot="unknown"
+      bleed={isBleed}
     >
       {/* State 1: Initial load — show shimmer skeleton */}
       {isLoading ? (
