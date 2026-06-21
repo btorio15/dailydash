@@ -58,9 +58,9 @@ const COLUMNS: Array<Array<{ id: PanelId; flex: string }>> = [
     { id: 'notes', flex: '1 1 0' },
     { id: 'agents', flex: '1 1 0' },
   ],
-  // Col 2: Email (tall) → Quick Links (short strip, sized to content) → Calendar (shorter)
+  // Col 2: Email (2 1 0) → Quick Links (short strip, sized to content) → Calendar (1 1 0)
   [
-    { id: 'email', flex: '3 1 0' },
+    { id: 'email', flex: '2 1 0' },
     { id: 'quicklinks', flex: '0 0 auto' },
     { id: 'calendar', flex: '1 1 0' },
   ],

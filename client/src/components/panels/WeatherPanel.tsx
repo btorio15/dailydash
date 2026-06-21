@@ -325,7 +325,7 @@ export function WeatherPanel() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
                     <span
                       style={{
-                        fontSize: 'clamp(1.75rem, min(20cqw, 30cqh), 5rem)',
+                        fontSize: 'clamp(2rem, min(30cqw, 46cqh), 7.5rem)',
                         fontWeight: 700,
                         lineHeight: 1,
                         letterSpacing: '-0.02em',
@@ -382,7 +382,7 @@ export function WeatherPanel() {
                       textAlign: 'right',
                     }}
                   >
-                    <span style={{ fontSize: 'clamp(1.4rem, min(15cqw, 27cqh), 4.25rem)', fontWeight: 700, lineHeight: 1, color: 'var(--foreground)' }}>
+                    <span style={{ fontSize: 'clamp(1.6rem, min(24cqw, 42cqh), 6.5rem)', fontWeight: 700, lineHeight: 1, color: 'var(--foreground)' }}>
                       {Math.round(current.temp)}°
                     </span>
                     {(() => {
