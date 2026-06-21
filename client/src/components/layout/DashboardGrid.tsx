@@ -4,7 +4,7 @@
  * Each column is an independent flex stack so panels can size to their content:
  *   col1 = Uptime (0 0 auto — auto height) → Notes (1 1 0) → Agents (1 1 0, moved from col3)
  *   col2 = Email (fixed half-screen) → QuickLinks (auto) → Calendar (1 1 0)
- *   col3 = Weather (1 1 0 — shortened) → Destination (3 1 0 — tall hero)
+ *   col3 = Weather (2 1 0) → Destination (3 1 0 — tall hero)
  *
  * CSS grid can't size rows independently per column, so the columns are flex
  * stacks. The entrance stagger is preserved via an explicit per-panel delay
@@ -65,9 +65,9 @@ const COLUMNS: Array<Array<{ id: PanelId; flex: string }>> = [
     { id: 'quicklinks', flex: '0 0 auto' },
     { id: 'calendar', flex: '1 1 0' },
   ],
-  // Col 3: Weather (shortened) → Destination (tall hero)
+  // Col 3: Weather → Destination (tall hero)
   [
-    { id: 'weather', flex: '1 1 0' },
+    { id: 'weather', flex: '2 1 0' },
     { id: 'destination', flex: '3 1 0' },
   ],
 ]
